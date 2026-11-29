@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  LifeBuoy,
   Send,
   ArrowLeft,
   CheckCircle2,
@@ -116,37 +115,37 @@ export const AccountRecoveryPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-10 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-xl relative z-10 px-4">
         {/* Back Link */}
         <Link
           to="/login"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-gray-500 hover:text-gray-900 transition-colors mb-6 group"
+          className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-primary transition-colors mb-6 group"
         >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> Quay lại trang Đăng nhập
+          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" /> Quay lại trang Đăng nhập
         </Link>
 
         {/* Title */}
         <div className="text-center">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center mb-4">
-            <LifeBuoy className="w-7 h-7" />
-          </div>
-          <h2 className="text-2xl font-black text-gray-900 tracking-tight">Trung tâm Cứu trợ Tài khoản</h2>
-          <p className="mt-1 text-xs text-gray-500">
+          <Link to="/" className="inline-block mb-5" aria-label="IT Supporter">
+            <img src="/logo_bo3goc.png" alt="IT Supporter" className="w-20 h-20 mx-auto" />
+          </Link>
+          <h2 className="text-3xl font-bold text-text tracking-tight">Trung tâm Cứu trợ Tài khoản</h2>
+          <p className="mt-1 text-xs text-text-secondary">
             Dành cho người dùng mất thiết bị Authenticator và mất toàn bộ mã dự phòng
           </p>
         </div>
 
         {/* Form Card */}
-        <div className="mt-8 bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="mt-8 bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
           {isSuccess ? (
             <div className="text-center space-y-4 py-6 animate-fade-in">
               <div className="mx-auto w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Đã gửi yêu cầu thành công!</h3>
-                <p className="text-xs text-gray-600 mt-2 leading-relaxed">
+                <h3 className="text-lg font-bold text-text">Đã gửi yêu cầu thành công!</h3>
+                <p className="text-xs text-text-secondary mt-2 leading-relaxed">
                   Thông tin yêu cầu cứu trợ của bạn đã được chuyển tới Ban Quản trị IT Supporter HaUI qua kênh thông báo bảo mật. Quản trị viên sẽ liên hệ với bạn qua Số điện thoại hoặc phòng làm việc để hỗ trợ cấp lại quyền truy cập.
                 </p>
               </div>
@@ -163,72 +162,80 @@ export const AccountRecoveryPage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Username / Email */}
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-700">
-                  Tài khoản hoặc Email cần cứu trợ <span className="text-rose-400">*</span>:
+                <label htmlFor="usernameOrEmail" className="label">
+                  Tài khoản hoặc Email cần cứu trợ <span className="text-primary">*</span>:
                 </label>
                 <div className="relative">
                   <input
+                    id="usernameOrEmail"
                     type="text"
+                    autoComplete="username"
                     value={usernameOrEmail}
                     onChange={(e) => setUsernameOrEmail(e.target.value)}
                     placeholder="email@haui.edu.vn hoặc tên đăng nhập"
-                    className="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 pl-10 text-sm text-gray-900 focus:outline-none focus:border-rose-500"
+                    className="input pl-10"
                     required
                   />
-                  <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+                  <User className="w-4 h-4 text-text-muted absolute left-3.5 top-3" />
                 </div>
               </div>
 
               {/* Full Name */}
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-700">
-                  Họ và tên chủ tài khoản <span className="text-rose-400">*</span>:
+                <label htmlFor="fullName" className="label">
+                  Họ và tên chủ tài khoản <span className="text-primary">*</span>:
                 </label>
                 <div className="relative">
                   <input
+                    id="fullName"
                     type="text"
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nguyễn Văn A"
-                    className="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 pl-10 text-sm text-gray-900 focus:outline-none focus:border-rose-500"
+                    className="input pl-10"
                     required
                   />
-                  <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+                  <User className="w-4 h-4 text-text-muted absolute left-3.5 top-3" />
                 </div>
               </div>
 
               {/* Contact Phone & Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-gray-700">
-                    Số điện thoại liên hệ <span className="text-rose-400">*</span>:
+                  <label htmlFor="contactPhone" className="label">
+                    Số điện thoại liên hệ <span className="text-primary">*</span>:
                   </label>
                   <div className="relative">
                     <input
+                      id="contactPhone"
                       type="tel"
+                      autoComplete="tel"
                       value={contactPhone}
                       onChange={(e) => setContactPhone(e.target.value)}
                       placeholder="0981234567"
-                      className="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 pl-10 text-sm text-gray-900 focus:outline-none focus:border-rose-500"
+                      className="input pl-10"
                       required
                     />
-                    <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+                    <Phone className="w-4 h-4 text-text-muted absolute left-3.5 top-3" />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-gray-700">
+                  <label htmlFor="contactEmail" className="label">
                     Email liên hệ phụ (nếu có):
                   </label>
                   <div className="relative">
                     <input
+                      id="contactEmail"
                       type="email"
+                      autoComplete="email"
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                       placeholder="email.phu@gmail.com"
-                      className="w-full bg-white border border-gray-300 rounded-xl px-4 py-2.5 pl-10 text-sm text-gray-900 focus:outline-none focus:border-rose-500"
+                      className="input pl-10"
                     />
-                    <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+                    <Mail className="w-4 h-4 text-text-muted absolute left-3.5 top-3" />
                   </div>
                 </div>
               </div>
@@ -236,33 +243,34 @@ export const AccountRecoveryPage: React.FC = () => {
               {/* Reason / Details */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-gray-700">
-                    Mô tả lý do & Hoàn cảnh mất quyền truy cập <span className="text-rose-400">*</span>:
+                  <label htmlFor="reason" className="label mb-0">
+                    Mô tả lý do & Hoàn cảnh mất quyền truy cập <span className="text-primary">*</span>:
                   </label>
                   <div className="flex items-center gap-2.5">
                     <span className="text-[11px] text-gray-500 flex items-center gap-1">
                       <Lock className="w-3 h-3" /> Cấm nhập đường link
                     </span>
                     <span className="text-gray-300 text-[10px]">|</span>
-                    <span className={`text-[11px] font-mono ${reason.length >= 1000 ? 'text-rose-600 font-bold' : reason.length > 900 ? 'text-amber-600' : 'text-gray-500'}`}>
+                    <span className={`text-[11px] font-mono ${reason.length >= 1000 ? 'text-red-600 font-bold' : reason.length > 900 ? 'text-amber-600' : 'text-gray-500'}`}>
                       {reason.length}/1000
                     </span>
                   </div>
                 </div>
                 <textarea
+                  id="reason"
                   rows={4}
                   maxLength={1000}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Ví dụ: Em bị mất điện thoại vào ngày hôm qua, chưa kịp sao lưu file mã dự phòng ra máy tính. Em là sinh viên lớp K16 CNTT..."
-                  className="w-full bg-white border border-gray-300 rounded-xl p-3 text-sm text-gray-900 focus:outline-none focus:border-rose-500 resize-none leading-relaxed"
+                  className="input resize-none leading-relaxed"
                   required
                 />
               </div>
 
               {/* Error Alert */}
               {errorMsg && (
-                <div className="p-3 rounded-xl bg-error-light border border-error text-error text-xs flex items-start gap-2.5">
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div className="leading-relaxed">{errorMsg}</div>
                 </div>
@@ -284,11 +292,16 @@ export const AccountRecoveryPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting || (turnstileEnabled && !turnstileToken)}
-                className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 mt-3"
+                className="btn btn-primary w-full py-3 text-xs uppercase tracking-wider"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 Gửi yêu cầu cứu trợ khẩn cấp
               </button>
+              {turnstileEnabled && !turnstileToken && (
+                <p className="text-center text-xs text-text-secondary">
+                  Vui lòng hoàn thành xác thực bảo mật phía trên để gửi yêu cầu.
+                </p>
+              )}
             </form>
           )}
         </div>

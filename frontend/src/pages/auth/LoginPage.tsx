@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowLeft, Shield, Clock, HelpCircle, Loader2, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Shield, Clock, HelpCircle, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 import { AuthenticatorGuideModal } from '../../components/modals/AuthenticatorGuideModal';
 
@@ -21,6 +21,7 @@ export function LoginPage() {
   const [step, setStep] = useState<'CREDENTIALS' | '2FA'>('CREDENTIALS');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [tempToken, setTempToken] = useState('');
   const [twoFactorCode, setTwoFactorCode] = useState('');
@@ -103,9 +104,9 @@ export function LoginPage() {
         </div>
 
         {step === 'CREDENTIALS' ? (
-          <form className="mt-8 space-y-6" onSubmit={handleCredentialsSubmit}>
+          <form className="mt-8 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={handleCredentialsSubmit}>
             {error && (
-              <div className="bg-error-light border border-error text-error p-4 rounded-lg text-sm">
+              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
                 {error}
               </div>
             )}
@@ -136,28 +137,47 @@ export function LoginPage() {
                     Quên mật khẩu?
                   </Link>
                 </div>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="input"
-                  placeholder={t('auth.password')}
-                />
+                <div className="relative">
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    className="input pr-12"
+                    placeholder={t('auth.password')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(value => !value)}
+                    aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-md text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
+                <label
+                  htmlFor="rememberMe"
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 -ml-2 text-sm text-text-secondary transition-colors hover:bg-gray-50"
+                >
                   <input
+                    id="rememberMe"
+                    name="rememberMe"
                     type="checkbox"
                     checked={rememberMe}
                     onChange={e => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                    className="h-5 w-5 shrink-0 cursor-pointer rounded border-border text-primary accent-primary focus:ring-2 focus:ring-primary"
                   />
-                  <span>{t('auth.rememberMe')}</span>
+                  <span className="flex flex-col leading-tight">
+                    <span className="font-medium text-text">{t('auth.rememberMe')}</span>
+                    <span className="mt-1 text-xs text-text-secondary">{t('auth.rememberMeDescription')}</span>
+                  </span>
                 </label>
               </div>
             </div>
@@ -172,9 +192,9 @@ export function LoginPage() {
           </form>
         ) : (
           /* STEP 2: 2FA VERIFICATION */
-          <form className="mt-8 space-y-6" onSubmit={handle2FASubmit}>
+          <form className="mt-8 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={handle2FASubmit}>
             {error && (
-              <div className="bg-error-light border border-error text-error p-4 rounded-lg text-sm">
+              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
                 {error}
               </div>
             )}
