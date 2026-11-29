@@ -242,15 +242,14 @@ export const AccountRecoveryPage: React.FC = () => {
 
               {/* Reason / Details */}
               <div className="space-y-1">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col items-start gap-1">
                   <label htmlFor="reason" className="label mb-0">
                     Mô tả lý do & Hoàn cảnh mất quyền truy cập <span className="text-primary">*</span>:
                   </label>
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex w-full items-center justify-between gap-2.5">
                     <span className="text-[11px] text-gray-500 flex items-center gap-1">
                       <Lock className="w-3 h-3" /> Cấm nhập đường link
                     </span>
-                    <span className="text-gray-300 text-[10px]">|</span>
                     <span className={`text-[11px] font-mono ${reason.length >= 1000 ? 'text-red-600 font-bold' : reason.length > 900 ? 'text-amber-600' : 'text-gray-500'}`}>
                       {reason.length}/1000
                     </span>
