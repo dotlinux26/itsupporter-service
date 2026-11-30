@@ -28,7 +28,6 @@ import {
   technicianTextCustomizationStyle,
   technicianTextTypingStyle,
   type TechnicianTextAnimation,
-  type TechnicianTextEffect,
   type TechnicianTextFontFamily,
 } from '../../utils/technicianNameStyle';
 
