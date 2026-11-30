@@ -34,28 +34,7 @@
   text-shadow: 0 1px 2px rgb(15 23 42 / 28%);
 }
 
-@keyframes technician-text-typewriter {
-  0% {
-    clip-path: inset(0 100% 0 0);
-    animation-timing-function: steps(var(--technician-text-typing-steps, 16), end);
-  }
-
-  55% {
-    clip-path: inset(0 0 0 0);
-    animation-timing-function: steps(1, end);
-  }
-
-  70% {
-    clip-path: inset(0 0 0 0);
-    animation-timing-function: steps(var(--technician-text-typing-steps, 16), end);
-  }
-
-  100% {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-@keyframes technician-text-typewriter-caret {
+@keyframes technician-typewriter-caret-blink {
   0%, 49% {
     opacity: 1;
   }
@@ -65,50 +44,20 @@
   }
 }
 
-@keyframes technician-text-typewriter-caret-position {
-  0% {
-    left: 0;
-    animation-timing-function: steps(var(--technician-text-typing-steps, 16), end);
-  }
-
-  55% {
-    left: calc(100% - 1px);
-    animation-timing-function: steps(1, end);
-  }
-
-  70% {
-    left: calc(100% - 1px);
-    animation-timing-function: steps(var(--technician-text-typing-steps, 16), end);
-  }
-
-  100% {
-    left: 0;
-  }
+.technician-typewriter {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.technician-text-typewriter {
+.technician-typewriter-caret {
   display: inline-block;
-  position: relative;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  vertical-align: bottom;
-  animation: technician-text-typewriter var(--technician-text-typing-duration, 8.2s) linear infinite;
-}
-
-.technician-text-typewriter::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  display: block;
-  height: 0.85em;
-  border-right: 2px solid #f97316;
-  filter: drop-shadow(0 0 1px white);
-  transform: translateY(-50%);
-  animation:
-    technician-text-typewriter-caret-position var(--technician-text-typing-duration, 8.2s) linear infinite,
-    technician-text-typewriter-caret 0.75s steps(2, end) infinite;
+  margin-left: 0.04em;
+  color: #f97316;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 400;
+  line-height: 1;
+  vertical-align: -0.06em;
+  animation: technician-typewriter-caret-blink 0.65s steps(2, end) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -121,13 +70,7 @@
     text-shadow: 0 1px 2px rgba(15, 23, 42, 0.28);
   }
 
-  .technician-text-typewriter {
-    clip-path: none;
-    animation: none;
-  }
-
-  .technician-text-typewriter::after {
-    display: none;
+  .technician-typewriter-caret {
     animation: none;
   }
 }
@@ -156,13 +99,9 @@
   }
 }
 
-@keyframes photo-wall-marquee {
-  from {
-    transform: translateX(0);
-  }
-
+@keyframes photo-wall-card-marquee {
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100cqw - 100%));
   }
 }
 
@@ -191,42 +130,67 @@
 }
 
 .photo-wall-viewport {
+  position: relative;
   width: 100%;
   overflow: hidden;
+  container-type: inline-size;
+}
+
+.photo-wall-section {
+  container-type: inline-size;
+}
+
+.photo-wall-viewport-count-3 {
+  height: calc(50cqw + 5rem);
+}
+
+.photo-wall-viewport-count-2 {
+  height: calc(100cqw + 5rem);
+}
+
+.photo-wall-viewport-count-1 {
+  height: calc(50cqw + 5rem);
 }
 
 .photo-wall-track {
-  display: flex;
-  width: max-content;
-  animation: photo-wall-marquee 15s linear infinite;
-  will-change: transform;
-}
-
-.photo-wall-track-paused,
-.photo-wall-viewport:hover .photo-wall-track,
-.photo-wall-viewport:focus-within .photo-wall-track {
-  animation-play-state: paused;
-}
-
-.photo-wall-track-static {
-  animation: none;
+  width: 100%;
+  height: 100%;
 }
 
 .photo-wall-sequence {
-  display: flex;
-  flex: none;
-  gap: 0.75rem;
-  padding-right: 0.75rem;
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .photo-wall-card {
-  flex: 0 0 calc((min(100vw - 2rem, 54rem) - 3.25rem) / 2);
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 50cqw;
+  animation: photo-wall-card-marquee 15s linear infinite;
+  will-change: transform;
 }
 
-@media (min-width: 640px) {
-  .photo-wall-card {
-    flex-basis: calc((min(100vw - 2rem, 54rem) - 5.5rem) / 3);
-  }
+.photo-wall-sequence-count-3 .photo-wall-card {
+  width: 50cqw;
+}
+
+.photo-wall-sequence-count-2 .photo-wall-card {
+  width: 100cqw;
+}
+
+.photo-wall-sequence-count-1 .photo-wall-card {
+  position: relative;
+  left: auto;
+  width: 50cqw;
+  animation: none;
+}
+
+.photo-wall-track-paused .photo-wall-card,
+.photo-wall-viewport:hover .photo-wall-card,
+.photo-wall-viewport:focus-within .photo-wall-card {
+  animation-play-state: paused;
 }
 
 .photo-gallery-page-next {
@@ -253,8 +217,16 @@
     animation: none;
   }
 
-  .photo-wall-track {
+  .photo-wall-sequence {
+    display: flex;
+    width: max-content;
+  }
+
+  .photo-wall-card {
+    position: relative;
+    left: auto;
     animation: none;
+    transform: none;
   }
 }
 

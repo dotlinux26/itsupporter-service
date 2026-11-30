@@ -37,8 +37,6 @@ export interface TechnicianTextCustomization {
 
 type TechnicianCSSProperties = CSSProperties & {
   '--technician-text-glow-blur'?: string;
-  '--technician-text-typing-steps'?: number;
-  '--technician-text-typing-duration'?: string;
 };
 
 const FONT_FAMILIES: Record<Exclude<TechnicianTextFontFamily, 'default'>, string> = {
@@ -79,20 +77,9 @@ export function technicianTextAnimationClass(
   softShadow?: boolean | number | null,
   typing?: boolean | number | null,
 ): string {
-  if (typing) return 'technician-text-typewriter';
+  if (typing) return '';
   if (animation === 'glow' && softShadow) return 'technician-text-glow-soft-shadow';
   return ANIMATION_CLASSES[animation || 'none'] || '';
-}
-
-export function technicianTextTypingStyle(text: string): CSSProperties {
-  const steps = Math.max(1, Array.from(text).length);
-  const typingDuration = Math.min(8, Math.max(4.5, steps * 0.12));
-  const duration = typingDuration / 0.55;
-  const style: TechnicianCSSProperties = {
-    '--technician-text-typing-steps': steps,
-    '--technician-text-typing-duration': `${duration}s`,
-  };
-  return style;
 }
 
 export function technicianTextCustomizationClass(

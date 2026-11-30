@@ -6,13 +6,13 @@ import { Avatar } from '../../components/Avatar';
 import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { GenerationBadge } from '../../components/GenerationBadge';
 import { ZoomableImage } from '../../components/ImageModal';
+import { TechnicianTypewriterText } from '../../components/TechnicianTypewriterText';
 import {
   technicianNameInlineColor,
   technicianNameStyleClass,
   technicianTextAnimationClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
-  technicianTextTypingStyle,
 } from '../../utils/technicianNameStyle';
 import { useSEO } from '../../hooks/useSEO';
 import {
@@ -40,7 +40,6 @@ interface PhotoWallImageCarouselProps {
   caption?: string;
   activeIndex: number;
   isEn: boolean;
-  isClone?: boolean;
   onActiveIndexChange: (index: number) => void;
 }
 
@@ -50,7 +49,6 @@ function PhotoWallImageCarousel({
   caption,
   activeIndex,
   isEn,
-  isClone = false,
   onActiveIndexChange,
 }: PhotoWallImageCarouselProps) {
   const [direction, setDirection] = useState<'next' | 'previous'>('next');
@@ -65,20 +63,6 @@ function PhotoWallImageCarousel({
 
   if (images.length === 0) {
     return <div className="flex aspect-square items-center justify-center bg-slate-100 text-xs text-slate-500">—</div>;
-  }
-
-  if (isClone) {
-    return (
-      <div className="aspect-square overflow-hidden bg-slate-200">
-        <img
-          src={images[safeIndex]}
-          alt=""
-          className="h-full w-full object-cover"
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-    );
   }
 
   return (
@@ -195,7 +179,7 @@ export function TechnicianPublicProfilePage() {
     setPostsPage(nextPage);
   };
 
-  const renderPostCard = (post: any, isClone = false) => {
+  const renderPostCard = (post: any, index: number, postCount: number) => {
     const postEffectClasses: Record<string, string> = {
       plain: 'border-slate-200 bg-slate-50',
       polaroid: 'border-white bg-white shadow-md ring-1 ring-slate-200',
@@ -206,9 +190,12 @@ export function TechnicianPublicProfilePage() {
 
     return (
       <article
-        key={`${isClone ? 'clone-' : ''}${post.id}`}
-        aria-hidden={isClone ? 'true' : undefined}
-        className={`photo-wall-card overflow-hidden rounded-2xl border ${postEffectClasses[post.effect] || postEffectClasses.plain} ${isClone ? 'pointer-events-none' : ''}`}
+        key={post.id}
+        style={{
+          animationDuration: `${postCount * 5}s`,
+          animationDelay: `${-index * 5}s`,
+        }}
+        className={`photo-wall-card overflow-hidden rounded-2xl border ${postEffectClasses[post.effect] || postEffectClasses.plain}`}
       >
         <PhotoWallImageCarousel
           images={postImages}
@@ -216,7 +203,6 @@ export function TechnicianPublicProfilePage() {
           caption={post.description || undefined}
           activeIndex={postImageIndices[post.id] || 0}
           isEn={Boolean(isEn)}
-          isClone={isClone}
           onActiveIndexChange={(index) => setPostImageIndices((current) => ({ ...current, [post.id]: index }))}
         />
         <div className="p-3">
@@ -231,10 +217,9 @@ export function TechnicianPublicProfilePage() {
                 brightness: post.title_brightness,
                 glowBlur: post.title_glow_blur,
               }),
-              ...(post.title_typing ? technicianTextTypingStyle(post.title) : {}),
             }}
           >
-            {post.title}
+            {post.title_typing ? <TechnicianTypewriterText text={post.title} /> : post.title}
           </h3>
           {post.description && <p className="mt-1 line-clamp-2 text-xs text-current opacity-80">{post.description}</p>}
           <time className="mt-2 block text-[10px] opacity-60">
@@ -346,10 +331,9 @@ export function TechnicianPublicProfilePage() {
                       brightness: tech.display_name_brightness,
                       glowBlur: tech.display_name_glow_blur,
                     }),
-                    ...(tech.display_name_typing ? technicianTextTypingStyle(tech.name) : {}),
                   }}
                 >
-                  {tech.name}
+                  {tech.display_name_typing ? <TechnicianTypewriterText text={tech.name} /> : tech.name}
                 </h1>
                 <GenerationBadge name={tech.generation_tag_name} />
                 {tech.alias && (
@@ -452,7 +436,7 @@ export function TechnicianPublicProfilePage() {
         )}
 
         {publicPosts.length > 0 && (
-          <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
+          <section className="photo-wall-section space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
@@ -463,7 +447,7 @@ export function TechnicianPublicProfilePage() {
                 </p>
               </div>
               <div className="inline-flex items-center gap-2">
-                {publicPosts.length > 1 && (
+                {visiblePosts.length > 1 && (
                   <button
                     type="button"
                     onClick={() => setPhotoWallPaused((paused) => !paused)}
@@ -510,24 +494,16 @@ export function TechnicianPublicProfilePage() {
             <div
               key={postsPage}
               onClickCapture={() => setPhotoWallPaused(true)}
-              className={`photo-wall-viewport ${
+              className={`photo-wall-viewport photo-wall-viewport-count-${visiblePosts.length} ${
                 postsPageDirection === 'next' ? 'photo-gallery-page-next' : 'photo-gallery-page-previous'
               }`}
             >
               <div
-                className={`photo-wall-track ${photoWallPaused ? 'photo-wall-track-paused' : ''} ${
-                  publicPosts.length <= 1 ? 'photo-wall-track-static' : ''
-                }`}
-                style={{ animationDuration: `${Math.max(1, visiblePosts.length) * 5}s` }}
+                className={`photo-wall-track ${photoWallPaused ? 'photo-wall-track-paused' : ''}`}
               >
-                <div className="photo-wall-sequence">
-                  {visiblePosts.map((post: any) => renderPostCard(post))}
+                <div className={`photo-wall-sequence photo-wall-sequence-count-${visiblePosts.length}`}>
+                  {visiblePosts.map((post: any, index: number) => renderPostCard(post, index, visiblePosts.length))}
                 </div>
-                {publicPosts.length > 1 && (
-                  <div className="photo-wall-sequence" aria-hidden="true">
-                    {visiblePosts.map((post: any) => renderPostCard(post, true))}
-                  </div>
-                )}
               </div>
             </div>
           </section>

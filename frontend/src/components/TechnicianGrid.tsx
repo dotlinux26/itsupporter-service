@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar } from './Avatar';
 import { GenerationBadge } from './GenerationBadge';
+import { TechnicianTypewriterText } from './TechnicianTypewriterText';
 import {
   technicianNameInlineColor,
   technicianNameStyleClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
-  technicianTextTypingStyle,
 } from '../utils/technicianNameStyle';
 import { 
   Star, 
@@ -156,10 +156,9 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                       brightness: tech.display_name_brightness,
                       glowBlur: tech.display_name_glow_blur,
                     }),
-                    ...(tech.display_name_typing ? technicianTextTypingStyle(tech.name) : {}),
                   }}
                 >
-                  {tech.name}
+                  {tech.display_name_typing ? <TechnicianTypewriterText text={tech.name} /> : tech.name}
                 </h4>
                 <GenerationBadge name={tech.generation_tag_name} />
                 <p className="text-slate-500 text-xs mt-1 flex items-center gap-1 font-medium">
@@ -265,10 +264,11 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                       brightness: selectedTech.display_name_brightness,
                       glowBlur: selectedTech.display_name_glow_blur,
                     }),
-                    ...(selectedTech.display_name_typing ? technicianTextTypingStyle(selectedTech.name) : {}),
                   }}
                 >
-                  {selectedTech.name}
+                  {selectedTech.display_name_typing
+                    ? <TechnicianTypewriterText text={selectedTech.name} />
+                    : selectedTech.name}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                   <Laptop className="w-3.5 h-3.5 text-orange-500 shrink-0" /> {selectedTech.bio || t('home.techRoleBadge', 'Kỹ thuật viên IT Supporter')}

@@ -29,11 +29,11 @@ import {
 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { GenerationBadge } from '../../components/GenerationBadge';
+import { TechnicianTypewriterText } from '../../components/TechnicianTypewriterText';
 import {
   technicianTextAnimationClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
-  technicianTextTypingStyle,
 } from '../../utils/technicianNameStyle';
 
 interface GenerationTag {
@@ -434,10 +434,9 @@ export function ManagerTechnicians() {
                                 brightness: post.title_brightness,
                                 glowBlur: post.title_glow_blur,
                               }),
-                              ...(post.title_typing ? technicianTextTypingStyle(post.title) : {}),
                             }}
                           >
-                            {post.title}
+                            {post.title_typing ? <TechnicianTypewriterText text={post.title} /> : post.title}
                           </h3>
                           <p className="text-[11px] text-slate-500">{post.technician_name} · {new Date(post.created_at).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}</p>
                         </div>

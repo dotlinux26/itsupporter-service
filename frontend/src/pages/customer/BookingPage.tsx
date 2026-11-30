@@ -6,12 +6,12 @@ import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { Avatar } from '../../components/Avatar';
 import { GenerationBadge } from '../../components/GenerationBadge';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
+import { TechnicianTypewriterText } from '../../components/TechnicianTypewriterText';
 import {
   technicianNameInlineColor,
   technicianNameStyleClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
-  technicianTextTypingStyle,
 } from '../../utils/technicianNameStyle';
 import { 
   Calendar as CalendarIcon, 
@@ -627,10 +627,9 @@ export function BookingPage() {
                                 brightness: tech.display_name_brightness,
                                 glowBlur: tech.display_name_glow_blur,
                               }),
-                              ...(tech.display_name_typing ? technicianTextTypingStyle(tech.name) : {}),
                             }}
                           >
-                            {tech.name}
+                            {tech.display_name_typing ? <TechnicianTypewriterText text={tech.name} /> : tech.name}
                           </div>
                           <GenerationBadge name={tech.generation_tag_name} />
                         </div>

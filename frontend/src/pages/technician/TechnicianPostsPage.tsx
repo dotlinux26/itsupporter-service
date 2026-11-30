@@ -19,6 +19,7 @@ import {
 import { technicianApi } from '../../api/client';
 import { ZoomableImage } from '../../components/ImageModal';
 import { TechnicianTextStyleEditor } from '../../components/TechnicianTextStyleEditor';
+import { TechnicianTypewriterText } from '../../components/TechnicianTypewriterText';
 import {
   defaultTechnicianNameColor,
   technicianNameInlineColor,
@@ -26,7 +27,6 @@ import {
   technicianTextAnimationClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
-  technicianTextTypingStyle,
   type TechnicianTextAnimation,
   type TechnicianTextFontFamily,
 } from '../../utils/technicianNameStyle';
@@ -189,13 +189,20 @@ export function TechnicianPostsPage() {
   const handleFiles = (selectedFiles: FileList | null) => {
     setError('');
     const selected = Array.from(selectedFiles || []);
-    const maxImages = community?.post_max_images || 1;
-    if (selected.length > maxImages) {
-      setError(isEn ? `Your current limit is ${maxImages} image(s) per post.` : `Giới hạn hiện tại là ${maxImages} ảnh mỗi bài.`);
-      setFiles(selected.slice(0, maxImages));
+    if (!selected.length) return;
+
+    const maxImages = community?.post_max_images ?? 1;
+    const combined = [...files, ...selected];
+    if (combined.length > maxImages) {
+      setError(
+        isEn
+          ? `This post allows up to ${maxImages} photos. The selection has been limited to ${maxImages}.`
+          : `Mỗi bài tối đa ${maxImages} ảnh. Danh sách đã được giới hạn ở ${maxImages} ảnh.`,
+      );
+      setFiles(combined.slice(0, maxImages));
       return;
     }
-    setFiles(selected);
+    setFiles(combined);
   };
 
   const handleDropFiles = (event: React.DragEvent<HTMLLabelElement>) => {
@@ -503,10 +510,9 @@ export function TechnicianPostsPage() {
                           brightness: nameBrightness,
                           glowBlur: nameGlowBlur,
                         }),
-                        ...(nameTyping ? technicianTextTypingStyle('Nguyễn KTV') : {}),
                       }}
                     >
-                      Nguyễn KTV
+                      {nameTyping ? <TechnicianTypewriterText text="Nguyễn KTV" /> : 'Nguyễn KTV'}
                     </span>
                     <span className="mt-1 block text-[11px] text-slate-500">{isEn ? item.english : item.label}</span>
                   </button>
@@ -617,6 +623,16 @@ export function TechnicianPostsPage() {
               </div>
               <div>
                 <label className="label">{isEn ? 'Photos' : 'Ảnh'} <span className="font-normal text-slate-500">({isEn ? `up to ${community.post_max_images}` : `tối đa ${community.post_max_images} ảnh`})</span></label>
+                <div className="mb-2 flex items-center justify-between text-[11px]">
+                  <span role="status" aria-live="polite" className="font-semibold text-slate-600">
+                    {isEn
+                      ? `${files.length}/${community.post_max_images} photos selected`
+                      : `Đã chọn ${files.length}/${community.post_max_images} ảnh`}
+                  </span>
+                  {files.length === community.post_max_images && (
+                    <span className="text-orange-700">{isEn ? 'Limit reached' : 'Đã đạt giới hạn'}</span>
+                  )}
+                </div>
                 <label
                   onDragOver={(event) => {
                     event.preventDefault();
@@ -647,14 +663,27 @@ export function TechnicianPostsPage() {
                 </label>
                 {files.length > 0 && (
                   <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-                    {previewUrls.map((url, index) => (
-                      <div key={url} className="relative aspect-square overflow-hidden rounded-lg border border-slate-200">
-                        <img src={url} alt={files[index]?.name || ''} className="h-full w-full object-cover" />
-                        <button type="button" aria-label={isEn ? 'Remove photo' : 'Bỏ ảnh'} onClick={() => setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))} className="absolute right-1 top-1 rounded-full bg-slate-900/70 p-1 text-white hover:bg-red-600">
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ))}
+                    {previewUrls.map((url, index) => {
+                      const file = files[index];
+                      return (
+                        <div key={url} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                          <div className="relative aspect-square">
+                            <img src={url} alt={file?.name || ''} className="h-full w-full object-cover" />
+                            <button
+                              type="button"
+                              aria-label={isEn ? `Remove ${file?.name || 'photo'}` : `Bỏ ${file?.name || 'ảnh'}`}
+                              onClick={() => setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))}
+                              className="absolute right-1 top-1 rounded-full bg-slate-900/70 p-1 text-white hover:bg-red-600"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                          <p title={file?.name} className="truncate px-2 py-1.5 text-[10px] text-slate-600">
+                            {file?.name}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -705,10 +734,11 @@ export function TechnicianPostsPage() {
                         brightness: titleBrightness,
                         glowBlur: titleGlowBlur,
                       }),
-                      ...(titleTyping ? technicianTextTypingStyle(title || (isEn ? 'Title preview' : 'Xem trước tiêu đề')) : {}),
                     }}
                   >
-                    {title || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}
+                    {titleTyping
+                      ? <TechnicianTypewriterText text={title || (isEn ? 'Title preview' : 'Xem trước tiêu đề')} />
+                      : title || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}
                   </p>
                 </div>
               )}
@@ -777,10 +807,9 @@ export function TechnicianPostsPage() {
                               brightness: post.title_brightness,
                               glowBlur: post.title_glow_blur,
                             }),
-                            ...(post.title_typing ? technicianTextTypingStyle(post.title) : {}),
                           }}
                         >
-                          {post.title}
+                          {post.title_typing ? <TechnicianTypewriterText text={post.title} /> : post.title}
                         </h3>
                         {post.is_hidden ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">{isEn ? 'Hidden' : 'Đang ẩn'}</span> : null}
                       </div>
@@ -966,10 +995,11 @@ export function TechnicianPostsPage() {
                         brightness: editTitleBrightness,
                         glowBlur: editTitleGlowBlur,
                       }),
-                      ...(editTitleTyping ? technicianTextTypingStyle(editTitle || (isEn ? 'Title preview' : 'Xem trước tiêu đề')) : {}),
                     }}
                   >
-                    {editTitle || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}
+                    {editTitleTyping
+                      ? <TechnicianTypewriterText text={editTitle || (isEn ? 'Title preview' : 'Xem trước tiêu đề')} />
+                      : editTitle || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}
                   </p>
                 </div>
               )}
