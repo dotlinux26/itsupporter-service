@@ -86,7 +86,8 @@ export function technicianTextAnimationClass(
 
 export function technicianTextTypingStyle(text: string): CSSProperties {
   const steps = Math.max(1, Array.from(text).length);
-  const duration = Math.min(3, Math.max(0.7, steps * 0.045));
+  const typingDuration = Math.min(8, Math.max(4.5, steps * 0.12));
+  const duration = typingDuration / 0.55;
   const style: TechnicianCSSProperties = {
     '--technician-text-typing-steps': steps,
     '--technician-text-typing-duration': `${duration}s`,

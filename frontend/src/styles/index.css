@@ -35,12 +35,23 @@
 }
 
 @keyframes technician-text-typewriter {
-  from {
+  0% {
     clip-path: inset(0 100% 0 0);
+    animation-timing-function: steps(var(--technician-text-typing-steps, 16), end);
   }
 
-  to {
+  55% {
     clip-path: inset(0 0 0 0);
+    animation-timing-function: steps(1, end);
+  }
+
+  70% {
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: steps(var(--technician-text-typing-steps, 16), end);
+  }
+
+  100% {
+    clip-path: inset(0 100% 0 0);
   }
 }
 
@@ -60,7 +71,7 @@
   overflow: hidden;
   white-space: nowrap;
   vertical-align: bottom;
-  animation: technician-text-typewriter var(--technician-text-typing-duration, 1.8s) steps(var(--technician-text-typing-steps, 16), end) infinite alternate;
+  animation: technician-text-typewriter var(--technician-text-typing-duration, 8.2s) linear infinite;
 }
 
 .technician-text-typewriter::after {
