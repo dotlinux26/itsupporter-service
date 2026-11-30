@@ -65,8 +65,30 @@
   }
 }
 
+@keyframes technician-text-typewriter-caret-position {
+  0% {
+    left: 0;
+    animation-timing-function: steps(var(--technician-text-typing-steps, 16), end);
+  }
+
+  55% {
+    left: calc(100% - 1px);
+    animation-timing-function: steps(1, end);
+  }
+
+  70% {
+    left: calc(100% - 1px);
+    animation-timing-function: steps(var(--technician-text-typing-steps, 16), end);
+  }
+
+  100% {
+    left: 0;
+  }
+}
+
 .technician-text-typewriter {
   display: inline-block;
+  position: relative;
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
@@ -76,12 +98,17 @@
 
 .technician-text-typewriter::after {
   content: '';
-  display: inline-block;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: block;
   height: 0.85em;
-  margin-left: 0.08em;
-  border-right: 2px solid currentColor;
-  vertical-align: -0.08em;
-  animation: technician-text-typewriter-caret 0.75s steps(2, end) infinite;
+  border-right: 2px solid #f97316;
+  filter: drop-shadow(0 0 1px white);
+  transform: translateY(-50%);
+  animation:
+    technician-text-typewriter-caret-position var(--technician-text-typing-duration, 8.2s) linear infinite,
+    technician-text-typewriter-caret 0.75s steps(2, end) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -129,6 +156,16 @@
   }
 }
 
+@keyframes photo-wall-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @keyframes photo-gallery-image-next {
   from {
     opacity: 0.7;
@@ -153,6 +190,45 @@
   }
 }
 
+.photo-wall-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.photo-wall-track {
+  display: flex;
+  width: max-content;
+  animation: photo-wall-marquee 15s linear infinite;
+  will-change: transform;
+}
+
+.photo-wall-track-paused,
+.photo-wall-viewport:hover .photo-wall-track,
+.photo-wall-viewport:focus-within .photo-wall-track {
+  animation-play-state: paused;
+}
+
+.photo-wall-track-static {
+  animation: none;
+}
+
+.photo-wall-sequence {
+  display: flex;
+  flex: none;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.photo-wall-card {
+  flex: 0 0 calc((min(100vw - 2rem, 54rem) - 3.25rem) / 2);
+}
+
+@media (min-width: 640px) {
+  .photo-wall-card {
+    flex-basis: calc((min(100vw - 2rem, 54rem) - 5.5rem) / 3);
+  }
+}
+
 .photo-gallery-page-next {
   animation: photo-gallery-page-next 260ms ease-out both;
 }
@@ -174,6 +250,10 @@
   .photo-gallery-page-previous,
   .photo-gallery-image-next,
   .photo-gallery-image-previous {
+    animation: none;
+  }
+
+  .photo-wall-track {
     animation: none;
   }
 }

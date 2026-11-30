@@ -28,6 +28,8 @@ import {
   ArrowRight,
   ShieldCheck,
   AlertCircle,
+  Pause,
+  Play,
 } from 'lucide-react';
 
 const POSTS_PER_PAGE = 3;
@@ -36,17 +38,28 @@ interface PhotoWallImageCarouselProps {
   images: string[];
   title: string;
   caption?: string;
+  activeIndex: number;
   isEn: boolean;
+  isClone?: boolean;
+  onActiveIndexChange: (index: number) => void;
 }
 
-function PhotoWallImageCarousel({ images, title, caption, isEn }: PhotoWallImageCarouselProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
+function PhotoWallImageCarousel({
+  images,
+  title,
+  caption,
+  activeIndex,
+  isEn,
+  isClone = false,
+  onActiveIndexChange,
+}: PhotoWallImageCarouselProps) {
   const [direction, setDirection] = useState<'next' | 'previous'>('next');
   const [hasNavigated, setHasNavigated] = useState(false);
+  const safeIndex = images.length > 0 ? activeIndex % images.length : 0;
 
   const changeImage = (step: -1 | 1) => {
     setDirection(step > 0 ? 'next' : 'previous');
-    setActiveIndex((index) => (index + step + images.length) % images.length);
+    onActiveIndexChange((safeIndex + step + images.length) % images.length);
     setHasNavigated(true);
   };
 
@@ -54,16 +67,30 @@ function PhotoWallImageCarousel({ images, title, caption, isEn }: PhotoWallImage
     return <div className="flex aspect-square items-center justify-center bg-slate-100 text-xs text-slate-500">—</div>;
   }
 
+  if (isClone) {
+    return (
+      <div className="aspect-square overflow-hidden bg-slate-200">
+        <img
+          src={images[safeIndex]}
+          alt=""
+          className="h-full w-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="relative aspect-square overflow-hidden bg-slate-200">
       <div
-        key={activeIndex}
+        key={safeIndex}
         className={`absolute inset-0 ${
           hasNavigated ? `photo-gallery-image-${direction}` : ''
         }`}
       >
         <ZoomableImage
-          src={images[activeIndex]}
+          src={images[safeIndex]}
           alt={title}
           className="h-full w-full object-cover"
           containerClassName="h-full w-full"
@@ -94,7 +121,7 @@ function PhotoWallImageCarousel({ images, title, caption, isEn }: PhotoWallImage
             className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white"
             aria-live="polite"
           >
-            {activeIndex + 1} / {images.length}
+            {safeIndex + 1} / {images.length}
           </span>
         </>
       )}
@@ -114,12 +141,16 @@ export function TechnicianPublicProfilePage() {
   const [copied, setCopied] = useState(false);
   const [postsPage, setPostsPage] = useState(0);
   const [postsPageDirection, setPostsPageDirection] = useState<'next' | 'previous'>('next');
+  const [photoWallPaused, setPhotoWallPaused] = useState(false);
+  const [postImageIndices, setPostImageIndices] = useState<Record<number, number>>({});
 
   const cleanAlias = alias ? alias.replace(/[./]+$/, '').trim() : '';
 
   useEffect(() => {
     if (!cleanAlias) return;
     setPostsPage(0);
+    setPhotoWallPaused(false);
+    setPostImageIndices({});
     loadProfile();
   }, [cleanAlias]);
 
@@ -160,7 +191,58 @@ export function TechnicianPublicProfilePage() {
   const changePostsPage = (nextPage: number) => {
     if (nextPage < 0 || nextPage >= postsPageCount) return;
     setPostsPageDirection(nextPage > postsPage ? 'next' : 'previous');
+    setPhotoWallPaused(true);
     setPostsPage(nextPage);
+  };
+
+  const renderPostCard = (post: any, isClone = false) => {
+    const postEffectClasses: Record<string, string> = {
+      plain: 'border-slate-200 bg-slate-50',
+      polaroid: 'border-white bg-white shadow-md ring-1 ring-slate-200',
+      glow: 'border-orange-200 bg-gradient-to-br from-orange-50 to-fuchsia-50 shadow-md shadow-orange-200/50',
+      film: 'border-slate-700 bg-slate-900 text-white',
+    };
+    const postImages: string[] = Array.isArray(post.images) ? post.images : [];
+
+    return (
+      <article
+        key={`${isClone ? 'clone-' : ''}${post.id}`}
+        aria-hidden={isClone ? 'true' : undefined}
+        className={`photo-wall-card overflow-hidden rounded-2xl border ${postEffectClasses[post.effect] || postEffectClasses.plain} ${isClone ? 'pointer-events-none' : ''}`}
+      >
+        <PhotoWallImageCarousel
+          images={postImages}
+          title={post.title}
+          caption={post.description || undefined}
+          activeIndex={postImageIndices[post.id] || 0}
+          isEn={Boolean(isEn)}
+          isClone={isClone}
+          onActiveIndexChange={(index) => setPostImageIndices((current) => ({ ...current, [post.id]: index }))}
+        />
+        <div className="p-3">
+          <h3
+            className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow, post.title_typing)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
+            style={{
+              color: post.title_color || undefined,
+              ...technicianTextCustomizationStyle({
+                fontFamily: post.title_font_family,
+                outlineColor: post.title_outline_color,
+                outlineWidth: post.title_outline_width,
+                brightness: post.title_brightness,
+                glowBlur: post.title_glow_blur,
+              }),
+              ...(post.title_typing ? technicianTextTypingStyle(post.title) : {}),
+            }}
+          >
+            {post.title}
+          </h3>
+          {post.description && <p className="mt-1 line-clamp-2 text-xs text-current opacity-80">{post.description}</p>}
+          <time className="mt-2 block text-[10px] opacity-60">
+            {new Date(post.created_at).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}
+          </time>
+        </div>
+      </article>
+    );
   };
 
   const handleCopyLink = () => {
@@ -380,84 +462,73 @@ export function TechnicianPublicProfilePage() {
                   {isEn ? 'Moments and projects shared by the technician.' : 'Khoảnh khắc và hình ảnh được chia sẻ bởi kỹ thuật viên.'}
                 </p>
               </div>
-              {postsPageCount > 1 && (
-                <div
-                  className="inline-flex items-center gap-2"
-                  role="group"
-                  aria-label={isEn ? 'Photo wall pages' : 'Các trang góc ảnh'}
-                >
+              <div className="inline-flex items-center gap-2">
+                {publicPosts.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => changePostsPage(postsPage - 1)}
-                    disabled={postsPage === 0}
-                    aria-label={isEn ? 'Previous posts' : 'Bài đăng trước'}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-300 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    onClick={() => setPhotoWallPaused((paused) => !paused)}
+                    aria-label={photoWallPaused
+                      ? (isEn ? 'Resume photo wall' : 'Tiếp tục chạy góc ảnh')
+                      : (isEn ? 'Pause photo wall' : 'Dừng góc ảnh')}
+                    aria-pressed={photoWallPaused}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-300 hover:text-orange-600"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    {photoWallPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
                   </button>
-                  <span className="min-w-12 text-center text-xs font-semibold tabular-nums text-slate-500" aria-live="polite">
-                    {postsPage + 1} / {postsPageCount}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => changePostsPage(postsPage + 1)}
-                    disabled={postsPage >= postsPageCount - 1}
-                    aria-label={isEn ? 'Next posts' : 'Bài đăng tiếp'}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-300 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+                )}
+                {postsPageCount > 1 && (
+                  <div
+                    className="inline-flex items-center gap-2"
+                    role="group"
+                    aria-label={isEn ? 'Photo wall pages' : 'Các trang góc ảnh'}
                   >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
+                    <button
+                      type="button"
+                      onClick={() => changePostsPage(postsPage - 1)}
+                      disabled={postsPage === 0}
+                      aria-label={isEn ? 'Previous posts' : 'Bài đăng trước'}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-300 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <span className="min-w-12 text-center text-xs font-semibold tabular-nums text-slate-500" aria-live="polite">
+                      {postsPage + 1} / {postsPageCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => changePostsPage(postsPage + 1)}
+                      disabled={postsPage >= postsPageCount - 1}
+                      aria-label={isEn ? 'Next posts' : 'Bài đăng tiếp'}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-300 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
             <div
               key={postsPage}
-              className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${
+              onClickCapture={() => setPhotoWallPaused(true)}
+              className={`photo-wall-viewport ${
                 postsPageDirection === 'next' ? 'photo-gallery-page-next' : 'photo-gallery-page-previous'
               }`}
             >
-              {visiblePosts.map((post: any) => {
-                const postEffectClasses: Record<string, string> = {
-                  plain: 'border-slate-200 bg-slate-50',
-                  polaroid: 'border-white bg-white shadow-md ring-1 ring-slate-200',
-                  glow: 'border-orange-200 bg-gradient-to-br from-orange-50 to-fuchsia-50 shadow-md shadow-orange-200/50',
-                  film: 'border-slate-700 bg-slate-900 text-white',
-                };
-                const postImages: string[] = Array.isArray(post.images) ? post.images : [];
-                return (
-                <article key={post.id} className={`overflow-hidden rounded-2xl border ${postEffectClasses[post.effect] || postEffectClasses.plain}`}>
-                  <PhotoWallImageCarousel
-                    key={post.id}
-                    images={postImages}
-                    title={post.title}
-                    caption={post.description || undefined}
-                    isEn={Boolean(isEn)}
-                  />
-                  <div className="p-3">
-                    <h3
-                      className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow, post.title_typing)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
-                      style={{
-                        color: post.title_color || undefined,
-                        ...technicianTextCustomizationStyle({
-                          fontFamily: post.title_font_family,
-                          outlineColor: post.title_outline_color,
-                          outlineWidth: post.title_outline_width,
-                          brightness: post.title_brightness,
-                          glowBlur: post.title_glow_blur,
-                        }),
-                        ...(post.title_typing ? technicianTextTypingStyle(post.title) : {}),
-                      }}
-                    >
-                      {post.title}
-                    </h3>
-                    {post.description && <p className="mt-1 line-clamp-2 text-xs text-current opacity-80">{post.description}</p>}
-                    <time className="mt-2 block text-[10px] opacity-60">
-                      {new Date(post.created_at).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}
-                    </time>
+              <div
+                className={`photo-wall-track ${photoWallPaused ? 'photo-wall-track-paused' : ''} ${
+                  publicPosts.length <= 1 ? 'photo-wall-track-static' : ''
+                }`}
+                style={{ animationDuration: `${Math.max(1, visiblePosts.length) * 5}s` }}
+              >
+                <div className="photo-wall-sequence">
+                  {visiblePosts.map((post: any) => renderPostCard(post))}
+                </div>
+                {publicPosts.length > 1 && (
+                  <div className="photo-wall-sequence" aria-hidden="true">
+                    {visiblePosts.map((post: any) => renderPostCard(post, true))}
                   </div>
-                </article>
-                );
-              })}
+                )}
+              </div>
             </div>
           </section>
         )}
