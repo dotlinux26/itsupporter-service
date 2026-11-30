@@ -8,7 +8,7 @@
   }
 
   50% {
-    text-shadow: 0 0 12px currentColor;
+    text-shadow: 0 0 var(--technician-text-glow-blur, 12px) currentColor;
   }
 }
 
@@ -22,7 +22,7 @@
   }
 
   50% {
-    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.28), 0 0 12px currentColor;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.28), 0 0 var(--technician-text-glow-blur, 12px) currentColor;
   }
 }
 
@@ -34,6 +34,45 @@
   text-shadow: 0 1px 2px rgb(15 23 42 / 28%);
 }
 
+@keyframes technician-text-typewriter {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes technician-text-typewriter-caret {
+  0%, 49% {
+    opacity: 1;
+  }
+
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.technician-text-typewriter {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  animation: technician-text-typewriter var(--technician-text-typing-duration, 1.8s) steps(var(--technician-text-typing-steps, 16), end) both;
+}
+
+.technician-text-typewriter::after {
+  content: '';
+  display: inline-block;
+  height: 0.85em;
+  margin-left: 0.08em;
+  border-right: 2px solid currentColor;
+  vertical-align: -0.08em;
+  animation: technician-text-typewriter-caret 0.75s steps(2, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .technician-text-glow {
     animation: none;
@@ -42,6 +81,16 @@
   .technician-text-glow-soft-shadow {
     animation: none;
     text-shadow: 0 1px 2px rgba(15, 23, 42, 0.28);
+  }
+
+  .technician-text-typewriter {
+    clip-path: none;
+    animation: none;
+  }
+
+  .technician-text-typewriter::after {
+    display: none;
+    animation: none;
   }
 }
 

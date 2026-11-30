@@ -23,6 +23,7 @@ const ANIMATION_CLASSES: Record<string, string> = {
 };
 
 export type TechnicianTextAnimation = 'none' | 'pulse' | 'glow';
+export type TechnicianTextEffect = TechnicianTextAnimation | 'typing';
 export type TechnicianTextFontFamily = 'default' | 'sans' | 'serif' | 'mono';
 
 export interface TechnicianTextCustomization {
@@ -30,8 +31,15 @@ export interface TechnicianTextCustomization {
   outlineColor?: string | null;
   outlineWidth?: number | null;
   brightness?: number | null;
+  glowBlur?: number | null;
   softShadow?: boolean | number | null;
 }
+
+type TechnicianCSSProperties = CSSProperties & {
+  '--technician-text-glow-blur'?: string;
+  '--technician-text-typing-steps'?: number;
+  '--technician-text-typing-duration'?: string;
+};
 
 const FONT_FAMILIES: Record<Exclude<TechnicianTextFontFamily, 'default'>, string> = {
   sans: 'ui-sans-serif, system-ui, sans-serif',
@@ -47,10 +55,11 @@ export const NAME_STYLE_DEFAULT_COLORS: Record<string, string> = {
   royal: '#6d28d9',
 };
 
-export const TECHNICIAN_TEXT_ANIMATIONS: Array<{ value: TechnicianTextAnimation; label: string; english: string }> = [
+export const TECHNICIAN_TEXT_ANIMATIONS: Array<{ value: TechnicianTextEffect; label: string; english: string }> = [
   { value: 'none', label: 'Không hiệu ứng', english: 'None' },
   { value: 'pulse', label: 'Nhịp nhẹ', english: 'Soft pulse' },
   { value: 'glow', label: 'Tỏa sáng', english: 'Glow' },
+  { value: 'typing', label: 'Gõ chữ', english: 'Typewriter' },
 ];
 
 export function defaultTechnicianNameColor(style?: string | null): string {
@@ -65,9 +74,24 @@ export function technicianNameInlineColor(
   return customColor || (animation === 'glow' ? defaultTechnicianNameColor(style) : undefined);
 }
 
-export function technicianTextAnimationClass(animation?: string | null, softShadow?: boolean | number | null): string {
+export function technicianTextAnimationClass(
+  animation?: string | null,
+  softShadow?: boolean | number | null,
+  typing?: boolean | number | null,
+): string {
+  if (typing) return 'technician-text-typewriter';
   if (animation === 'glow' && softShadow) return 'technician-text-glow-soft-shadow';
   return ANIMATION_CLASSES[animation || 'none'] || '';
+}
+
+export function technicianTextTypingStyle(text: string): CSSProperties {
+  const steps = Math.max(1, Array.from(text).length);
+  const duration = Math.min(3, Math.max(0.7, steps * 0.045));
+  const style: TechnicianCSSProperties = {
+    '--technician-text-typing-steps': steps,
+    '--technician-text-typing-duration': `${duration}s`,
+  };
+  return style;
 }
 
 export function technicianTextCustomizationClass(
@@ -80,7 +104,7 @@ export function technicianTextCustomizationClass(
 export function technicianTextCustomizationStyle(
   customization: TechnicianTextCustomization = {},
 ): CSSProperties {
-  const style: CSSProperties = {};
+  const style: TechnicianCSSProperties = {};
   const fontFamily = customization.fontFamily || 'default';
   const outlineWidth = Number(customization.outlineWidth || 0);
   const brightness = Number(customization.brightness ?? 100);
@@ -91,9 +115,13 @@ export function technicianTextCustomizationStyle(
   if (outlineWidth > 0) {
     style.WebkitTextStroke = `${outlineWidth}px ${customization.outlineColor || '#ffffff'}`;
     style.paintOrder = 'stroke fill';
+    style.lineHeight = 1.35;
   }
   if (brightness !== 100) {
     style.filter = `brightness(${brightness}%)`;
+  }
+  if (customization.glowBlur !== undefined && customization.glowBlur !== null) {
+    style['--technician-text-glow-blur'] = `${customization.glowBlur}px`;
   }
   return style;
 }
@@ -103,10 +131,11 @@ export function technicianNameStyleClass(
   customColor?: string | null,
   animation?: string | null,
   softShadow?: boolean | number | null,
+  typing?: boolean | number | null,
 ): string {
   const normalizedStyle = style || 'classic';
   const styleClass = customColor || animation === 'glow'
     ? CUSTOM_COLOR_STYLE_CLASSES[normalizedStyle] || CUSTOM_COLOR_STYLE_CLASSES.classic
     : NAME_STYLE_CLASSES[normalizedStyle] || NAME_STYLE_CLASSES.classic;
-  return [styleClass, technicianTextAnimationClass(animation, softShadow)].filter(Boolean).join(' ');
+  return [styleClass, technicianTextAnimationClass(animation, softShadow, typing)].filter(Boolean).join(' ');
 }

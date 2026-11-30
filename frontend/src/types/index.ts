@@ -223,6 +223,8 @@ export interface TechnicianBrief {
   display_name_outline_width?: number;
   display_name_brightness?: number;
   display_name_soft_shadow?: number;
+  display_name_typing?: number;
+  display_name_glow_blur?: number;
 }
 
 export interface Settlement {

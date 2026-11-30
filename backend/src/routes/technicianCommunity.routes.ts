@@ -23,6 +23,8 @@ interface TextStyleValues {
   outlineWidth: number;
   brightness: number;
   softShadow: number;
+  typing: number;
+  glowBlur: number;
 }
 
 interface TextStyleFields {
@@ -33,6 +35,8 @@ interface TextStyleFields {
   outlineWidth: string;
   brightness: string;
   softShadow: string;
+  typing: string;
+  glowBlur: string;
 }
 
 const NAME_STYLE_FIELDS: TextStyleFields = {
@@ -43,6 +47,8 @@ const NAME_STYLE_FIELDS: TextStyleFields = {
   outlineWidth: 'outline_width',
   brightness: 'brightness',
   softShadow: 'soft_shadow',
+  typing: 'typing',
+  glowBlur: 'glow_blur',
 };
 
 const POST_STYLE_FIELDS: TextStyleFields = {
@@ -53,6 +59,8 @@ const POST_STYLE_FIELDS: TextStyleFields = {
   outlineWidth: 'title_outline_width',
   brightness: 'title_brightness',
   softShadow: 'title_soft_shadow',
+  typing: 'title_typing',
+  glowBlur: 'title_glow_blur',
 };
 
 const DEFAULT_TEXT_STYLE: TextStyleValues = {
@@ -63,7 +71,16 @@ const DEFAULT_TEXT_STYLE: TextStyleValues = {
   outlineWidth: 0,
   brightness: 100,
   softShadow: 0,
+  typing: 0,
+  glowBlur: 12,
 };
+
+function parseBinarySetting(raw: unknown, fallback: number, message: string): number {
+  if (raw === undefined) return fallback;
+  if (raw === true || raw === 1 || raw === '1' || raw === 'true') return 1;
+  if (raw === false || raw === 0 || raw === '0' || raw === 'false') return 0;
+  throw new AppError('VALIDATION_ERROR', message, 400);
+}
 
 function parseTextStyle(
   body: Record<string, unknown>,
@@ -128,20 +145,26 @@ function parseTextStyle(
   if (!Number.isInteger(brightness) || brightness < 50 || brightness > 150) {
     throw new AppError('VALIDATION_ERROR', 'Độ sáng phải từ 50% đến 150%.', 400);
   }
-
-  const rawSoftShadow = body[fields.softShadow];
-  let softShadow = fallback.softShadow;
-  if (rawSoftShadow !== undefined) {
-    if (rawSoftShadow === true || rawSoftShadow === 1 || rawSoftShadow === '1' || rawSoftShadow === 'true') {
-      softShadow = 1;
-    } else if (rawSoftShadow === false || rawSoftShadow === 0 || rawSoftShadow === '0' || rawSoftShadow === 'false') {
-      softShadow = 0;
-    } else {
-      throw new AppError('VALIDATION_ERROR', 'Thiết lập bóng chữ không hợp lệ.', 400);
-    }
+  const glowBlur = readNumber(fields.glowBlur, fallback.glowBlur);
+  if (!Number.isInteger(glowBlur) || glowBlur < 0 || glowBlur > 32) {
+    throw new AppError('VALIDATION_ERROR', 'Độ nhòe ánh sáng phải từ 0 đến 32 px.', 400);
   }
 
-  return { color, animation, fontFamily, outlineColor, outlineWidth, brightness, softShadow };
+  const softShadow = parseBinarySetting(
+    body[fields.softShadow],
+    fallback.softShadow,
+    'Thiết lập bóng chữ không hợp lệ.',
+  );
+  const typing = parseBinarySetting(
+    body[fields.typing],
+    fallback.typing,
+    'Thiết lập gõ chữ không hợp lệ.',
+  );
+  if (typing && animation !== 'none') {
+    throw new AppError('VALIDATION_ERROR', 'Chỉ chọn một hiệu ứng chuyển động chữ tại một thời điểm.', 400);
+  }
+
+  return { color, animation, fontFamily, outlineColor, outlineWidth, brightness, softShadow, typing, glowBlur };
 }
 
 function hasTextStyleFields(body: Record<string, unknown>, fields: TextStyleFields): boolean {
@@ -162,6 +185,8 @@ interface TechnicianCommunitySettings {
   display_name_outline_width: number;
   display_name_brightness: number;
   display_name_soft_shadow: number;
+  display_name_typing: number;
+  display_name_glow_blur: number;
   generation_tag_name: string | null;
   last_post_at: string | null;
 }
@@ -172,7 +197,8 @@ function getSettings(technicianId: number): TechnicianCommunitySettings {
            tp.post_max_images, tp.post_cooldown_minutes, tp.display_name_style,
            tp.display_name_color, tp.display_name_animation, tp.display_name_font_family,
            tp.display_name_outline_color, tp.display_name_outline_width, tp.display_name_brightness,
-           tp.display_name_soft_shadow, tp.last_post_at,
+           tp.display_name_soft_shadow, tp.display_name_typing, tp.display_name_glow_blur,
+           tp.last_post_at,
            gt.name AS generation_tag_name
     FROM technician_profiles tp
     LEFT JOIN technician_generation_tags gt ON gt.id = tp.generation_tag_id
@@ -270,7 +296,7 @@ router.get('/community', authenticate, requireRole('TECHNICIAN'), (req, res, nex
     const posts = db.prepare(`
       SELECT id, title, description, effect, title_color, title_animation,
              title_font_family, title_outline_color, title_outline_width,
-             title_brightness, title_soft_shadow, created_at
+             title_brightness, title_soft_shadow, title_typing, title_glow_blur, created_at
       FROM technician_posts
       WHERE technician_id = ?
       ORDER BY created_at DESC
@@ -279,7 +305,7 @@ router.get('/community', authenticate, requireRole('TECHNICIAN'), (req, res, nex
       id: number; title: string; description: string | null; effect: string;
       title_color: string | null; title_animation: string; title_font_family: string;
       title_outline_color: string; title_outline_width: number; title_brightness: number;
-      title_soft_shadow: number; created_at: string;
+      title_soft_shadow: number; title_typing: number; title_glow_blur: number; created_at: string;
     }>;
     const getImages = db.prepare(`
       SELECT image_path
@@ -303,6 +329,8 @@ router.get('/community', authenticate, requireRole('TECHNICIAN'), (req, res, nex
         display_name_outline_width: settings.extra_enabled ? settings.display_name_outline_width : 0,
         display_name_brightness: settings.extra_enabled ? settings.display_name_brightness : 100,
         display_name_soft_shadow: settings.extra_enabled ? settings.display_name_soft_shadow : 0,
+        display_name_typing: settings.extra_enabled ? settings.display_name_typing : 0,
+        display_name_glow_blur: settings.extra_enabled ? settings.display_name_glow_blur : 12,
         seconds_until_next_post: secondsRemaining,
         posts: postsWithImages,
       },
@@ -331,12 +359,15 @@ router.patch('/community/name-style', authenticate, requireRole('TECHNICIAN'), (
       outlineWidth: settings.display_name_outline_width,
       brightness: settings.display_name_brightness,
       softShadow: settings.display_name_soft_shadow,
+      typing: settings.display_name_typing,
+      glowBlur: settings.display_name_glow_blur,
     });
     getDb().prepare(`
       UPDATE technician_profiles
       SET display_name_style = ?, display_name_color = ?, display_name_animation = ?,
           display_name_font_family = ?, display_name_outline_color = ?, display_name_outline_width = ?,
-          display_name_brightness = ?, display_name_soft_shadow = ?,
+          display_name_brightness = ?, display_name_soft_shadow = ?, display_name_typing = ?,
+          display_name_glow_blur = ?,
           updated_at = datetime('now')
       WHERE user_id = ?
     `).run(
@@ -348,6 +379,8 @@ router.patch('/community/name-style', authenticate, requireRole('TECHNICIAN'), (
       textStyle.outlineWidth,
       textStyle.brightness,
       textStyle.softShadow,
+      textStyle.typing,
+      textStyle.glowBlur,
       user.id,
     );
     res.json({
@@ -360,6 +393,8 @@ router.patch('/community/name-style', authenticate, requireRole('TECHNICIAN'), (
         display_name_outline_width: textStyle.outlineWidth,
         display_name_brightness: textStyle.brightness,
         display_name_soft_shadow: textStyle.softShadow,
+        display_name_typing: textStyle.typing,
+        display_name_glow_blur: textStyle.glowBlur,
       },
     });
   } catch (error) {
@@ -402,6 +437,8 @@ router.post('/community/posts', authenticate, requireRole('TECHNICIAN'), require
       || titleStyle.outlineWidth !== 0
       || titleStyle.brightness !== 100
       || titleStyle.softShadow !== 0
+      || titleStyle.typing !== 0
+      || titleStyle.glowBlur !== 12
     )) {
       throw new AppError('FORBIDDEN', 'Quyền dùng hiệu ứng bài đăng chưa được bật.', 403);
     }
@@ -423,9 +460,10 @@ router.post('/community/posts', authenticate, requireRole('TECHNICIAN'), require
       const result = db.prepare(`
         INSERT INTO technician_posts (
           technician_id, title, description, effect, title_color, title_animation,
-          title_font_family, title_outline_color, title_outline_width, title_brightness, title_soft_shadow
+          title_font_family, title_outline_color, title_outline_width, title_brightness, title_soft_shadow,
+          title_typing, title_glow_blur
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         user.id,
         title,
@@ -438,6 +476,8 @@ router.post('/community/posts', authenticate, requireRole('TECHNICIAN'), require
         titleStyle.outlineWidth,
         titleStyle.brightness,
         titleStyle.softShadow,
+        titleStyle.typing,
+        titleStyle.glowBlur,
       );
       const insertImage = db.prepare(`
         INSERT INTO technician_post_images (post_id, image_path, display_order)
@@ -480,7 +520,7 @@ router.patch(
     const existing = db.prepare(`
       SELECT id, title, description, effect, title_color, title_animation,
              title_font_family, title_outline_color, title_outline_width,
-             title_brightness, title_soft_shadow
+             title_brightness, title_soft_shadow, title_typing, title_glow_blur
       FROM technician_posts
       WHERE id = ? AND technician_id = ?
     `).get(postId, user.id) as {
@@ -495,6 +535,8 @@ router.patch(
       title_outline_width: number;
       title_brightness: number;
       title_soft_shadow: number;
+      title_typing: number;
+      title_glow_blur: number;
     } | undefined;
     if (!existing) throw new AppError('NOT_FOUND', 'Không tìm thấy bài đăng.', 404);
 
@@ -539,6 +581,8 @@ router.patch(
       outlineWidth: existing.title_outline_width,
       brightness: existing.title_brightness,
       softShadow: existing.title_soft_shadow,
+      typing: existing.title_typing,
+      glowBlur: existing.title_glow_blur,
     });
     if (files.length > settings.post_max_images) {
       throw new AppError('VALIDATION_ERROR', `Bài đăng được phép có tối đa ${settings.post_max_images} ảnh.`, 400);
@@ -553,7 +597,7 @@ router.patch(
         UPDATE technician_posts
         SET title = ?, description = ?, effect = ?, title_color = ?, title_animation = ?,
             title_font_family = ?, title_outline_color = ?, title_outline_width = ?,
-            title_brightness = ?, title_soft_shadow = ?
+            title_brightness = ?, title_soft_shadow = ?, title_typing = ?, title_glow_blur = ?
         WHERE id = ? AND technician_id = ?
       `).run(
         title,
@@ -566,6 +610,8 @@ router.patch(
         titleStyle.outlineWidth,
         titleStyle.brightness,
         titleStyle.softShadow,
+        titleStyle.typing,
+        titleStyle.glowBlur,
         postId,
         user.id,
       );
@@ -583,7 +629,7 @@ router.patch(
       const updatedPost = db.prepare(`
         SELECT id, title, description, effect, title_color, title_animation,
                title_font_family, title_outline_color, title_outline_width,
-               title_brightness, title_soft_shadow, is_hidden, created_at
+               title_brightness, title_soft_shadow, title_typing, title_glow_blur, is_hidden, created_at
         FROM technician_posts
         WHERE id = ? AND technician_id = ?
       `).get(postId, user.id) as Record<string, unknown>;

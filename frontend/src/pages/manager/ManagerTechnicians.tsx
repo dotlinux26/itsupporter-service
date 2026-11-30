@@ -33,6 +33,7 @@ import {
   technicianTextAnimationClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
+  technicianTextTypingStyle,
 } from '../../utils/technicianNameStyle';
 
 interface GenerationTag {
@@ -65,6 +66,8 @@ interface TechnicianPostModerationItem {
   title_outline_width: number;
   title_brightness: number;
   title_soft_shadow: number;
+  title_typing: number;
+  title_glow_blur: number;
   is_hidden: number;
   created_at: string;
   images: string[];
@@ -421,7 +424,7 @@ export function ManagerTechnicians() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <h3
-                            className={`truncate text-sm font-bold text-slate-900 ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
+                            className={`truncate text-sm font-bold text-slate-900 ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow, post.title_typing)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
                             style={{
                               color: post.title_color || undefined,
                               ...technicianTextCustomizationStyle({
@@ -429,7 +432,9 @@ export function ManagerTechnicians() {
                                 outlineColor: post.title_outline_color,
                                 outlineWidth: post.title_outline_width,
                                 brightness: post.title_brightness,
+                                glowBlur: post.title_glow_blur,
                               }),
+                              ...(post.title_typing ? technicianTextTypingStyle(post.title) : {}),
                             }}
                           >
                             {post.title}

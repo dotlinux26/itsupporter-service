@@ -124,6 +124,8 @@ export function getAvailableTechnicians(date: string, start: string): Technician
               CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_outline_width ELSE 0 END AS display_name_outline_width,
               CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_brightness ELSE 100 END AS display_name_brightness,
               CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_soft_shadow ELSE 0 END AS display_name_soft_shadow,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_typing ELSE 0 END AS display_name_typing,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_glow_blur ELSE 12 END AS display_name_glow_blur,
               ROUND(COALESCE(AVG(r.rating), 0), 1) AS rating,
               COUNT(r.id) AS rating_count
        FROM users u

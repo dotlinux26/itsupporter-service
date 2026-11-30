@@ -1,6 +1,7 @@
 import {
   TECHNICIAN_TEXT_ANIMATIONS,
   type TechnicianTextAnimation,
+  type TechnicianTextEffect,
   type TechnicianTextFontFamily,
 } from '../utils/technicianNameStyle';
 
@@ -11,13 +12,16 @@ interface TechnicianTextStyleEditorProps {
   color: string;
   defaultColor: string;
   animation: TechnicianTextAnimation;
+  typing: boolean;
+  glowBlur: number;
   fontFamily: TechnicianTextFontFamily;
   outlineColor: string;
   outlineWidth: number;
   brightness: number;
   softShadow: boolean;
   onColorChange: (value: string | null) => void;
-  onAnimationChange: (value: TechnicianTextAnimation) => void;
+  onEffectChange: (value: TechnicianTextEffect) => void;
+  onGlowBlurChange: (value: number) => void;
   onFontFamilyChange: (value: TechnicianTextFontFamily) => void;
   onOutlineColorChange: (value: string) => void;
   onOutlineWidthChange: (value: number) => void;
@@ -32,13 +36,16 @@ export function TechnicianTextStyleEditor({
   color,
   defaultColor,
   animation,
+  typing,
+  glowBlur,
   fontFamily,
   outlineColor,
   outlineWidth,
   brightness,
   softShadow,
   onColorChange,
-  onAnimationChange,
+  onEffectChange,
+  onGlowBlurChange,
   onFontFamilyChange,
   onOutlineColorChange,
   onOutlineWidthChange,
@@ -81,8 +88,8 @@ export function TechnicianTextStyleEditor({
         <span className={labelClass}>{isEn ? 'Text effect' : 'Hiệu ứng chữ'}</span>
         <select
           id={`${idPrefix}-animation`}
-          value={animation}
-          onChange={(event) => onAnimationChange(event.target.value as TechnicianTextAnimation)}
+          value={typing ? 'typing' : animation}
+          onChange={(event) => onEffectChange(event.target.value as TechnicianTextEffect)}
           className={controlClass}
           disabled={disabled}
         >
@@ -93,6 +100,35 @@ export function TechnicianTextStyleEditor({
           ))}
         </select>
       </label>
+
+      {animation === 'glow' && !typing && (
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:col-span-2">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor={`${idPrefix}-glow-blur`} className="text-xs font-semibold text-slate-700">
+              {isEn ? 'Glow blur' : 'Độ nhòe ánh sáng'}
+            </label>
+            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[11px] font-semibold tabular-nums text-slate-600">
+              {glowBlur}px
+            </span>
+          </div>
+          <input
+            id={`${idPrefix}-glow-blur`}
+            type="range"
+            min="0"
+            max="32"
+            step="1"
+            value={glowBlur}
+            onChange={(event) => onGlowBlurChange(Number(event.target.value))}
+            className="mt-2 h-2 w-full cursor-pointer accent-orange-600"
+            disabled={disabled}
+          />
+          <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+            <span>0px</span>
+            <span>12px</span>
+            <span>32px</span>
+          </div>
+        </div>
+      )}
 
       <label htmlFor={`${idPrefix}-font`} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3">
         <span className={labelClass}>{isEn ? 'Typeface' : 'Kiểu chữ'}</span>

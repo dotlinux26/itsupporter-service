@@ -26,7 +26,9 @@ import {
   technicianTextAnimationClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
+  technicianTextTypingStyle,
   type TechnicianTextAnimation,
+  type TechnicianTextEffect,
   type TechnicianTextFontFamily,
 } from '../../utils/technicianNameStyle';
 
@@ -45,6 +47,8 @@ interface TechnicianPost {
   title_outline_width: number;
   title_brightness: number;
   title_soft_shadow: number;
+  title_typing: number;
+  title_glow_blur: number;
   is_hidden?: number;
   created_at: string;
   images: string[];
@@ -64,6 +68,8 @@ interface CommunityData {
   display_name_outline_width: number;
   display_name_brightness: number;
   display_name_soft_shadow: number;
+  display_name_typing: number;
+  display_name_glow_blur: number;
   seconds_until_next_post: number;
   posts: TechnicianPost[];
 }
@@ -103,6 +109,8 @@ export function TechnicianPostsPage() {
   const [titleOutlineWidth, setTitleOutlineWidth] = useState(0);
   const [titleBrightness, setTitleBrightness] = useState(100);
   const [titleSoftShadow, setTitleSoftShadow] = useState(false);
+  const [titleTyping, setTitleTyping] = useState(false);
+  const [titleGlowBlur, setTitleGlowBlur] = useState(12);
   const [nameColor, setNameColor] = useState('');
   const [nameAnimation, setNameAnimation] = useState<TechnicianTextAnimation>('none');
   const [nameFontFamily, setNameFontFamily] = useState<TechnicianTextFontFamily>('default');
@@ -110,6 +118,8 @@ export function TechnicianPostsPage() {
   const [nameOutlineWidth, setNameOutlineWidth] = useState(0);
   const [nameBrightness, setNameBrightness] = useState(100);
   const [nameSoftShadow, setNameSoftShadow] = useState(false);
+  const [nameTyping, setNameTyping] = useState(false);
+  const [nameGlowBlur, setNameGlowBlur] = useState(12);
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [editingPost, setEditingPost] = useState<TechnicianPost | null>(null);
@@ -123,6 +133,8 @@ export function TechnicianPostsPage() {
   const [editTitleOutlineWidth, setEditTitleOutlineWidth] = useState(0);
   const [editTitleBrightness, setEditTitleBrightness] = useState(100);
   const [editTitleSoftShadow, setEditTitleSoftShadow] = useState(false);
+  const [editTitleTyping, setEditTitleTyping] = useState(false);
+  const [editTitleGlowBlur, setEditTitleGlowBlur] = useState(12);
   const [editFiles, setEditFiles] = useState<File[]>([]);
   const [editPreviewUrls, setEditPreviewUrls] = useState<string[]>([]);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
@@ -165,6 +177,8 @@ export function TechnicianPostsPage() {
       setNameOutlineWidth(Number(data.display_name_outline_width || 0));
       setNameBrightness(Number(data.display_name_brightness || 100));
       setNameSoftShadow(Boolean(data.display_name_soft_shadow));
+      setNameTyping(Boolean(data.display_name_typing));
+      setNameGlowBlur(Number(data.display_name_glow_blur ?? 12));
       setSecondsRemaining(Number(data.seconds_until_next_post || 0));
     } catch (requestError: any) {
       setError(requestError.response?.data?.error?.message || (isEn ? 'Unable to load your photo wall.' : 'Không thể tải góc ảnh của bạn.'));
@@ -208,6 +222,8 @@ export function TechnicianPostsPage() {
       outlineWidth?: number;
       brightness?: number;
       softShadow?: boolean;
+      typing?: boolean;
+      glowBlur?: number;
     } = {},
   ) => {
     if (!community) return;
@@ -218,6 +234,8 @@ export function TechnicianPostsPage() {
     const nextOutlineWidth = changes.outlineWidth ?? community.display_name_outline_width;
     const nextBrightness = changes.brightness ?? community.display_name_brightness;
     const nextSoftShadow = changes.softShadow ?? Boolean(community.display_name_soft_shadow);
+    const nextTyping = changes.typing ?? Boolean(community.display_name_typing);
+    const nextGlowBlur = changes.glowBlur ?? community.display_name_glow_blur;
     setSavingStyle(true);
     setError('');
     try {
@@ -229,6 +247,8 @@ export function TechnicianPostsPage() {
         outline_width: nextOutlineWidth,
         brightness: nextBrightness,
         soft_shadow: nextSoftShadow,
+        typing: nextTyping,
+        glow_blur: nextGlowBlur,
       });
       setCommunity({
         ...community,
@@ -240,6 +260,8 @@ export function TechnicianPostsPage() {
         display_name_outline_width: nextOutlineWidth,
         display_name_brightness: nextBrightness,
         display_name_soft_shadow: Number(nextSoftShadow),
+        display_name_typing: Number(nextTyping),
+        display_name_glow_blur: nextGlowBlur,
       });
       setNameColor(nextColor || '');
       setNameAnimation(nextAnimation);
@@ -248,6 +270,8 @@ export function TechnicianPostsPage() {
       setNameOutlineWidth(nextOutlineWidth);
       setNameBrightness(nextBrightness);
       setNameSoftShadow(nextSoftShadow);
+      setNameTyping(nextTyping);
+      setNameGlowBlur(nextGlowBlur);
       setSuccess(isEn ? 'Display name style updated.' : 'Đã cập nhật kiểu tên hiển thị.');
     } catch (requestError: any) {
       setError(requestError.response?.data?.error?.message || (isEn ? 'Unable to update the style.' : 'Không thể cập nhật kiểu chữ.'));
@@ -276,6 +300,8 @@ export function TechnicianPostsPage() {
       formData.append('title_outline_width', String(titleOutlineWidth));
       formData.append('title_brightness', String(titleBrightness));
       formData.append('title_soft_shadow', String(titleSoftShadow));
+      formData.append('title_typing', String(titleTyping));
+      formData.append('title_glow_blur', String(titleGlowBlur));
     }
     files.forEach((file) => formData.append('images', file));
 
@@ -292,6 +318,8 @@ export function TechnicianPostsPage() {
       setTitleOutlineWidth(0);
       setTitleBrightness(100);
       setTitleSoftShadow(false);
+      setTitleTyping(false);
+      setTitleGlowBlur(12);
       setFiles([]);
       setSuccess(isEn ? 'Your post is now on your public profile.' : 'Bài đăng đã xuất hiện trên hồ sơ công khai.');
       await loadCommunity();
@@ -332,6 +360,8 @@ export function TechnicianPostsPage() {
     setEditTitleOutlineWidth(Number(post.title_outline_width || 0));
     setEditTitleBrightness(Number(post.title_brightness || 100));
     setEditTitleSoftShadow(Boolean(post.title_soft_shadow));
+    setEditTitleTyping(Boolean(post.title_typing));
+    setEditTitleGlowBlur(Number(post.title_glow_blur ?? 12));
     setEditFiles([]);
   };
 
@@ -366,6 +396,8 @@ export function TechnicianPostsPage() {
       formData.append('title_outline_width', String(editTitleOutlineWidth));
       formData.append('title_brightness', String(editTitleBrightness));
       formData.append('title_soft_shadow', String(editTitleSoftShadow));
+      formData.append('title_typing', String(editTitleTyping));
+      formData.append('title_glow_blur', String(editTitleGlowBlur));
     }
     editFiles.forEach((file) => formData.append('images', file));
 
@@ -436,11 +468,12 @@ export function TechnicianPostsPage() {
 
       {community.extra_enabled ? (
         <section className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 shadow-sm sm:p-6">
-          <div className="flex items-start gap-3">
-            <span className="rounded-xl bg-amber-100 p-2 text-amber-700"><Crown className="h-5 w-5" /></span>
-            <div className="min-w-0 flex-1">
+          <div className="min-w-0">
+            <div className="flex flex-col items-center gap-2 text-center">
+              <Crown className="h-6 w-6 text-amber-600" aria-hidden="true" />
               <h2 className="font-bold text-slate-900">{isEn ? 'Extra name style' : 'Phong cách tên Extra'}</h2>
-              <p className="mt-1 text-xs text-slate-600">{isEn ? 'Adjust your public name with restrained color, type, outline, brightness and effects.' : 'Tùy chỉnh màu, kiểu chữ, viền, độ sáng và hiệu ứng cho tên hiển thị.'}</p>
+              <p className="mt-1 max-w-2xl text-xs text-slate-600">{isEn ? 'Adjust your public name with restrained color, type, outline, brightness and effects.' : 'Tùy chỉnh màu, kiểu chữ, viền, độ sáng và hiệu ứng cho tên hiển thị.'}</p>
+            </div>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {NAME_STYLES.map((item) => (
                   <button
@@ -455,11 +488,13 @@ export function TechnicianPostsPage() {
                       outlineWidth: nameOutlineWidth,
                       brightness: nameBrightness,
                       softShadow: nameSoftShadow,
+                      typing: nameTyping,
+                      glowBlur: nameGlowBlur,
                     })}
-                    className={`rounded-xl border px-3 py-3 text-left transition hover:border-orange-300 hover:bg-white disabled:opacity-60 ${community.display_name_style === item.value ? 'border-orange-400 bg-white shadow-sm ring-2 ring-orange-100' : 'border-slate-200 bg-white/70'}`}
+                    className={`rounded-xl border px-3 py-3 text-center transition hover:border-orange-300 hover:bg-white disabled:opacity-60 ${community.display_name_style === item.value ? 'border-orange-400 bg-white shadow-sm ring-2 ring-orange-100' : 'border-slate-200 bg-white/70'}`}
                   >
                     <span
-                      className={`block truncate text-sm font-extrabold ${technicianNameStyleClass(item.value, nameColor || null, nameAnimation, nameSoftShadow)} ${technicianTextCustomizationClass(nameSoftShadow, nameAnimation)}`}
+                      className={`block truncate text-sm font-extrabold ${technicianNameStyleClass(item.value, nameColor || null, nameAnimation, nameSoftShadow, nameTyping)} ${technicianTextCustomizationClass(nameSoftShadow, nameAnimation)}`}
                       style={{
                         color: technicianNameInlineColor(item.value, nameColor || null, nameAnimation),
                         ...technicianTextCustomizationStyle({
@@ -467,7 +502,9 @@ export function TechnicianPostsPage() {
                           outlineColor: nameOutlineColor,
                           outlineWidth: nameOutlineWidth,
                           brightness: nameBrightness,
+                          glowBlur: nameGlowBlur,
                         }),
+                        ...(nameTyping ? technicianTextTypingStyle('Nguyễn KTV') : {}),
                       }}
                     >
                       Nguyễn KTV
@@ -484,13 +521,24 @@ export function TechnicianPostsPage() {
                   color={nameColor}
                   defaultColor={defaultTechnicianNameColor(community.display_name_style)}
                   animation={nameAnimation}
+                  typing={nameTyping}
+                  glowBlur={nameGlowBlur}
                   fontFamily={nameFontFamily}
                   outlineColor={nameOutlineColor}
                   outlineWidth={nameOutlineWidth}
                   brightness={nameBrightness}
                   softShadow={nameSoftShadow}
                   onColorChange={(value) => setNameColor(value || '')}
-                  onAnimationChange={setNameAnimation}
+                  onEffectChange={(value) => {
+                    if (value === 'typing') {
+                      setNameTyping(true);
+                      setNameAnimation('none');
+                    } else {
+                      setNameTyping(false);
+                      setNameAnimation(value);
+                    }
+                  }}
+                  onGlowBlurChange={setNameGlowBlur}
                   onFontFamilyChange={setNameFontFamily}
                   onOutlineColorChange={setNameOutlineColor}
                   onOutlineWidthChange={setNameOutlineWidth}
@@ -510,6 +558,8 @@ export function TechnicianPostsPage() {
                     outlineWidth: 0,
                     brightness: 100,
                     softShadow: false,
+                    typing: false,
+                    glowBlur: 12,
                   })}
                   className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-orange-300 hover:text-orange-700 disabled:opacity-50"
                 >
@@ -525,6 +575,8 @@ export function TechnicianPostsPage() {
                     outlineWidth: nameOutlineWidth,
                     brightness: nameBrightness,
                     softShadow: nameSoftShadow,
+                    typing: nameTyping,
+                    glowBlur: nameGlowBlur,
                   })}
                   disabled={savingStyle}
                   className="btn btn-primary min-h-10 w-full justify-center py-2 text-xs"
@@ -533,8 +585,6 @@ export function TechnicianPostsPage() {
                   {isEn ? 'Save name style' : 'Lưu kiểu chữ'}
                 </button>
               </div>
-            </div>
-            {savingStyle && <Loader2 className="h-4 w-4 animate-spin text-orange-600" />}
           </div>
         </section>
       ) : (
@@ -621,13 +671,24 @@ export function TechnicianPostsPage() {
                     color={titleColor}
                     defaultColor="#0f172a"
                     animation={titleAnimation}
+                    typing={titleTyping}
+                    glowBlur={titleGlowBlur}
                     fontFamily={titleFontFamily}
                     outlineColor={titleOutlineColor}
                     outlineWidth={titleOutlineWidth}
                     brightness={titleBrightness}
                     softShadow={titleSoftShadow}
                     onColorChange={(value) => setTitleColor(value || '')}
-                    onAnimationChange={setTitleAnimation}
+                    onEffectChange={(value) => {
+                      if (value === 'typing') {
+                        setTitleTyping(true);
+                        setTitleAnimation('none');
+                      } else {
+                        setTitleTyping(false);
+                        setTitleAnimation(value);
+                      }
+                    }}
+                    onGlowBlurChange={setTitleGlowBlur}
                     onFontFamilyChange={setTitleFontFamily}
                     onOutlineColorChange={setTitleOutlineColor}
                     onOutlineWidthChange={setTitleOutlineWidth}
@@ -635,7 +696,7 @@ export function TechnicianPostsPage() {
                     onSoftShadowChange={setTitleSoftShadow}
                   />
                   <p
-                    className={`truncate text-base font-bold ${technicianTextAnimationClass(titleAnimation, titleSoftShadow)} ${technicianTextCustomizationClass(titleSoftShadow, titleAnimation)}`}
+                    className={`truncate text-base font-bold ${technicianTextAnimationClass(titleAnimation, titleSoftShadow, titleTyping)} ${technicianTextCustomizationClass(titleSoftShadow, titleAnimation)}`}
                     style={{
                       color: titleColor || undefined,
                       ...technicianTextCustomizationStyle({
@@ -643,7 +704,9 @@ export function TechnicianPostsPage() {
                         outlineColor: titleOutlineColor,
                         outlineWidth: titleOutlineWidth,
                         brightness: titleBrightness,
+                        glowBlur: titleGlowBlur,
                       }),
+                      ...(titleTyping ? technicianTextTypingStyle(title || (isEn ? 'Title preview' : 'Xem trước tiêu đề')) : {}),
                     }}
                   >
                     {title || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}
@@ -705,7 +768,7 @@ export function TechnicianPostsPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3
-                          className={`truncate font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
+                          className={`truncate font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow, post.title_typing)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
                           style={{
                             color: post.title_color || undefined,
                             ...technicianTextCustomizationStyle({
@@ -713,7 +776,9 @@ export function TechnicianPostsPage() {
                               outlineColor: post.title_outline_color,
                               outlineWidth: post.title_outline_width,
                               brightness: post.title_brightness,
+                              glowBlur: post.title_glow_blur,
                             }),
+                            ...(post.title_typing ? technicianTextTypingStyle(post.title) : {}),
                           }}
                         >
                           {post.title}
@@ -867,13 +932,24 @@ export function TechnicianPostsPage() {
                     color={editTitleColor}
                     defaultColor="#0f172a"
                     animation={editTitleAnimation}
+                    typing={editTitleTyping}
+                    glowBlur={editTitleGlowBlur}
                     fontFamily={editTitleFontFamily}
                     outlineColor={editTitleOutlineColor}
                     outlineWidth={editTitleOutlineWidth}
                     brightness={editTitleBrightness}
                     softShadow={editTitleSoftShadow}
                     onColorChange={(value) => setEditTitleColor(value || '')}
-                    onAnimationChange={setEditTitleAnimation}
+                    onEffectChange={(value) => {
+                      if (value === 'typing') {
+                        setEditTitleTyping(true);
+                        setEditTitleAnimation('none');
+                      } else {
+                        setEditTitleTyping(false);
+                        setEditTitleAnimation(value);
+                      }
+                    }}
+                    onGlowBlurChange={setEditTitleGlowBlur}
                     onFontFamilyChange={setEditTitleFontFamily}
                     onOutlineColorChange={setEditTitleOutlineColor}
                     onOutlineWidthChange={setEditTitleOutlineWidth}
@@ -881,7 +957,7 @@ export function TechnicianPostsPage() {
                     onSoftShadowChange={setEditTitleSoftShadow}
                   />
                   <p
-                    className={`truncate text-base font-bold ${technicianTextAnimationClass(editTitleAnimation, editTitleSoftShadow)} ${technicianTextCustomizationClass(editTitleSoftShadow, editTitleAnimation)}`}
+                    className={`truncate text-base font-bold ${technicianTextAnimationClass(editTitleAnimation, editTitleSoftShadow, editTitleTyping)} ${technicianTextCustomizationClass(editTitleSoftShadow, editTitleAnimation)}`}
                     style={{
                       color: editTitleColor || undefined,
                       ...technicianTextCustomizationStyle({
@@ -889,7 +965,9 @@ export function TechnicianPostsPage() {
                         outlineColor: editTitleOutlineColor,
                         outlineWidth: editTitleOutlineWidth,
                         brightness: editTitleBrightness,
+                        glowBlur: editTitleGlowBlur,
                       }),
+                      ...(editTitleTyping ? technicianTextTypingStyle(editTitle || (isEn ? 'Title preview' : 'Xem trước tiêu đề')) : {}),
                     }}
                   >
                     {editTitle || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}

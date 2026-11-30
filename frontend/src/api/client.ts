@@ -206,6 +206,8 @@ export const technicianApi = {
     outline_width?: number;
     brightness?: number;
     soft_shadow?: boolean;
+    typing?: boolean;
+    glow_blur?: number;
   }) =>
     api.patch('/technician/community/name-style', { style, ...options }),
   createPost: (data: FormData) => api.post('/technician/community/posts', data, {

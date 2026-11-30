@@ -8,6 +8,7 @@ import {
   technicianNameStyleClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
+  technicianTextTypingStyle,
 } from '../utils/technicianNameStyle';
 import { 
   Star, 
@@ -145,7 +146,7 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
 
                 {/* Name & Role */}
                 <h4
-                  className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
+                  className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow, tech.display_name_typing)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
                   style={{
                     color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation),
                     ...technicianTextCustomizationStyle({
@@ -153,7 +154,9 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                       outlineColor: tech.display_name_outline_color,
                       outlineWidth: tech.display_name_outline_width,
                       brightness: tech.display_name_brightness,
+                      glowBlur: tech.display_name_glow_blur,
                     }),
+                    ...(tech.display_name_typing ? technicianTextTypingStyle(tech.name) : {}),
                   }}
                 >
                   {tech.name}
@@ -252,7 +255,7 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                   {t('home.techReadyToReceive')}
                 </div>
                 <h3
-                  className={`text-lg sm:text-xl font-black tracking-tight ${technicianNameStyleClass(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation, selectedTech.display_name_soft_shadow)} ${technicianTextCustomizationClass(selectedTech.display_name_soft_shadow, selectedTech.display_name_animation)}`}
+                  className={`text-lg sm:text-xl font-black tracking-tight ${technicianNameStyleClass(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation, selectedTech.display_name_soft_shadow, selectedTech.display_name_typing)} ${technicianTextCustomizationClass(selectedTech.display_name_soft_shadow, selectedTech.display_name_animation)}`}
                   style={{
                     color: technicianNameInlineColor(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation),
                     ...technicianTextCustomizationStyle({
@@ -260,7 +263,9 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                       outlineColor: selectedTech.display_name_outline_color,
                       outlineWidth: selectedTech.display_name_outline_width,
                       brightness: selectedTech.display_name_brightness,
+                      glowBlur: selectedTech.display_name_glow_blur,
                     }),
+                    ...(selectedTech.display_name_typing ? technicianTextTypingStyle(selectedTech.name) : {}),
                   }}
                 >
                   {selectedTech.name}

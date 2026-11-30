@@ -219,6 +219,8 @@ router.get('/technicians', (req, res, next) => {
                  CASE WHEN p.extra_enabled = 1 THEN p.display_name_outline_width ELSE 0 END AS display_name_outline_width,
                  CASE WHEN p.extra_enabled = 1 THEN p.display_name_brightness ELSE 100 END AS display_name_brightness,
                  CASE WHEN p.extra_enabled = 1 THEN p.display_name_soft_shadow ELSE 0 END AS display_name_soft_shadow,
+                 CASE WHEN p.extra_enabled = 1 THEN p.display_name_typing ELSE 0 END AS display_name_typing,
+                 CASE WHEN p.extra_enabled = 1 THEN p.display_name_glow_blur ELSE 12 END AS display_name_glow_blur,
                  ROUND(COALESCE(AVG(r.rating), 0), 1) AS rating,
                  COUNT(r.id) AS rating_count
           FROM users u
@@ -272,6 +274,8 @@ router.get('/technicians/profile/:aliasOrId', (req, res, next) => {
              CASE WHEN p.extra_enabled = 1 THEN p.display_name_outline_width ELSE 0 END AS display_name_outline_width,
              CASE WHEN p.extra_enabled = 1 THEN p.display_name_brightness ELSE 100 END AS display_name_brightness,
              CASE WHEN p.extra_enabled = 1 THEN p.display_name_soft_shadow ELSE 0 END AS display_name_soft_shadow,
+             CASE WHEN p.extra_enabled = 1 THEN p.display_name_typing ELSE 0 END AS display_name_typing,
+             CASE WHEN p.extra_enabled = 1 THEN p.display_name_glow_blur ELSE 12 END AS display_name_glow_blur,
              ROUND(COALESCE(AVG(r.rating), 5.0), 1) AS rating,
              COUNT(DISTINCT r.id) AS rating_count,
              (SELECT COUNT(*) FROM orders o WHERE o.technician_id = u.id AND o.status = 'COMPLETED') AS completed_orders_count
@@ -337,7 +341,7 @@ router.get('/technicians/profile/:aliasOrId', (req, res, next) => {
     const posts = db.prepare(`
       SELECT id, title, description, effect, title_color, title_animation,
              title_font_family, title_outline_color, title_outline_width,
-             title_brightness, title_soft_shadow, created_at
+             title_brightness, title_soft_shadow, title_typing, title_glow_blur, created_at
       FROM technician_posts
       WHERE technician_id = ? AND is_hidden = 0
       ORDER BY created_at DESC
@@ -346,7 +350,7 @@ router.get('/technicians/profile/:aliasOrId', (req, res, next) => {
       id: number; title: string; description: string | null; effect: string;
       title_color: string | null; title_animation: string; title_font_family: string;
       title_outline_color: string; title_outline_width: number; title_brightness: number;
-      title_soft_shadow: number; created_at: string;
+      title_soft_shadow: number; title_typing: number; title_glow_blur: number; created_at: string;
     }>;
     const getPostImages = db.prepare(`
       SELECT image_path

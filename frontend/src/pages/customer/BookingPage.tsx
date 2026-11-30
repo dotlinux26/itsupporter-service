@@ -11,6 +11,7 @@ import {
   technicianNameStyleClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
+  technicianTextTypingStyle,
 } from '../../utils/technicianNameStyle';
 import { 
   Calendar as CalendarIcon, 
@@ -616,7 +617,7 @@ export function BookingPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex min-w-0 items-center gap-1.5">
                           <div
-                            className={`truncate text-sm font-bold ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
+                            className={`truncate text-sm font-bold ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow, tech.display_name_typing)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
                             style={{
                               color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation),
                               ...technicianTextCustomizationStyle({
@@ -624,7 +625,9 @@ export function BookingPage() {
                                 outlineColor: tech.display_name_outline_color,
                                 outlineWidth: tech.display_name_outline_width,
                                 brightness: tech.display_name_brightness,
+                                glowBlur: tech.display_name_glow_blur,
                               }),
+                              ...(tech.display_name_typing ? technicianTextTypingStyle(tech.name) : {}),
                             }}
                           >
                             {tech.name}

@@ -12,6 +12,7 @@ import {
   technicianTextAnimationClass,
   technicianTextCustomizationClass,
   technicianTextCustomizationStyle,
+  technicianTextTypingStyle,
 } from '../../utils/technicianNameStyle';
 import { useSEO } from '../../hooks/useSEO';
 import {
@@ -27,7 +28,6 @@ import {
   ArrowRight,
   ShieldCheck,
   AlertCircle,
-  MessageSquare,
 } from 'lucide-react';
 
 const POSTS_PER_PAGE = 3;
@@ -184,7 +184,7 @@ export function TechnicianPublicProfilePage() {
             <div className="flex-1 text-center sm:text-left space-y-2">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                 <h1
-                  className={`text-2xl sm:text-3xl font-black tracking-tight ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
+                  className={`overflow-visible py-1 text-2xl leading-[1.35] font-black tracking-tight sm:text-3xl ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow, tech.display_name_typing)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
                   style={{
                     color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation),
                     ...technicianTextCustomizationStyle({
@@ -192,7 +192,9 @@ export function TechnicianPublicProfilePage() {
                       outlineColor: tech.display_name_outline_color,
                       outlineWidth: tech.display_name_outline_width,
                       brightness: tech.display_name_brightness,
+                      glowBlur: tech.display_name_glow_blur,
                     }),
+                    ...(tech.display_name_typing ? technicianTextTypingStyle(tech.name) : {}),
                   }}
                 >
                   {tech.name}
@@ -370,7 +372,7 @@ export function TechnicianPublicProfilePage() {
                   </div>
                   <div className="p-3">
                     <h3
-                      className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
+                      className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow, post.title_typing)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
                       style={{
                         color: post.title_color || undefined,
                         ...technicianTextCustomizationStyle({
@@ -378,7 +380,9 @@ export function TechnicianPublicProfilePage() {
                           outlineColor: post.title_outline_color,
                           outlineWidth: post.title_outline_width,
                           brightness: post.title_brightness,
+                          glowBlur: post.title_glow_blur,
                         }),
+                        ...(post.title_typing ? technicianTextTypingStyle(post.title) : {}),
                       }}
                     >
                       {post.title}
@@ -399,8 +403,7 @@ export function TechnicianPublicProfilePage() {
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-amber-500" />
+              <h2 className="text-lg font-bold text-slate-900">
                 <span>{isEn ? 'Customer Reviews' : 'Đánh giá từ khách hàng thực tế'}</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
