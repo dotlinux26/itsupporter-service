@@ -60,7 +60,7 @@
   overflow: hidden;
   white-space: nowrap;
   vertical-align: bottom;
-  animation: technician-text-typewriter var(--technician-text-typing-duration, 1.8s) steps(var(--technician-text-typing-steps, 16), end) both;
+  animation: technician-text-typewriter var(--technician-text-typing-duration, 1.8s) steps(var(--technician-text-typing-steps, 16), end) infinite alternate;
 }
 
 .technician-text-typewriter::after {
