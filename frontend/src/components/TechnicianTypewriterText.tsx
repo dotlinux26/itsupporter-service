@@ -78,7 +78,7 @@ export function TechnicianTypewriterText({ text }: TechnicianTypewriterTextProps
     <span className="technician-typewriter">
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">{Array.from(text).slice(0, visibleCharacters).join('')}</span>
-      <span className="technician-typewriter-caret" aria-hidden="true">|</span>
+      <span className="technician-typewriter-caret" aria-hidden="true" />
     </span>
   );
 }

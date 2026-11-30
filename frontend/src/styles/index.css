@@ -51,12 +51,11 @@
 
 .technician-typewriter-caret {
   display: inline-block;
-  margin-left: 0.04em;
-  color: #f97316;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-weight: 400;
-  line-height: 1;
-  vertical-align: -0.06em;
+  width: 0;
+  height: 0.9em;
+  margin-left: 0.12em;
+  border-left: 2px solid #f97316;
+  vertical-align: -0.05em;
   animation: technician-typewriter-caret-blink 0.65s steps(2, end) infinite;
 }
 
