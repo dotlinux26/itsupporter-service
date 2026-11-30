@@ -92,7 +92,7 @@ router.patch('/users/:id/role', authenticate, requireRole('ADMIN'), (req, res, n
     
     // If upgraded to technician, ensure technician_profile exists
     if (role === 'TECHNICIAN') {
-      db.prepare('INSERT OR IGNORE INTO technician_profiles (user_id) VALUES (?)').run(id);
+      db.prepare('INSERT OR IGNORE INTO technician_profiles (user_id, posts_enabled) VALUES (?, 1)').run(id);
     }
 
     writeAuditLog({

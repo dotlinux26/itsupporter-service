@@ -160,7 +160,7 @@ export function findTechnicianByAlias(alias: string): (TechnicianProfileRecord &
 
 export function ensureTechnicianProfile(userId: number): void {
   getDb()
-    .prepare('INSERT OR IGNORE INTO technician_profiles (user_id) VALUES (?)')
+    .prepare('INSERT OR IGNORE INTO technician_profiles (user_id, posts_enabled) VALUES (?, 1)')
     .run(userId);
 }
 

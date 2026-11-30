@@ -585,7 +585,8 @@ export function ManagerOrders() {
                             : 'bg-gray-100 text-gray-600 border-gray-200'
                         }`}
                       >
-                        {order.payment_status === 'PAID' ? (isEn ? '✓ Paid' : '✓ Đã thu') : (isEn ? 'Unpaid' : 'Chưa thu')}
+                        {order.payment_status === 'PAID' && <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />}
+                        {order.payment_status === 'PAID' ? (isEn ? 'Paid' : 'Đã thu') : (isEn ? 'Unpaid' : 'Chưa thu')}
                       </span>
                       {order.payment_status === 'UNPAID' && ['COMPLETED', 'COMPLETED_UNPAID'].includes(order.status) && (
                         <button
@@ -850,8 +851,9 @@ export function ManagerOrders() {
                               : 'bg-gray-100 text-gray-700 border-gray-200'
                           }`}
                         >
+                          {selectedOrderDetail.payment_status === 'PAID' && <CheckCircle2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />}
                           {selectedOrderDetail.payment_status === 'PAID'
-                            ? (isEn ? '✓ Paid' : '✓ Đã thanh toán')
+                            ? (isEn ? 'Paid' : 'Đã thanh toán')
                             : (isEn ? 'Unpaid' : 'Chưa thu tiền')}
                         </span>
                       </div>

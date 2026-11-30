@@ -6,6 +6,7 @@ import {
   User,
   KeyRound,
   Save,
+  Check,
   Eye,
   EyeOff,
   CheckCircle2,
@@ -695,13 +696,13 @@ export function ProfilePage() {
                             handleAddTag(tagValue);
                           }
                         }}
-                        className={`text-xs px-3 py-1.5 rounded-lg border transition font-medium cursor-pointer ${
+                        className={`inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border transition font-medium cursor-pointer ${
                           isSelected
                             ? 'bg-orange-100 text-orange-800 border-orange-300 font-semibold'
                             : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                         }`}
                       >
-                        {isSelected ? `✓ ${tagValue}` : `+ ${tagValue}`}
+                        {isSelected ? <><Check className="h-3.5 w-3.5" aria-hidden="true" />{tagValue}</> : `+ ${tagValue}`}
                       </button>
                     );
                   })}

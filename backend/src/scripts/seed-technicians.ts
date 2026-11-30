@@ -69,8 +69,8 @@ async function seed() {
     }
 
     db.prepare(`
-      INSERT OR REPLACE INTO technician_profiles (user_id, bio, public_profile)
-      VALUES (?, ?, ?)
+      INSERT OR REPLACE INTO technician_profiles (user_id, bio, public_profile, posts_enabled)
+      VALUES (?, ?, ?, 1)
     `).run(userId, tech.bio, tech.public_profile);
 
     // Monday (1) to Saturday (6)

@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { GenerationBadge } from '../../components/GenerationBadge';
+import { technicianTextAnimationClass } from '../../utils/technicianNameStyle';
 
 interface GenerationTag {
   id: number;
@@ -53,6 +54,8 @@ interface TechnicianPostModerationItem {
   title: string;
   description: string | null;
   effect: string;
+  title_color: string | null;
+  title_animation: 'none' | 'pulse' | 'glow';
   is_hidden: number;
   created_at: string;
   images: string[];
@@ -408,7 +411,12 @@ export function ManagerTechnicians() {
                     <div className="space-y-2 p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="truncate text-sm font-bold text-slate-900">{post.title}</h3>
+                          <h3
+                            className={`truncate text-sm font-bold text-slate-900 ${technicianTextAnimationClass(post.title_animation)}`}
+                            style={{ color: post.title_color || undefined }}
+                          >
+                            {post.title}
+                          </h3>
                           <p className="text-[11px] text-slate-500">{post.technician_name} · {new Date(post.created_at).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}</p>
                         </div>
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${post.is_hidden ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}`}>

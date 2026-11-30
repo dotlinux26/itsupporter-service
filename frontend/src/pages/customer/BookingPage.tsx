@@ -4,7 +4,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { orderApi, publicApi } from '../../api/client';
 import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { Avatar } from '../../components/Avatar';
+import { GenerationBadge } from '../../components/GenerationBadge';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
+import { technicianNameInlineColor, technicianNameStyleClass } from '../../utils/technicianNameStyle';
 import { 
   Calendar as CalendarIcon, 
   Clock, 
@@ -17,6 +19,7 @@ import {
   ShieldAlert,
   Sparkles,
   ArrowRight,
+  Check,
 } from 'lucide-react';
 import type { ServicePackage, TechnicianBrief } from '../../types';
 import { useSEO } from '../../hooks/useSEO';
@@ -399,7 +402,8 @@ export function BookingPage() {
 
                     <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                       <span>{t('packages.duration', { minutes: pkg.duration_minutes || 60 })}</span>
-                      <span className={`font-semibold ${isSelected ? 'text-orange-600' : 'text-slate-400'}`}>
+                      <span className={`inline-flex items-center gap-1 font-semibold ${isSelected ? 'text-orange-600' : 'text-slate-400'}`}>
+                        {isSelected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                         {isSelected ? t('booking.selected') : t('booking.selectPackage')}
                       </span>
                     </div>
@@ -605,7 +609,15 @@ export function BookingPage() {
                       />
                       <Avatar name={tech.name} src={tech.avatar_url} size={36} />
                       <div className="flex-1 min-w-0">
-                        <div className="font-bold text-sm text-slate-800 truncate">{tech.name}</div>
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <div
+                            className={`truncate text-sm font-bold ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation)}`}
+                            style={{ color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation) }}
+                          >
+                            {tech.name}
+                          </div>
+                          <GenerationBadge name={tech.generation_tag_name} />
+                        </div>
                         <div className="text-xs text-slate-500 truncate">
                           {tech.bio || t('home.techRoleBadge')}
                         </div>

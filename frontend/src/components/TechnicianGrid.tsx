@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar } from './Avatar';
 import { GenerationBadge } from './GenerationBadge';
-import { technicianNameStyleClass } from '../utils/technicianNameStyle';
+import { technicianNameInlineColor, technicianNameStyleClass } from '../utils/technicianNameStyle';
 import { 
   Star, 
   Wrench, 
@@ -139,7 +139,10 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                 </div>
 
                 {/* Name & Role */}
-                <h4 className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style)}`}>
+                <h4
+                  className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation)}`}
+                  style={{ color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation) }}
+                >
                   {tech.name}
                 </h4>
                 <GenerationBadge name={tech.generation_tag_name} />
@@ -221,23 +224,26 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
 
             {/* Modal Header */}
             <div className="flex items-start gap-4 mb-4 pr-8 shrink-0">
-              <Avatar
-                name={selectedTech.name}
-                src={selectedTech.avatar_url}
-                size={72}
-                className="shadow-sm border-2 border-orange-100 shrink-0"
-              />
+              <div className="flex shrink-0 flex-col items-center gap-2">
+                <Avatar
+                  name={selectedTech.name}
+                  src={selectedTech.avatar_url}
+                  size={72}
+                  className="shadow-sm border-2 border-orange-100"
+                />
+                <GenerationBadge name={selectedTech.generation_tag_name} />
+              </div>
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-semibold mb-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   {t('home.techReadyToReceive')}
                 </div>
-                <h3 className={`text-lg sm:text-xl font-black tracking-tight ${technicianNameStyleClass(selectedTech.display_name_style)}`}>
+                <h3
+                  className={`text-lg sm:text-xl font-black tracking-tight ${technicianNameStyleClass(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation)}`}
+                  style={{ color: technicianNameInlineColor(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation) }}
+                >
                   {selectedTech.name}
                 </h3>
-                <div className="mt-1">
-                  <GenerationBadge name={selectedTech.generation_tag_name} />
-                </div>
                 <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                   <Laptop className="w-3.5 h-3.5 text-orange-500 shrink-0" /> {selectedTech.bio || t('home.techRoleBadge', 'Kỹ thuật viên IT Supporter')}
                 </p>

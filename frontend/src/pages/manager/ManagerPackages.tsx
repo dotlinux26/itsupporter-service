@@ -240,7 +240,7 @@ export function ManagerPackages() {
                   <ul className="space-y-1.5 pt-2 border-t border-gray-100 text-xs text-gray-700">
                     {(isEn ? pkg.features_en || pkg.features : pkg.features).split('\n').map((feature: string, i: number) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="text-emerald-500 font-bold">✓</span>
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden="true" />
                         <span className="line-clamp-1">{feature}</span>
                       </li>
                     ))}

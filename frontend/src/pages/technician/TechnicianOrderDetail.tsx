@@ -679,10 +679,11 @@ export function TechnicianOrderDetail() {
             <div className="flex items-center gap-2">
               <span className="font-medium text-slate-600">{t('technician.detail.paymentStatusTitle')}</span>
               <span
-                className={`font-bold px-2.5 py-0.5 rounded-full ${
+                className={`inline-flex items-center gap-1 font-bold px-2.5 py-0.5 rounded-full ${
                   order.payment_status === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                 }`}
               >
+                {order.payment_status === 'PAID' && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
                 {order.payment_status === 'PAID' ? t('technician.detail.paidBadge') : t('technician.detail.unpaidBadge')}
               </span>
               {order.unpaid_reason && <span className="text-rose-600">({order.unpaid_reason})</span>}
@@ -983,7 +984,10 @@ export function TechnicianOrderDetail() {
                       className="accent-emerald-600"
                     />
                     <div className="text-xs">
-                      <div>{t('technician.detail.paidFullOption')}</div>
+                      <div className="flex items-center gap-1">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        {t('technician.detail.paidFullOption')}
+                      </div>
                       <div className="text-[10px] text-slate-500 font-normal">{t('technician.detail.paidFullDesc')}</div>
                     </div>
                   </label>

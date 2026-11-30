@@ -117,6 +117,8 @@ export function getAvailableTechnicians(date: string, start: string): Technician
     .prepare(
       `SELECT u.id, u.name, u.avatar_url, tp.bio, tp.public_profile, gt.name AS generation_tag_name,
               CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_style ELSE 'classic' END AS display_name_style,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_color ELSE NULL END AS display_name_color,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_animation ELSE 'none' END AS display_name_animation,
               ROUND(COALESCE(AVG(r.rating), 0), 1) AS rating,
               COUNT(r.id) AS rating_count
        FROM users u

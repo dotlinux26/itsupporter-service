@@ -205,9 +205,10 @@ export function OrderDetailPage() {
               )}
             </div>
             <div className="mt-1">
-              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+              <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${
                 order.payment_status === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
               }`}>
+                {order.payment_status === 'PAID' && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
                 {order.payment_status === 'PAID' ? t('orders.paid') : t('orders.unpaid')}
               </span>
             </div>
@@ -412,7 +413,8 @@ export function OrderDetailPage() {
               <h3 className="font-bold text-text text-base">{t('orders.reviewServiceTitle')}</h3>
             </div>
             {review && (
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('orders.youReviewed')}
               </span>
             )}

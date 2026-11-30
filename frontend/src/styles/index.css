@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes technician-text-glow {
+  0%, 100% {
+    text-shadow: 0 0 0 currentColor;
+  }
+
+  50% {
+    text-shadow: 0 0 12px currentColor;
+  }
+}
+
+.technician-text-glow {
+  animation: technician-text-glow 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .technician-text-glow {
+    animation: none;
+  }
+}
+
 :root {
   --color-primary: #ff6b35;
   --color-primary-hover: #e85d2d;

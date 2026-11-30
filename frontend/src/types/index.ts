@@ -216,6 +216,8 @@ export interface TechnicianBrief {
   alias?: string | null;
   generation_tag_name?: string | null;
   display_name_style?: string | null;
+  display_name_color?: string | null;
+  display_name_animation?: 'none' | 'pulse' | 'glow';
 }
 
 export interface Settlement {

@@ -6,7 +6,7 @@ import { Avatar } from '../../components/Avatar';
 import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { GenerationBadge } from '../../components/GenerationBadge';
 import { ZoomableImage } from '../../components/ImageModal';
-import { technicianNameStyleClass } from '../../utils/technicianNameStyle';
+import { technicianNameInlineColor, technicianNameStyleClass, technicianTextAnimationClass } from '../../utils/technicianNameStyle';
 import { useSEO } from '../../hooks/useSEO';
 import {
   Star,
@@ -15,7 +15,6 @@ import {
   Share2,
   Wrench,
   Award,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   AlertCircle,
@@ -157,16 +156,19 @@ export function TechnicianPublicProfilePage() {
 
             <div className="flex-1 text-center sm:text-left space-y-2">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <h1 className={`text-2xl sm:text-3xl font-black tracking-tight ${technicianNameStyleClass(tech.display_name_style)}`}>
+                <h1
+                  className={`text-2xl sm:text-3xl font-black tracking-tight ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation)}`}
+                  style={{ color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation) }}
+                >
                   {tech.name}
                 </h1>
                 <GenerationBadge name={tech.generation_tag_name} />
                 {tech.alias && (
-                  <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
+                  <span className="inline-flex h-7 shrink-0 items-center whitespace-nowrap text-xs font-mono font-semibold px-2.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
                     @{tech.alias}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold px-2.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   {isEn ? 'Certified Tech · IT Supporter' : 'KTV Chính thức · IT Supporter'}
                 </span>
@@ -237,9 +239,10 @@ export function TechnicianPublicProfilePage() {
                 {skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="px-3 py-1 bg-slate-100 text-slate-800 rounded-lg text-xs font-semibold border border-slate-200"
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-slate-100 text-slate-800 rounded-lg text-xs font-semibold border border-slate-200"
                   >
-                    ✓ {skill}
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    {skill}
                   </span>
                 ))}
               </div>
@@ -250,8 +253,7 @@ export function TechnicianPublicProfilePage() {
         {/* Detailed Article / Introduction if available */}
         {articleMarkdown && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-orange-600" />
+            <h2 className="text-lg font-bold text-slate-900">
               <span>{isEn ? 'About the Technician' : 'Giới thiệu chi tiết & Kinh nghiệm'}</span>
             </h2>
             <div className="prose prose-sm max-w-none text-slate-700 leading-relaxed">
@@ -262,18 +264,13 @@ export function TechnicianPublicProfilePage() {
 
         {tech.posts?.length > 0 && (
           <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
-            <div className="flex items-start gap-3">
-              <div className="rounded-xl bg-orange-50 p-2 text-orange-600">
-                <Sparkles className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  {isEn ? 'Photo Wall' : 'Góc ảnh của kỹ thuật viên'}
-                </h2>
-                <p className="text-xs text-slate-500">
-                  {isEn ? 'Moments and projects shared by the technician.' : 'Khoảnh khắc và hình ảnh được chia sẻ bởi kỹ thuật viên.'}
-                </p>
-              </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                {isEn ? 'Photo Wall' : 'Góc ảnh của kỹ thuật viên'}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {isEn ? 'Moments and projects shared by the technician.' : 'Khoảnh khắc và hình ảnh được chia sẻ bởi kỹ thuật viên.'}
+              </p>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {tech.posts.map((post: any) => {
@@ -301,9 +298,14 @@ export function TechnicianPublicProfilePage() {
                     {postImages.length === 0 && <span className="text-center text-xs text-slate-500">—</span>}
                   </div>
                   <div className="p-3">
-                    <h3 className="line-clamp-1 text-sm font-bold text-slate-800">{post.title}</h3>
-                    {post.description && <p className="mt-1 line-clamp-2 text-xs text-slate-600">{post.description}</p>}
-                    <time className="mt-2 block text-[10px] text-slate-400">
+                    <h3
+                      className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation)}`}
+                      style={{ color: post.title_color || undefined }}
+                    >
+                      {post.title}
+                    </h3>
+                    {post.description && <p className="mt-1 line-clamp-2 text-xs text-current opacity-80">{post.description}</p>}
+                    <time className="mt-2 block text-[10px] opacity-60">
                       {new Date(post.created_at).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}
                     </time>
                   </div>

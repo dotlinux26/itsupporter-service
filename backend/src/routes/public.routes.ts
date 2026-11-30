@@ -212,6 +212,8 @@ router.get('/technicians', (req, res, next) => {
                  p.bio, p.public_profile, p.alias,
                  gt.name AS generation_tag_name,
                  CASE WHEN p.extra_enabled = 1 THEN p.display_name_style ELSE 'classic' END AS display_name_style,
+                 CASE WHEN p.extra_enabled = 1 THEN p.display_name_color ELSE NULL END AS display_name_color,
+                 CASE WHEN p.extra_enabled = 1 THEN p.display_name_animation ELSE 'none' END AS display_name_animation,
                  ROUND(COALESCE(AVG(r.rating), 0), 1) AS rating,
                  COUNT(r.id) AS rating_count
           FROM users u
@@ -258,6 +260,8 @@ router.get('/technicians/profile/:aliasOrId', (req, res, next) => {
              p.bio, p.public_profile, p.alias,
              gt.name AS generation_tag_name,
              CASE WHEN p.extra_enabled = 1 THEN p.display_name_style ELSE 'classic' END AS display_name_style,
+             CASE WHEN p.extra_enabled = 1 THEN p.display_name_color ELSE NULL END AS display_name_color,
+             CASE WHEN p.extra_enabled = 1 THEN p.display_name_animation ELSE 'none' END AS display_name_animation,
              ROUND(COALESCE(AVG(r.rating), 5.0), 1) AS rating,
              COUNT(DISTINCT r.id) AS rating_count,
              (SELECT COUNT(*) FROM orders o WHERE o.technician_id = u.id AND o.status = 'COMPLETED') AS completed_orders_count
@@ -321,13 +325,14 @@ router.get('/technicians/profile/:aliasOrId', (req, res, next) => {
     });
 
     const posts = db.prepare(`
-      SELECT id, title, description, effect, created_at
+      SELECT id, title, description, effect, title_color, title_animation, created_at
       FROM technician_posts
       WHERE technician_id = ? AND is_hidden = 0
       ORDER BY created_at DESC
       LIMIT 30
     `).all(tech.id) as Array<{
-      id: number; title: string; description: string | null; effect: string; created_at: string;
+      id: number; title: string; description: string | null; effect: string;
+      title_color: string | null; title_animation: string; created_at: string;
     }>;
     const getPostImages = db.prepare(`
       SELECT image_path
@@ -547,7 +552,8 @@ async function renderTechnicianOgPng(rawAliasOrId: string): Promise<Buffer> {
     <!-- Badge dưới avatar: Centered at cx=240, width=260, text never overflows -->
     <g transform="translate(110, 480)">
       <rect width="260" height="40" rx="20" fill="#ea580c" />
-      <text x="130" y="25" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">✓ KỸ THUẬT VIÊN CHÍNH THỨC</text>
+      <path d="M56 20l5 5 10-11" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="78" y="25" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" letter-spacing="0.5">KỸ THUẬT VIÊN CHÍNH THỨC</text>
     </g>
 
     <!-- Right Side: Info (Phai Ho Ten & Thong Tin) -->

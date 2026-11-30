@@ -198,7 +198,8 @@ export const reviewApi = {
 
 export const technicianApi = {
   community: () => api.get('/technician/community'),
-  updateNameStyle: (style: string) => api.patch('/technician/community/name-style', { style }),
+  updateNameStyle: (style: string, options?: { color?: string | null; animation?: string }) =>
+    api.patch('/technician/community/name-style', { style, ...options }),
   createPost: (data: FormData) => api.post('/technician/community/posts', data, {
     headers: { 'Content-Type': 'multipart/form-data' },
   }),

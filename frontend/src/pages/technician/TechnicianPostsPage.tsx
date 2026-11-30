@@ -8,6 +8,7 @@ import {
   Loader2,
   Palette,
   Plus,
+  Save,
   Send,
   Sparkles,
   Trash2,
@@ -15,7 +16,14 @@ import {
 } from 'lucide-react';
 import { technicianApi } from '../../api/client';
 import { ZoomableImage } from '../../components/ImageModal';
-import { technicianNameStyleClass } from '../../utils/technicianNameStyle';
+import {
+  defaultTechnicianNameColor,
+  technicianNameInlineColor,
+  technicianNameStyleClass,
+  technicianTextAnimationClass,
+  TECHNICIAN_TEXT_ANIMATIONS,
+  type TechnicianTextAnimation,
+} from '../../utils/technicianNameStyle';
 
 type PostEffect = 'plain' | 'polaroid' | 'glow' | 'film';
 type NameStyle = 'classic' | 'sunset' | 'ocean' | 'neon' | 'royal';
@@ -25,6 +33,8 @@ interface TechnicianPost {
   title: string;
   description: string | null;
   effect: PostEffect;
+  title_color: string | null;
+  title_animation: TechnicianTextAnimation;
   is_hidden?: number;
   created_at: string;
   images: string[];
@@ -37,6 +47,8 @@ interface CommunityData {
   post_max_images: number;
   post_cooldown_minutes: number;
   display_name_style: NameStyle;
+  display_name_color: string | null;
+  display_name_animation: TechnicianTextAnimation;
   seconds_until_next_post: number;
   posts: TechnicianPost[];
 }
@@ -69,8 +81,13 @@ export function TechnicianPostsPage() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [effect, setEffect] = useState<PostEffect>('plain');
+  const [titleColor, setTitleColor] = useState('');
+  const [titleAnimation, setTitleAnimation] = useState<TechnicianTextAnimation>('none');
+  const [nameColor, setNameColor] = useState('');
+  const [nameAnimation, setNameAnimation] = useState<TechnicianTextAnimation>('none');
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [secondsRemaining, setSecondsRemaining] = useState(0);
 
   useEffect(() => {
@@ -96,6 +113,8 @@ export function TechnicianPostsPage() {
       const response = await technicianApi.community();
       const data = response.data?.data as CommunityData;
       setCommunity(data);
+      setNameColor(data.display_name_color || '');
+      setNameAnimation(data.display_name_animation || 'none');
       setSecondsRemaining(Number(data.seconds_until_next_post || 0));
     } catch (requestError: any) {
       setError(requestError.response?.data?.error?.message || (isEn ? 'Unable to load your photo wall.' : 'Không thể tải góc ảnh của bạn.'));
@@ -116,13 +135,39 @@ export function TechnicianPostsPage() {
     setFiles(selected);
   };
 
-  const handleNameStyle = async (style: NameStyle) => {
+  const handleDropFiles = (event: React.DragEvent<HTMLLabelElement>) => {
+    event.preventDefault();
+    setIsDraggingFiles(false);
+    handleFiles(event.dataTransfer.files);
+  };
+
+  const handleDragLeave = (event: React.DragEvent<HTMLLabelElement>) => {
+    const nextTarget = event.relatedTarget;
+    if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+      setIsDraggingFiles(false);
+    }
+  };
+
+  const handleNameStyle = async (
+    style: NameStyle,
+    color?: string | null,
+    animation?: TechnicianTextAnimation,
+  ) => {
     if (!community) return;
+    const nextColor = color === undefined ? community.display_name_color : color;
+    const nextAnimation = animation || community.display_name_animation;
     setSavingStyle(true);
     setError('');
     try {
-      await technicianApi.updateNameStyle(style);
-      setCommunity({ ...community, display_name_style: style });
+      await technicianApi.updateNameStyle(style, { color: nextColor, animation: nextAnimation });
+      setCommunity({
+        ...community,
+        display_name_style: style,
+        display_name_color: nextColor,
+        display_name_animation: nextAnimation,
+      });
+      setNameColor(nextColor || '');
+      setNameAnimation(nextAnimation);
       setSuccess(isEn ? 'Display name style updated.' : 'Đã cập nhật kiểu tên hiển thị.');
     } catch (requestError: any) {
       setError(requestError.response?.data?.error?.message || (isEn ? 'Unable to update the style.' : 'Không thể cập nhật kiểu chữ.'));
@@ -143,6 +188,8 @@ export function TechnicianPostsPage() {
     formData.append('title', title);
     formData.append('description', description);
     formData.append('effect', effect);
+    formData.append('title_color', community?.post_effects_enabled ? titleColor : '');
+    formData.append('title_animation', community?.post_effects_enabled ? titleAnimation : 'none');
     files.forEach((file) => formData.append('images', file));
 
     setSubmitting(true);
@@ -151,6 +198,8 @@ export function TechnicianPostsPage() {
       setTitle('');
       setDescription('');
       setEffect('plain');
+      setTitleColor('');
+      setTitleAnimation('none');
       setFiles([]);
       setSuccess(isEn ? 'Your post is now on your public profile.' : 'Bài đăng đã xuất hiện trên hồ sơ công khai.');
       await loadCommunity();
@@ -230,20 +279,81 @@ export function TechnicianPostsPage() {
             <span className="rounded-xl bg-amber-100 p-2 text-amber-700"><Crown className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
               <h2 className="font-bold text-slate-900">{isEn ? 'Extra name style' : 'Phong cách tên Extra'}</h2>
-              <p className="mt-1 text-xs text-slate-600">{isEn ? 'Pick a preset; your name will use it on your public profile.' : 'Chọn một phong cách có sẵn để tên của bạn nổi bật trên hồ sơ công khai.'}</p>
+              <p className="mt-1 text-xs text-slate-600">{isEn ? 'Customize the color and a subtle animation for your public name.' : 'Tùy chỉnh màu sắc và hiệu ứng chuyển động nhẹ cho tên hiển thị công khai.'}</p>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {NAME_STYLES.map((item) => (
                   <button
                     key={item.value}
                     type="button"
                     disabled={savingStyle}
-                    onClick={() => handleNameStyle(item.value)}
+                    onClick={() => handleNameStyle(item.value, nameColor || null, nameAnimation)}
                     className={`rounded-xl border px-3 py-3 text-left transition hover:border-orange-300 hover:bg-white disabled:opacity-60 ${community.display_name_style === item.value ? 'border-orange-400 bg-white shadow-sm ring-2 ring-orange-100' : 'border-slate-200 bg-white/70'}`}
                   >
-                    <span className={`block truncate text-sm font-extrabold ${technicianNameStyleClass(item.value)}`}>Nguyễn KTV</span>
+                    <span
+                      className={`block truncate text-sm font-extrabold ${technicianNameStyleClass(item.value, nameColor || null, nameAnimation)}`}
+                      style={{ color: technicianNameInlineColor(item.value, nameColor || null, nameAnimation) }}
+                    >
+                      Nguyễn KTV
+                    </span>
                     <span className="mt-1 block text-[11px] text-slate-500">{isEn ? item.english : item.label}</span>
                   </button>
                 ))}
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label htmlFor="display-name-color" className="text-xs font-semibold text-slate-700">
+                  {isEn ? 'Name color' : 'Màu chữ tên'}
+                  <span className="mt-1 flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-2">
+                    <input
+                      id="display-name-color"
+                      type="color"
+                      value={nameColor || defaultTechnicianNameColor(community.display_name_style)}
+                      onChange={(event) => setNameColor(event.target.value)}
+                      className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent p-0"
+                      disabled={savingStyle}
+                    />
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {nameColor || defaultTechnicianNameColor(community.display_name_style)}
+                    </span>
+                  </span>
+                </label>
+                <label htmlFor="display-name-animation" className="text-xs font-semibold text-slate-700">
+                  {isEn ? 'Text animation' : 'Hiệu ứng chữ'}
+                  <select
+                    id="display-name-animation"
+                    value={nameAnimation}
+                    onChange={(event) => setNameAnimation(event.target.value as TechnicianTextAnimation)}
+                    className="input mt-1 bg-white text-xs"
+                    disabled={savingStyle}
+                  >
+                    {TECHNICIAN_TEXT_ANIMATIONS.map((animation) => (
+                      <option key={animation.value} value={animation.value}>
+                        {isEn ? animation.english : animation.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={savingStyle || !nameColor}
+                  onClick={() => {
+                    setNameColor('');
+                    handleNameStyle(community.display_name_style, null, nameAnimation);
+                  }}
+                  className="text-xs font-semibold text-slate-500 underline underline-offset-2 hover:text-slate-800 disabled:opacity-50"
+                >
+                  {isEn ? 'Reset color to preset' : 'Dùng lại màu preset'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNameStyle(community.display_name_style, nameColor || null, nameAnimation)}
+                  disabled={savingStyle}
+                  className="btn btn-primary py-2 text-xs"
+                >
+                  {savingStyle ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  {isEn ? 'Save name style' : 'Lưu kiểu chữ'}
+                </button>
               </div>
             </div>
             {savingStyle && <Loader2 className="h-4 w-4 animate-spin text-orange-600" />}
@@ -280,11 +390,33 @@ export function TechnicianPostsPage() {
               </div>
               <div>
                 <label className="label">{isEn ? 'Photos' : 'Ảnh'} <span className="font-normal text-slate-500">({isEn ? `up to ${community.post_max_images}` : `tối đa ${community.post_max_images} ảnh`})</span></label>
-                <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center transition hover:border-orange-300 hover:bg-orange-50/40">
+                <label
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setIsDraggingFiles(true);
+                  }}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDropFiles}
+                  className={`flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-4 text-center transition ${
+                    isDraggingFiles
+                      ? 'border-orange-400 bg-orange-50 ring-2 ring-orange-100'
+                      : 'border-slate-300 bg-slate-50 hover:border-orange-300 hover:bg-orange-50/40'
+                  }`}
+                >
                   <Upload className="h-6 w-6 text-orange-500" />
-                  <span className="mt-2 text-sm font-semibold text-slate-700">{isEn ? 'Choose photos' : 'Chọn ảnh tải lên'}</span>
+                  <span className="mt-2 text-sm font-semibold text-slate-700">{isEn ? 'Drop photos here or choose files' : 'Thả ảnh vào đây hoặc chọn ảnh tải lên'}</span>
                   <span className="mt-1 text-[11px] text-slate-500">{isEn ? 'PNG, JPG, WEBP or GIF' : 'PNG, JPG, WEBP hoặc GIF'}</span>
-                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className="sr-only" onChange={(event) => handleFiles(event.target.files)} disabled={submitting} />
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    multiple
+                    className="sr-only"
+                    onChange={(event) => {
+                      handleFiles(event.target.files);
+                      event.currentTarget.value = '';
+                    }}
+                    disabled={submitting}
+                  />
                 </label>
                 {files.length > 0 && (
                   <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -300,11 +432,58 @@ export function TechnicianPostsPage() {
                 )}
               </div>
               {canUseEffects && (
-                <div>
+                <div className="space-y-3 rounded-xl border border-orange-100 bg-orange-50/40 p-3">
                   <label htmlFor="post-effect" className="label flex items-center gap-1.5"><Sparkles className="h-4 w-4 text-orange-500" />{isEn ? 'Photo style' : 'Hiệu ứng bài đăng'}</label>
-                  <select id="post-effect" className="input" value={effect} onChange={(event) => setEffect(event.target.value as PostEffect)}>
+                  <select id="post-effect" className="input bg-white" value={effect} onChange={(event) => setEffect(event.target.value as PostEffect)}>
                     {POST_EFFECTS.map((item) => <option key={item.value} value={item.value}>{isEn ? item.english : item.label}</option>)}
                   </select>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="post-title-color" className="text-xs font-semibold text-slate-700">
+                        {isEn ? 'Title color' : 'Màu chữ tiêu đề'}
+                      </label>
+                      <div className="mt-1 flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-2">
+                        <input
+                          id="post-title-color"
+                          type="color"
+                          value={titleColor || '#0f172a'}
+                          onChange={(event) => setTitleColor(event.target.value)}
+                          className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent p-0"
+                        />
+                        <span className="font-mono text-[11px] text-slate-500">{titleColor || (isEn ? 'Theme default' : 'Mặc định theo giao diện')}</span>
+                        {titleColor && (
+                          <button
+                            type="button"
+                            onClick={() => setTitleColor('')}
+                            className="ml-auto text-[10px] font-semibold text-slate-500 underline underline-offset-2 hover:text-slate-800"
+                          >
+                            {isEn ? 'Reset' : 'Mặc định'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <label htmlFor="post-title-animation" className="text-xs font-semibold text-slate-700">
+                      {isEn ? 'Title animation' : 'Hiệu ứng tiêu đề'}
+                      <select
+                        id="post-title-animation"
+                        value={titleAnimation}
+                        onChange={(event) => setTitleAnimation(event.target.value as TechnicianTextAnimation)}
+                        className="input mt-1 bg-white text-xs"
+                      >
+                        {TECHNICIAN_TEXT_ANIMATIONS.map((animation) => (
+                          <option key={animation.value} value={animation.value}>
+                            {isEn ? animation.english : animation.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <p
+                    className={`truncate text-base font-bold ${technicianTextAnimationClass(titleAnimation)}`}
+                    style={{ color: titleColor || undefined }}
+                  >
+                    {title || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}
+                  </p>
                 </div>
               )}
               {secondsRemaining > 0 && (
@@ -361,7 +540,12 @@ export function TechnicianPostsPage() {
                   <div className="flex items-start justify-between gap-3 p-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate font-bold">{post.title}</h3>
+                        <h3
+                          className={`truncate font-bold ${technicianTextAnimationClass(post.title_animation)}`}
+                          style={{ color: post.title_color || undefined }}
+                        >
+                          {post.title}
+                        </h3>
                         {post.is_hidden ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">{isEn ? 'Hidden' : 'Đang ẩn'}</span> : null}
                       </div>
                       {post.description && <p className="mt-1 line-clamp-2 text-xs opacity-80">{post.description}</p>}
