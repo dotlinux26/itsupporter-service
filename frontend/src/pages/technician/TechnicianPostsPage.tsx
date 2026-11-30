@@ -7,22 +7,27 @@ import {
   Crown,
   Loader2,
   Palette,
+  Pencil,
   Plus,
   Save,
   Send,
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { technicianApi } from '../../api/client';
 import { ZoomableImage } from '../../components/ImageModal';
+import { TechnicianTextStyleEditor } from '../../components/TechnicianTextStyleEditor';
 import {
   defaultTechnicianNameColor,
   technicianNameInlineColor,
   technicianNameStyleClass,
   technicianTextAnimationClass,
-  TECHNICIAN_TEXT_ANIMATIONS,
+  technicianTextCustomizationClass,
+  technicianTextCustomizationStyle,
   type TechnicianTextAnimation,
+  type TechnicianTextFontFamily,
 } from '../../utils/technicianNameStyle';
 
 type PostEffect = 'plain' | 'polaroid' | 'glow' | 'film';
@@ -35,6 +40,11 @@ interface TechnicianPost {
   effect: PostEffect;
   title_color: string | null;
   title_animation: TechnicianTextAnimation;
+  title_font_family: TechnicianTextFontFamily;
+  title_outline_color: string;
+  title_outline_width: number;
+  title_brightness: number;
+  title_soft_shadow: number;
   is_hidden?: number;
   created_at: string;
   images: string[];
@@ -49,6 +59,11 @@ interface CommunityData {
   display_name_style: NameStyle;
   display_name_color: string | null;
   display_name_animation: TechnicianTextAnimation;
+  display_name_font_family: TechnicianTextFontFamily;
+  display_name_outline_color: string;
+  display_name_outline_width: number;
+  display_name_brightness: number;
+  display_name_soft_shadow: number;
   seconds_until_next_post: number;
   posts: TechnicianPost[];
 }
@@ -70,7 +85,7 @@ const POST_EFFECTS: Array<{ value: PostEffect; label: string; english: string; c
 
 export function TechnicianPostsPage() {
   const { i18n } = useTranslation();
-  const isEn = i18n.language?.startsWith('en');
+  const isEn = Boolean(i18n.language?.startsWith('en'));
   const [community, setCommunity] = useState<CommunityData | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -83,12 +98,36 @@ export function TechnicianPostsPage() {
   const [effect, setEffect] = useState<PostEffect>('plain');
   const [titleColor, setTitleColor] = useState('');
   const [titleAnimation, setTitleAnimation] = useState<TechnicianTextAnimation>('none');
+  const [titleFontFamily, setTitleFontFamily] = useState<TechnicianTextFontFamily>('default');
+  const [titleOutlineColor, setTitleOutlineColor] = useState('#ffffff');
+  const [titleOutlineWidth, setTitleOutlineWidth] = useState(0);
+  const [titleBrightness, setTitleBrightness] = useState(100);
+  const [titleSoftShadow, setTitleSoftShadow] = useState(false);
   const [nameColor, setNameColor] = useState('');
   const [nameAnimation, setNameAnimation] = useState<TechnicianTextAnimation>('none');
+  const [nameFontFamily, setNameFontFamily] = useState<TechnicianTextFontFamily>('default');
+  const [nameOutlineColor, setNameOutlineColor] = useState('#ffffff');
+  const [nameOutlineWidth, setNameOutlineWidth] = useState(0);
+  const [nameBrightness, setNameBrightness] = useState(100);
+  const [nameSoftShadow, setNameSoftShadow] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [editingPost, setEditingPost] = useState<TechnicianPost | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editEffect, setEditEffect] = useState<PostEffect>('plain');
+  const [editTitleColor, setEditTitleColor] = useState('');
+  const [editTitleAnimation, setEditTitleAnimation] = useState<TechnicianTextAnimation>('none');
+  const [editTitleFontFamily, setEditTitleFontFamily] = useState<TechnicianTextFontFamily>('default');
+  const [editTitleOutlineColor, setEditTitleOutlineColor] = useState('#ffffff');
+  const [editTitleOutlineWidth, setEditTitleOutlineWidth] = useState(0);
+  const [editTitleBrightness, setEditTitleBrightness] = useState(100);
+  const [editTitleSoftShadow, setEditTitleSoftShadow] = useState(false);
+  const [editFiles, setEditFiles] = useState<File[]>([]);
+  const [editPreviewUrls, setEditPreviewUrls] = useState<string[]>([]);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [secondsRemaining, setSecondsRemaining] = useState(0);
+  const [updatingPostId, setUpdatingPostId] = useState<number | null>(null);
 
   useEffect(() => {
     loadCommunity();
@@ -99,6 +138,12 @@ export function TechnicianPostsPage() {
     setPreviewUrls(urls);
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
   }, [files]);
+
+  useEffect(() => {
+    const urls = editFiles.map((file) => URL.createObjectURL(file));
+    setEditPreviewUrls(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [editFiles]);
 
   useEffect(() => {
     if (secondsRemaining <= 0) return;
@@ -115,6 +160,11 @@ export function TechnicianPostsPage() {
       setCommunity(data);
       setNameColor(data.display_name_color || '');
       setNameAnimation(data.display_name_animation || 'none');
+      setNameFontFamily(data.display_name_font_family || 'default');
+      setNameOutlineColor(data.display_name_outline_color || '#ffffff');
+      setNameOutlineWidth(Number(data.display_name_outline_width || 0));
+      setNameBrightness(Number(data.display_name_brightness || 100));
+      setNameSoftShadow(Boolean(data.display_name_soft_shadow));
       setSecondsRemaining(Number(data.seconds_until_next_post || 0));
     } catch (requestError: any) {
       setError(requestError.response?.data?.error?.message || (isEn ? 'Unable to load your photo wall.' : 'Không thể tải góc ảnh của bạn.'));
@@ -150,24 +200,54 @@ export function TechnicianPostsPage() {
 
   const handleNameStyle = async (
     style: NameStyle,
-    color?: string | null,
-    animation?: TechnicianTextAnimation,
+    changes: {
+      color?: string | null;
+      animation?: TechnicianTextAnimation;
+      fontFamily?: TechnicianTextFontFamily;
+      outlineColor?: string;
+      outlineWidth?: number;
+      brightness?: number;
+      softShadow?: boolean;
+    } = {},
   ) => {
     if (!community) return;
-    const nextColor = color === undefined ? community.display_name_color : color;
-    const nextAnimation = animation || community.display_name_animation;
+    const nextColor = changes.color === undefined ? community.display_name_color : changes.color;
+    const nextAnimation = changes.animation ?? community.display_name_animation;
+    const nextFontFamily = changes.fontFamily ?? community.display_name_font_family;
+    const nextOutlineColor = changes.outlineColor ?? community.display_name_outline_color;
+    const nextOutlineWidth = changes.outlineWidth ?? community.display_name_outline_width;
+    const nextBrightness = changes.brightness ?? community.display_name_brightness;
+    const nextSoftShadow = changes.softShadow ?? Boolean(community.display_name_soft_shadow);
     setSavingStyle(true);
     setError('');
     try {
-      await technicianApi.updateNameStyle(style, { color: nextColor, animation: nextAnimation });
+      await technicianApi.updateNameStyle(style, {
+        color: nextColor,
+        animation: nextAnimation,
+        font_family: nextFontFamily,
+        outline_color: nextOutlineColor,
+        outline_width: nextOutlineWidth,
+        brightness: nextBrightness,
+        soft_shadow: nextSoftShadow,
+      });
       setCommunity({
         ...community,
         display_name_style: style,
         display_name_color: nextColor,
         display_name_animation: nextAnimation,
+        display_name_font_family: nextFontFamily,
+        display_name_outline_color: nextOutlineColor,
+        display_name_outline_width: nextOutlineWidth,
+        display_name_brightness: nextBrightness,
+        display_name_soft_shadow: Number(nextSoftShadow),
       });
       setNameColor(nextColor || '');
       setNameAnimation(nextAnimation);
+      setNameFontFamily(nextFontFamily);
+      setNameOutlineColor(nextOutlineColor);
+      setNameOutlineWidth(nextOutlineWidth);
+      setNameBrightness(nextBrightness);
+      setNameSoftShadow(nextSoftShadow);
       setSuccess(isEn ? 'Display name style updated.' : 'Đã cập nhật kiểu tên hiển thị.');
     } catch (requestError: any) {
       setError(requestError.response?.data?.error?.message || (isEn ? 'Unable to update the style.' : 'Không thể cập nhật kiểu chữ.'));
@@ -190,6 +270,13 @@ export function TechnicianPostsPage() {
     formData.append('effect', effect);
     formData.append('title_color', community?.post_effects_enabled ? titleColor : '');
     formData.append('title_animation', community?.post_effects_enabled ? titleAnimation : 'none');
+    if (community?.post_effects_enabled) {
+      formData.append('title_font_family', titleFontFamily);
+      formData.append('title_outline_color', titleOutlineColor);
+      formData.append('title_outline_width', String(titleOutlineWidth));
+      formData.append('title_brightness', String(titleBrightness));
+      formData.append('title_soft_shadow', String(titleSoftShadow));
+    }
     files.forEach((file) => formData.append('images', file));
 
     setSubmitting(true);
@@ -200,6 +287,11 @@ export function TechnicianPostsPage() {
       setEffect('plain');
       setTitleColor('');
       setTitleAnimation('none');
+      setTitleFontFamily('default');
+      setTitleOutlineColor('#ffffff');
+      setTitleOutlineWidth(0);
+      setTitleBrightness(100);
+      setTitleSoftShadow(false);
       setFiles([]);
       setSuccess(isEn ? 'Your post is now on your public profile.' : 'Bài đăng đã xuất hiện trên hồ sơ công khai.');
       await loadCommunity();
@@ -224,6 +316,75 @@ export function TechnicianPostsPage() {
       setError(requestError.response?.data?.error?.message || (isEn ? 'Unable to delete the post.' : 'Không thể xóa bài đăng.'));
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleStartEdit = (post: TechnicianPost) => {
+    setError('');
+    setEditingPost(post);
+    setEditTitle(post.title);
+    setEditDescription(post.description || '');
+    setEditEffect(post.effect);
+    setEditTitleColor(post.title_color || '');
+    setEditTitleAnimation(post.title_animation || 'none');
+    setEditTitleFontFamily(post.title_font_family || 'default');
+    setEditTitleOutlineColor(post.title_outline_color || '#ffffff');
+    setEditTitleOutlineWidth(Number(post.title_outline_width || 0));
+    setEditTitleBrightness(Number(post.title_brightness || 100));
+    setEditTitleSoftShadow(Boolean(post.title_soft_shadow));
+    setEditFiles([]);
+  };
+
+  const handleEditFiles = (selectedFiles: FileList | null) => {
+    setError('');
+    const selected = Array.from(selectedFiles || []);
+    const maxImages = community?.post_max_images || 1;
+    if (selected.length > maxImages) {
+      setError(isEn ? `Your current limit is ${maxImages} image(s) per post.` : `Giới hạn hiện tại là ${maxImages} ảnh mỗi bài.`);
+      setEditFiles(selected.slice(0, maxImages));
+      return;
+    }
+    setEditFiles(selected);
+  };
+
+  const handleUpdatePost = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!editingPost) return;
+    setUpdatingPostId(editingPost.id);
+    setError('');
+    setSuccess('');
+
+    const formData = new FormData();
+    formData.append('title', editTitle);
+    formData.append('description', editDescription);
+    if (community?.post_effects_enabled) {
+      formData.append('effect', editEffect);
+      formData.append('title_color', editTitleColor);
+      formData.append('title_animation', editTitleAnimation);
+      formData.append('title_font_family', editTitleFontFamily);
+      formData.append('title_outline_color', editTitleOutlineColor);
+      formData.append('title_outline_width', String(editTitleOutlineWidth));
+      formData.append('title_brightness', String(editTitleBrightness));
+      formData.append('title_soft_shadow', String(editTitleSoftShadow));
+    }
+    editFiles.forEach((file) => formData.append('images', file));
+
+    try {
+      const response = await technicianApi.updatePost(editingPost.id, formData);
+      const updatedPost = response.data?.data as TechnicianPost | undefined;
+      if (!updatedPost || !Array.isArray(updatedPost.images)) {
+        throw new Error('The server returned an invalid updated post.');
+      }
+      setCommunity((current) => current
+        ? { ...current, posts: current.posts.map((post) => post.id === updatedPost.id ? updatedPost : post) }
+        : current);
+      setEditingPost(null);
+      setEditFiles([]);
+      setSuccess(isEn ? 'Post updated.' : 'Đã cập nhật bài đăng.');
+    } catch (requestError: any) {
+      setError(requestError.response?.data?.error?.message || (isEn ? 'Unable to update the post.' : 'Không thể cập nhật bài đăng.'));
+    } finally {
+      setUpdatingPostId(null);
     }
   };
 
@@ -279,19 +440,35 @@ export function TechnicianPostsPage() {
             <span className="rounded-xl bg-amber-100 p-2 text-amber-700"><Crown className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
               <h2 className="font-bold text-slate-900">{isEn ? 'Extra name style' : 'Phong cách tên Extra'}</h2>
-              <p className="mt-1 text-xs text-slate-600">{isEn ? 'Customize the color and a subtle animation for your public name.' : 'Tùy chỉnh màu sắc và hiệu ứng chuyển động nhẹ cho tên hiển thị công khai.'}</p>
+              <p className="mt-1 text-xs text-slate-600">{isEn ? 'Adjust your public name with restrained color, type, outline, brightness and effects.' : 'Tùy chỉnh màu, kiểu chữ, viền, độ sáng và hiệu ứng cho tên hiển thị.'}</p>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {NAME_STYLES.map((item) => (
                   <button
                     key={item.value}
                     type="button"
                     disabled={savingStyle}
-                    onClick={() => handleNameStyle(item.value, nameColor || null, nameAnimation)}
+                    onClick={() => handleNameStyle(item.value, {
+                      color: nameColor || null,
+                      animation: nameAnimation,
+                      fontFamily: nameFontFamily,
+                      outlineColor: nameOutlineColor,
+                      outlineWidth: nameOutlineWidth,
+                      brightness: nameBrightness,
+                      softShadow: nameSoftShadow,
+                    })}
                     className={`rounded-xl border px-3 py-3 text-left transition hover:border-orange-300 hover:bg-white disabled:opacity-60 ${community.display_name_style === item.value ? 'border-orange-400 bg-white shadow-sm ring-2 ring-orange-100' : 'border-slate-200 bg-white/70'}`}
                   >
                     <span
-                      className={`block truncate text-sm font-extrabold ${technicianNameStyleClass(item.value, nameColor || null, nameAnimation)}`}
-                      style={{ color: technicianNameInlineColor(item.value, nameColor || null, nameAnimation) }}
+                      className={`block truncate text-sm font-extrabold ${technicianNameStyleClass(item.value, nameColor || null, nameAnimation, nameSoftShadow)} ${technicianTextCustomizationClass(nameSoftShadow, nameAnimation)}`}
+                      style={{
+                        color: technicianNameInlineColor(item.value, nameColor || null, nameAnimation),
+                        ...technicianTextCustomizationStyle({
+                          fontFamily: nameFontFamily,
+                          outlineColor: nameOutlineColor,
+                          outlineWidth: nameOutlineWidth,
+                          brightness: nameBrightness,
+                        }),
+                      }}
                     >
                       Nguyễn KTV
                     </span>
@@ -299,57 +476,58 @@ export function TechnicianPostsPage() {
                   </button>
                 ))}
               </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label htmlFor="display-name-color" className="text-xs font-semibold text-slate-700">
-                  {isEn ? 'Name color' : 'Màu chữ tên'}
-                  <span className="mt-1 flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-2">
-                    <input
-                      id="display-name-color"
-                      type="color"
-                      value={nameColor || defaultTechnicianNameColor(community.display_name_style)}
-                      onChange={(event) => setNameColor(event.target.value)}
-                      className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent p-0"
-                      disabled={savingStyle}
-                    />
-                    <span className="font-mono text-[11px] text-slate-500">
-                      {nameColor || defaultTechnicianNameColor(community.display_name_style)}
-                    </span>
-                  </span>
-                </label>
-                <label htmlFor="display-name-animation" className="text-xs font-semibold text-slate-700">
-                  {isEn ? 'Text animation' : 'Hiệu ứng chữ'}
-                  <select
-                    id="display-name-animation"
-                    value={nameAnimation}
-                    onChange={(event) => setNameAnimation(event.target.value as TechnicianTextAnimation)}
-                    className="input mt-1 bg-white text-xs"
-                    disabled={savingStyle}
-                  >
-                    {TECHNICIAN_TEXT_ANIMATIONS.map((animation) => (
-                      <option key={animation.value} value={animation.value}>
-                        {isEn ? animation.english : animation.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+                <TechnicianTextStyleEditor
+                  idPrefix="display-name"
+                  isEn={isEn}
+                  disabled={savingStyle}
+                  color={nameColor}
+                  defaultColor={defaultTechnicianNameColor(community.display_name_style)}
+                  animation={nameAnimation}
+                  fontFamily={nameFontFamily}
+                  outlineColor={nameOutlineColor}
+                  outlineWidth={nameOutlineWidth}
+                  brightness={nameBrightness}
+                  softShadow={nameSoftShadow}
+                  onColorChange={(value) => setNameColor(value || '')}
+                  onAnimationChange={setNameAnimation}
+                  onFontFamilyChange={setNameFontFamily}
+                  onOutlineColorChange={setNameOutlineColor}
+                  onOutlineWidthChange={setNameOutlineWidth}
+                  onBrightnessChange={setNameBrightness}
+                  onSoftShadowChange={setNameSoftShadow}
+                />
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  disabled={savingStyle || !nameColor}
-                  onClick={() => {
-                    setNameColor('');
-                    handleNameStyle(community.display_name_style, null, nameAnimation);
-                  }}
-                  className="text-xs font-semibold text-slate-500 underline underline-offset-2 hover:text-slate-800 disabled:opacity-50"
+                  disabled={savingStyle}
+                  onClick={() => handleNameStyle(community.display_name_style, {
+                    color: null,
+                    animation: 'none',
+                    fontFamily: 'default',
+                    outlineColor: '#ffffff',
+                    outlineWidth: 0,
+                    brightness: 100,
+                    softShadow: false,
+                  })}
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-orange-300 hover:text-orange-700 disabled:opacity-50"
                 >
-                  {isEn ? 'Reset color to preset' : 'Dùng lại màu preset'}
+                  {isEn ? 'Reset adjustments' : 'Đặt lại tùy chỉnh'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleNameStyle(community.display_name_style, nameColor || null, nameAnimation)}
+                  onClick={() => handleNameStyle(community.display_name_style, {
+                    color: nameColor || null,
+                    animation: nameAnimation,
+                    fontFamily: nameFontFamily,
+                    outlineColor: nameOutlineColor,
+                    outlineWidth: nameOutlineWidth,
+                    brightness: nameBrightness,
+                    softShadow: nameSoftShadow,
+                  })}
                   disabled={savingStyle}
-                  className="btn btn-primary py-2 text-xs"
+                  className="btn btn-primary min-h-10 w-full justify-center py-2 text-xs"
                 >
                   {savingStyle ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   {isEn ? 'Save name style' : 'Lưu kiểu chữ'}
@@ -437,50 +615,36 @@ export function TechnicianPostsPage() {
                   <select id="post-effect" className="input bg-white" value={effect} onChange={(event) => setEffect(event.target.value as PostEffect)}>
                     {POST_EFFECTS.map((item) => <option key={item.value} value={item.value}>{isEn ? item.english : item.label}</option>)}
                   </select>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="post-title-color" className="text-xs font-semibold text-slate-700">
-                        {isEn ? 'Title color' : 'Màu chữ tiêu đề'}
-                      </label>
-                      <div className="mt-1 flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-2">
-                        <input
-                          id="post-title-color"
-                          type="color"
-                          value={titleColor || '#0f172a'}
-                          onChange={(event) => setTitleColor(event.target.value)}
-                          className="h-8 w-10 cursor-pointer rounded border-0 bg-transparent p-0"
-                        />
-                        <span className="font-mono text-[11px] text-slate-500">{titleColor || (isEn ? 'Theme default' : 'Mặc định theo giao diện')}</span>
-                        {titleColor && (
-                          <button
-                            type="button"
-                            onClick={() => setTitleColor('')}
-                            className="ml-auto text-[10px] font-semibold text-slate-500 underline underline-offset-2 hover:text-slate-800"
-                          >
-                            {isEn ? 'Reset' : 'Mặc định'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <label htmlFor="post-title-animation" className="text-xs font-semibold text-slate-700">
-                      {isEn ? 'Title animation' : 'Hiệu ứng tiêu đề'}
-                      <select
-                        id="post-title-animation"
-                        value={titleAnimation}
-                        onChange={(event) => setTitleAnimation(event.target.value as TechnicianTextAnimation)}
-                        className="input mt-1 bg-white text-xs"
-                      >
-                        {TECHNICIAN_TEXT_ANIMATIONS.map((animation) => (
-                          <option key={animation.value} value={animation.value}>
-                            {isEn ? animation.english : animation.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
+                  <TechnicianTextStyleEditor
+                    idPrefix="post-title"
+                    isEn={isEn}
+                    color={titleColor}
+                    defaultColor="#0f172a"
+                    animation={titleAnimation}
+                    fontFamily={titleFontFamily}
+                    outlineColor={titleOutlineColor}
+                    outlineWidth={titleOutlineWidth}
+                    brightness={titleBrightness}
+                    softShadow={titleSoftShadow}
+                    onColorChange={(value) => setTitleColor(value || '')}
+                    onAnimationChange={setTitleAnimation}
+                    onFontFamilyChange={setTitleFontFamily}
+                    onOutlineColorChange={setTitleOutlineColor}
+                    onOutlineWidthChange={setTitleOutlineWidth}
+                    onBrightnessChange={setTitleBrightness}
+                    onSoftShadowChange={setTitleSoftShadow}
+                  />
                   <p
-                    className={`truncate text-base font-bold ${technicianTextAnimationClass(titleAnimation)}`}
-                    style={{ color: titleColor || undefined }}
+                    className={`truncate text-base font-bold ${technicianTextAnimationClass(titleAnimation, titleSoftShadow)} ${technicianTextCustomizationClass(titleSoftShadow, titleAnimation)}`}
+                    style={{
+                      color: titleColor || undefined,
+                      ...technicianTextCustomizationStyle({
+                        fontFamily: titleFontFamily,
+                        outlineColor: titleOutlineColor,
+                        outlineWidth: titleOutlineWidth,
+                        brightness: titleBrightness,
+                      }),
+                    }}
                   >
                     {title || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}
                   </p>
@@ -515,7 +679,7 @@ export function TechnicianPostsPage() {
         <div className="flex items-end justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-slate-900">{isEn ? 'Your posts' : 'Bài đăng của bạn'}</h2>
-            <p className="mt-1 text-xs text-slate-500">{isEn ? 'Manage or remove photos from your public profile.' : 'Quản lý hoặc xóa ảnh trên hồ sơ công khai của bạn.'}</p>
+            <p className="mt-1 text-xs text-slate-500">{isEn ? 'Edit, replace photos or remove posts from your public profile.' : 'Chỉnh sửa nội dung, thay ảnh hoặc xóa bài trên hồ sơ công khai.'}</p>
           </div>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{community.posts.length}</span>
         </div>
@@ -541,8 +705,16 @@ export function TechnicianPostsPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3
-                          className={`truncate font-bold ${technicianTextAnimationClass(post.title_animation)}`}
-                          style={{ color: post.title_color || undefined }}
+                          className={`truncate font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
+                          style={{
+                            color: post.title_color || undefined,
+                            ...technicianTextCustomizationStyle({
+                              fontFamily: post.title_font_family,
+                              outlineColor: post.title_outline_color,
+                              outlineWidth: post.title_outline_width,
+                              brightness: post.title_brightness,
+                            }),
+                          }}
                         >
                           {post.title}
                         </h3>
@@ -551,9 +723,26 @@ export function TechnicianPostsPage() {
                       {post.description && <p className="mt-1 line-clamp-2 text-xs opacity-80">{post.description}</p>}
                       <time className="mt-2 block text-[10px] opacity-60">{new Date(post.created_at).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}</time>
                     </div>
-                    <button type="button" disabled={deletingId === post.id} onClick={() => handleDelete(post)} title={isEn ? 'Delete post' : 'Xóa bài đăng'} className="shrink-0 rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50">
-                      {deletingId === post.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={updatingPostId === post.id || deletingId === post.id}
+                        onClick={() => handleStartEdit(post)}
+                        title={isEn ? 'Edit post' : 'Sửa bài đăng'}
+                        className="rounded-lg p-2 text-slate-500 transition hover:bg-orange-50 hover:text-orange-700 disabled:opacity-50"
+                      >
+                        {updatingPostId === post.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pencil className="h-4 w-4" />}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingId === post.id || updatingPostId === post.id}
+                        onClick={() => handleDelete(post)}
+                        title={isEn ? 'Delete post' : 'Xóa bài đăng'}
+                        className="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                      >
+                        {deletingId === post.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
@@ -561,6 +750,171 @@ export function TechnicianPostsPage() {
           </div>
         )}
       </section>
+
+      {editingPost && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-3 sm:p-6">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-post-dialog-title"
+            className="max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+          >
+            <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-5 py-4 backdrop-blur">
+              <div>
+                <h2 id="edit-post-dialog-title" className="text-lg font-bold text-slate-900">
+                  {isEn ? 'Edit post' : 'Sửa bài đăng'}
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {isEn ? 'Without new photos, the current photo set stays unchanged.' : 'Không chọn ảnh mới thì bộ ảnh hiện tại được giữ nguyên.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingPost(null)}
+                disabled={updatingPostId === editingPost.id}
+                aria-label={isEn ? 'Close edit dialog' : 'Đóng cửa sổ sửa bài'}
+                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 disabled:opacity-50"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </header>
+
+            <form onSubmit={handleUpdatePost} className="space-y-4 p-5">
+              <div>
+                <label htmlFor="edit-post-title" className="label">{isEn ? 'Title' : 'Tiêu đề'}</label>
+                <input
+                  id="edit-post-title"
+                  className="input"
+                  value={editTitle}
+                  onChange={(event) => setEditTitle(event.target.value)}
+                  maxLength={80}
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-post-description" className="label">{isEn ? 'Short description (optional)' : 'Mô tả ngắn (không bắt buộc)'}</label>
+                <textarea
+                  id="edit-post-description"
+                  className="input min-h-20 resize-y"
+                  value={editDescription}
+                  onChange={(event) => setEditDescription(event.target.value)}
+                  maxLength={240}
+                />
+              </div>
+
+              <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+                <label htmlFor="edit-post-images" className="label">
+                  {isEn ? 'Replace photos (optional)' : 'Thay bộ ảnh (không bắt buộc)'}
+                  <span className="ml-1 font-normal text-slate-500">
+                    {isEn ? `up to ${community.post_max_images}` : `tối đa ${community.post_max_images} ảnh`}
+                  </span>
+                </label>
+                <input
+                  id="edit-post-images"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  multiple
+                  onChange={(event) => {
+                    handleEditFiles(event.target.files);
+                    event.currentTarget.value = '';
+                  }}
+                  disabled={updatingPostId === editingPost.id}
+                  className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-orange-700 hover:file:bg-orange-100"
+                />
+                <p className="text-[11px] text-slate-500">
+                  {isEn
+                    ? 'Selecting photos replaces the entire current set; leave empty to keep it.'
+                    : 'Chọn ảnh mới sẽ thay toàn bộ ảnh cũ; để trống nếu muốn giữ nguyên.'}
+                </p>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {(editFiles.length ? editPreviewUrls : editingPost.images).map((image, index) => (
+                    <div key={`${image}-${index}`} className="relative aspect-square overflow-hidden rounded-lg border border-slate-200">
+                      <img src={image} alt={isEn ? `Post photo ${index + 1}` : `Ảnh bài đăng ${index + 1}`} className="h-full w-full object-cover" />
+                      {editFiles.length > 0 && (
+                        <button
+                          type="button"
+                          aria-label={isEn ? 'Remove replacement photo' : 'Bỏ ảnh thay thế'}
+                          onClick={() => setEditFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))}
+                          className="absolute right-1 top-1 rounded-full bg-slate-900/70 p-1 text-white hover:bg-red-600"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {canUseEffects && (
+                <div className="space-y-3 rounded-xl border border-orange-100 bg-orange-50/40 p-3">
+                  <label htmlFor="edit-post-effect" className="label flex items-center gap-1.5">
+                    <Sparkles className="h-4 w-4 text-orange-500" />
+                    {isEn ? 'Photo style' : 'Hiệu ứng bài đăng'}
+                  </label>
+                  <select
+                    id="edit-post-effect"
+                    className="input bg-white"
+                    value={editEffect}
+                    onChange={(event) => setEditEffect(event.target.value as PostEffect)}
+                    disabled={updatingPostId === editingPost.id}
+                  >
+                    {POST_EFFECTS.map((item) => <option key={item.value} value={item.value}>{isEn ? item.english : item.label}</option>)}
+                  </select>
+                  <TechnicianTextStyleEditor
+                    idPrefix="edit-post-title"
+                    isEn={isEn}
+                    disabled={updatingPostId === editingPost.id}
+                    color={editTitleColor}
+                    defaultColor="#0f172a"
+                    animation={editTitleAnimation}
+                    fontFamily={editTitleFontFamily}
+                    outlineColor={editTitleOutlineColor}
+                    outlineWidth={editTitleOutlineWidth}
+                    brightness={editTitleBrightness}
+                    softShadow={editTitleSoftShadow}
+                    onColorChange={(value) => setEditTitleColor(value || '')}
+                    onAnimationChange={setEditTitleAnimation}
+                    onFontFamilyChange={setEditTitleFontFamily}
+                    onOutlineColorChange={setEditTitleOutlineColor}
+                    onOutlineWidthChange={setEditTitleOutlineWidth}
+                    onBrightnessChange={setEditTitleBrightness}
+                    onSoftShadowChange={setEditTitleSoftShadow}
+                  />
+                  <p
+                    className={`truncate text-base font-bold ${technicianTextAnimationClass(editTitleAnimation, editTitleSoftShadow)} ${technicianTextCustomizationClass(editTitleSoftShadow, editTitleAnimation)}`}
+                    style={{
+                      color: editTitleColor || undefined,
+                      ...technicianTextCustomizationStyle({
+                        fontFamily: editTitleFontFamily,
+                        outlineColor: editTitleOutlineColor,
+                        outlineWidth: editTitleOutlineWidth,
+                        brightness: editTitleBrightness,
+                      }),
+                    }}
+                  >
+                    {editTitle || (isEn ? 'Title preview' : 'Xem trước tiêu đề')}
+                  </p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setEditingPost(null)}
+                  disabled={updatingPostId === editingPost.id}
+                  className="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  {isEn ? 'Cancel' : 'Hủy'}
+                </button>
+                <button type="submit" disabled={updatingPostId === editingPost.id} className="btn btn-primary min-h-11 w-full justify-center">
+                  {updatingPostId === editingPost.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  {updatingPostId === editingPost.id ? (isEn ? 'Saving...' : 'Đang lưu...') : (isEn ? 'Save changes' : 'Lưu thay đổi')}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

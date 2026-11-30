@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar } from './Avatar';
 import { GenerationBadge } from './GenerationBadge';
-import { technicianNameInlineColor, technicianNameStyleClass } from '../utils/technicianNameStyle';
+import {
+  technicianNameInlineColor,
+  technicianNameStyleClass,
+  technicianTextCustomizationClass,
+  technicianTextCustomizationStyle,
+} from '../utils/technicianNameStyle';
 import { 
   Star, 
   Wrench, 
@@ -140,8 +145,16 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
 
                 {/* Name & Role */}
                 <h4
-                  className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation)}`}
-                  style={{ color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation) }}
+                  className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
+                  style={{
+                    color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation),
+                    ...technicianTextCustomizationStyle({
+                      fontFamily: tech.display_name_font_family,
+                      outlineColor: tech.display_name_outline_color,
+                      outlineWidth: tech.display_name_outline_width,
+                      brightness: tech.display_name_brightness,
+                    }),
+                  }}
                 >
                   {tech.name}
                 </h4>
@@ -239,8 +252,16 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                   {t('home.techReadyToReceive')}
                 </div>
                 <h3
-                  className={`text-lg sm:text-xl font-black tracking-tight ${technicianNameStyleClass(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation)}`}
-                  style={{ color: technicianNameInlineColor(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation) }}
+                  className={`text-lg sm:text-xl font-black tracking-tight ${technicianNameStyleClass(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation, selectedTech.display_name_soft_shadow)} ${technicianTextCustomizationClass(selectedTech.display_name_soft_shadow, selectedTech.display_name_animation)}`}
+                  style={{
+                    color: technicianNameInlineColor(selectedTech.display_name_style, selectedTech.display_name_color, selectedTech.display_name_animation),
+                    ...technicianTextCustomizationStyle({
+                      fontFamily: selectedTech.display_name_font_family,
+                      outlineColor: selectedTech.display_name_outline_color,
+                      outlineWidth: selectedTech.display_name_outline_width,
+                      brightness: selectedTech.display_name_brightness,
+                    }),
+                  }}
                 >
                   {selectedTech.name}
                 </h3>

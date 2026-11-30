@@ -218,6 +218,11 @@ export interface TechnicianBrief {
   display_name_style?: string | null;
   display_name_color?: string | null;
   display_name_animation?: 'none' | 'pulse' | 'glow';
+  display_name_font_family?: 'default' | 'sans' | 'serif' | 'mono';
+  display_name_outline_color?: string;
+  display_name_outline_width?: number;
+  display_name_brightness?: number;
+  display_name_soft_shadow?: number;
 }
 
 export interface Settlement {

@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 const NAME_STYLE_CLASSES: Record<string, string> = {
   classic: 'text-slate-900',
   sunset: 'bg-gradient-to-r from-orange-600 via-pink-600 to-rose-600 bg-clip-text text-transparent',
@@ -21,6 +23,21 @@ const ANIMATION_CLASSES: Record<string, string> = {
 };
 
 export type TechnicianTextAnimation = 'none' | 'pulse' | 'glow';
+export type TechnicianTextFontFamily = 'default' | 'sans' | 'serif' | 'mono';
+
+export interface TechnicianTextCustomization {
+  fontFamily?: TechnicianTextFontFamily | null;
+  outlineColor?: string | null;
+  outlineWidth?: number | null;
+  brightness?: number | null;
+  softShadow?: boolean | number | null;
+}
+
+const FONT_FAMILIES: Record<Exclude<TechnicianTextFontFamily, 'default'>, string> = {
+  sans: 'ui-sans-serif, system-ui, sans-serif',
+  serif: 'Georgia, Cambria, "Times New Roman", serif',
+  mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+};
 
 export const NAME_STYLE_DEFAULT_COLORS: Record<string, string> = {
   classic: '#0f172a',
@@ -48,18 +65,48 @@ export function technicianNameInlineColor(
   return customColor || (animation === 'glow' ? defaultTechnicianNameColor(style) : undefined);
 }
 
-export function technicianTextAnimationClass(animation?: string | null): string {
+export function technicianTextAnimationClass(animation?: string | null, softShadow?: boolean | number | null): string {
+  if (animation === 'glow' && softShadow) return 'technician-text-glow-soft-shadow';
   return ANIMATION_CLASSES[animation || 'none'] || '';
+}
+
+export function technicianTextCustomizationClass(
+  softShadow?: boolean | number | null,
+  animation?: string | null,
+): string {
+  return softShadow && animation !== 'glow' ? 'technician-text-soft-shadow' : '';
+}
+
+export function technicianTextCustomizationStyle(
+  customization: TechnicianTextCustomization = {},
+): CSSProperties {
+  const style: CSSProperties = {};
+  const fontFamily = customization.fontFamily || 'default';
+  const outlineWidth = Number(customization.outlineWidth || 0);
+  const brightness = Number(customization.brightness ?? 100);
+
+  if (fontFamily !== 'default') {
+    style.fontFamily = FONT_FAMILIES[fontFamily];
+  }
+  if (outlineWidth > 0) {
+    style.WebkitTextStroke = `${outlineWidth}px ${customization.outlineColor || '#ffffff'}`;
+    style.paintOrder = 'stroke fill';
+  }
+  if (brightness !== 100) {
+    style.filter = `brightness(${brightness}%)`;
+  }
+  return style;
 }
 
 export function technicianNameStyleClass(
   style?: string | null,
   customColor?: string | null,
   animation?: string | null,
+  softShadow?: boolean | number | null,
 ): string {
   const normalizedStyle = style || 'classic';
   const styleClass = customColor || animation === 'glow'
     ? CUSTOM_COLOR_STYLE_CLASSES[normalizedStyle] || CUSTOM_COLOR_STYLE_CLASSES.classic
     : NAME_STYLE_CLASSES[normalizedStyle] || NAME_STYLE_CLASSES.classic;
-  return [styleClass, technicianTextAnimationClass(animation)].filter(Boolean).join(' ');
+  return [styleClass, technicianTextAnimationClass(animation, softShadow)].filter(Boolean).join(' ');
 }

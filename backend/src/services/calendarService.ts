@@ -119,6 +119,11 @@ export function getAvailableTechnicians(date: string, start: string): Technician
               CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_style ELSE 'classic' END AS display_name_style,
               CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_color ELSE NULL END AS display_name_color,
               CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_animation ELSE 'none' END AS display_name_animation,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_font_family ELSE 'default' END AS display_name_font_family,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_outline_color ELSE '#ffffff' END AS display_name_outline_color,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_outline_width ELSE 0 END AS display_name_outline_width,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_brightness ELSE 100 END AS display_name_brightness,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_soft_shadow ELSE 0 END AS display_name_soft_shadow,
               ROUND(COALESCE(AVG(r.rating), 0), 1) AS rating,
               COUNT(r.id) AS rating_count
        FROM users u

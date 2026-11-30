@@ -6,12 +6,21 @@ import { Avatar } from '../../components/Avatar';
 import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { GenerationBadge } from '../../components/GenerationBadge';
 import { ZoomableImage } from '../../components/ImageModal';
-import { technicianNameInlineColor, technicianNameStyleClass, technicianTextAnimationClass } from '../../utils/technicianNameStyle';
+import {
+  technicianNameInlineColor,
+  technicianNameStyleClass,
+  technicianTextAnimationClass,
+  technicianTextCustomizationClass,
+  technicianTextCustomizationStyle,
+} from '../../utils/technicianNameStyle';
 import { useSEO } from '../../hooks/useSEO';
 import {
   Star,
+  Check,
   CheckCircle2,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   Share2,
   Wrench,
   Award,
@@ -20,6 +29,8 @@ import {
   AlertCircle,
   MessageSquare,
 } from 'lucide-react';
+
+const POSTS_PER_PAGE = 3;
 
 export function TechnicianPublicProfilePage() {
   const { alias } = useParams<{ alias: string }>();
@@ -31,11 +42,14 @@ export function TechnicianPublicProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [postsPage, setPostsPage] = useState(0);
+  const [postsPageDirection, setPostsPageDirection] = useState<'next' | 'previous'>('next');
 
   const cleanAlias = alias ? alias.replace(/[./]+$/, '').trim() : '';
 
   useEffect(() => {
     if (!cleanAlias) return;
+    setPostsPage(0);
     loadProfile();
   }, [cleanAlias]);
 
@@ -65,6 +79,19 @@ export function TechnicianPublicProfilePage() {
     canonical: `https://itsupporter.io.vn/ktv/${cleanAlias}`,
     ogImage: ogImageUrl,
   });
+
+  const publicPosts = Array.isArray(tech?.posts) ? tech.posts : [];
+  const postsPageCount = Math.ceil(publicPosts.length / POSTS_PER_PAGE);
+  const visiblePosts = publicPosts.slice(
+    postsPage * POSTS_PER_PAGE,
+    (postsPage + 1) * POSTS_PER_PAGE,
+  );
+
+  const changePostsPage = (nextPage: number) => {
+    if (nextPage < 0 || nextPage >= postsPageCount) return;
+    setPostsPageDirection(nextPage > postsPage ? 'next' : 'previous');
+    setPostsPage(nextPage);
+  };
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -150,15 +177,23 @@ export function TechnicianPublicProfilePage() {
                 className="absolute -bottom-1 -right-1 w-7 h-7 bg-emerald-500 border-2 border-white rounded-full flex items-center justify-center text-white"
                 title={isEn ? 'Verified Technician' : 'Kỹ thuật viên chính thức'}
               >
-                <CheckCircle2 className="w-4 h-4" />
+                <Check className="h-5 w-5" strokeWidth={3} />
               </div>
             </div>
 
             <div className="flex-1 text-center sm:text-left space-y-2">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                 <h1
-                  className={`text-2xl sm:text-3xl font-black tracking-tight ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation)}`}
-                  style={{ color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation) }}
+                  className={`text-2xl sm:text-3xl font-black tracking-tight ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
+                  style={{
+                    color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation),
+                    ...technicianTextCustomizationStyle({
+                      fontFamily: tech.display_name_font_family,
+                      outlineColor: tech.display_name_outline_color,
+                      outlineWidth: tech.display_name_outline_width,
+                      brightness: tech.display_name_brightness,
+                    }),
+                  }}
                 >
                   {tech.name}
                 </h1>
@@ -262,18 +297,54 @@ export function TechnicianPublicProfilePage() {
           </div>
         )}
 
-        {tech.posts?.length > 0 && (
+        {publicPosts.length > 0 && (
           <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                {isEn ? 'Photo Wall' : 'Góc ảnh của kỹ thuật viên'}
-              </h2>
-              <p className="text-xs text-slate-500">
-                {isEn ? 'Moments and projects shared by the technician.' : 'Khoảnh khắc và hình ảnh được chia sẻ bởi kỹ thuật viên.'}
-              </p>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  {isEn ? 'Photo Wall' : 'Góc ảnh của kỹ thuật viên'}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {isEn ? 'Moments and projects shared by the technician.' : 'Khoảnh khắc và hình ảnh được chia sẻ bởi kỹ thuật viên.'}
+                </p>
+              </div>
+              {postsPageCount > 1 && (
+                <div
+                  className="inline-flex items-center gap-2"
+                  role="group"
+                  aria-label={isEn ? 'Photo wall pages' : 'Các trang góc ảnh'}
+                >
+                  <button
+                    type="button"
+                    onClick={() => changePostsPage(postsPage - 1)}
+                    disabled={postsPage === 0}
+                    aria-label={isEn ? 'Previous posts' : 'Bài đăng trước'}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-300 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="min-w-12 text-center text-xs font-semibold tabular-nums text-slate-500" aria-live="polite">
+                    {postsPage + 1} / {postsPageCount}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => changePostsPage(postsPage + 1)}
+                    disabled={postsPage >= postsPageCount - 1}
+                    aria-label={isEn ? 'Next posts' : 'Bài đăng tiếp'}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-300 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {tech.posts.map((post: any) => {
+            <div
+              key={postsPage}
+              className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${
+                postsPageDirection === 'next' ? 'photo-gallery-page-next' : 'photo-gallery-page-previous'
+              }`}
+            >
+              {visiblePosts.map((post: any) => {
                 const postEffectClasses: Record<string, string> = {
                   plain: 'border-slate-200 bg-slate-50',
                   polaroid: 'border-white bg-white shadow-md ring-1 ring-slate-200',
@@ -299,8 +370,16 @@ export function TechnicianPublicProfilePage() {
                   </div>
                   <div className="p-3">
                     <h3
-                      className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation)}`}
-                      style={{ color: post.title_color || undefined }}
+                      className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
+                      style={{
+                        color: post.title_color || undefined,
+                        ...technicianTextCustomizationStyle({
+                          fontFamily: post.title_font_family,
+                          outlineColor: post.title_outline_color,
+                          outlineWidth: post.title_outline_width,
+                          brightness: post.title_brightness,
+                        }),
+                      }}
                     >
                       {post.title}
                     </h3>

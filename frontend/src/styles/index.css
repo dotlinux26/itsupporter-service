@@ -16,8 +16,70 @@
   animation: technician-text-glow 2.4s ease-in-out infinite;
 }
 
+@keyframes technician-text-glow-soft-shadow {
+  0%, 100% {
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.28), 0 0 0 currentColor;
+  }
+
+  50% {
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.28), 0 0 12px currentColor;
+  }
+}
+
+.technician-text-glow-soft-shadow {
+  animation: technician-text-glow-soft-shadow 2.4s ease-in-out infinite;
+}
+
+.technician-text-soft-shadow {
+  text-shadow: 0 1px 2px rgb(15 23 42 / 28%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .technician-text-glow {
+    animation: none;
+  }
+
+  .technician-text-glow-soft-shadow {
+    animation: none;
+    text-shadow: 0 1px 2px rgba(15, 23, 42, 0.28);
+  }
+}
+
+@keyframes photo-gallery-page-next {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes photo-gallery-page-previous {
+  from {
+    opacity: 0;
+    transform: translateX(-1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.photo-gallery-page-next {
+  animation: photo-gallery-page-next 260ms ease-out both;
+}
+
+.photo-gallery-page-previous {
+  animation: photo-gallery-page-previous 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-gallery-page-next,
+  .photo-gallery-page-previous {
     animation: none;
   }
 }

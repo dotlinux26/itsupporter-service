@@ -379,7 +379,9 @@ router.get('/technician-posts', authenticate, requireRole('MANAGER', 'ADMIN'), (
   try {
     const db = getDb();
     const posts = db.prepare(`
-      SELECT p.id, p.technician_id, p.title, p.description, p.effect, p.title_color, p.title_animation, p.is_hidden, p.created_at,
+      SELECT p.id, p.technician_id, p.title, p.description, p.effect, p.title_color, p.title_animation,
+             p.title_font_family, p.title_outline_color, p.title_outline_width,
+             p.title_brightness, p.title_soft_shadow, p.is_hidden, p.created_at,
              u.name AS technician_name, tp.alias
       FROM technician_posts p
       JOIN users u ON u.id = p.technician_id
@@ -389,6 +391,8 @@ router.get('/technician-posts', authenticate, requireRole('MANAGER', 'ADMIN'), (
     `).all() as Array<{
       id: number; technician_id: number; title: string; description: string | null;
       effect: string; title_color: string | null; title_animation: string;
+      title_font_family: string; title_outline_color: string; title_outline_width: number;
+      title_brightness: number; title_soft_shadow: number;
       is_hidden: number; created_at: string; technician_name: string; alias: string | null;
     }>;
     const getImages = db.prepare('SELECT image_path FROM technician_post_images WHERE post_id = ? ORDER BY display_order, id');

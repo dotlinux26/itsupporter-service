@@ -29,7 +29,11 @@ import {
 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { GenerationBadge } from '../../components/GenerationBadge';
-import { technicianTextAnimationClass } from '../../utils/technicianNameStyle';
+import {
+  technicianTextAnimationClass,
+  technicianTextCustomizationClass,
+  technicianTextCustomizationStyle,
+} from '../../utils/technicianNameStyle';
 
 interface GenerationTag {
   id: number;
@@ -56,6 +60,11 @@ interface TechnicianPostModerationItem {
   effect: string;
   title_color: string | null;
   title_animation: 'none' | 'pulse' | 'glow';
+  title_font_family: 'default' | 'sans' | 'serif' | 'mono';
+  title_outline_color: string;
+  title_outline_width: number;
+  title_brightness: number;
+  title_soft_shadow: number;
   is_hidden: number;
   created_at: string;
   images: string[];
@@ -412,8 +421,16 @@ export function ManagerTechnicians() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <h3
-                            className={`truncate text-sm font-bold text-slate-900 ${technicianTextAnimationClass(post.title_animation)}`}
-                            style={{ color: post.title_color || undefined }}
+                            className={`truncate text-sm font-bold text-slate-900 ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
+                            style={{
+                              color: post.title_color || undefined,
+                              ...technicianTextCustomizationStyle({
+                                fontFamily: post.title_font_family,
+                                outlineColor: post.title_outline_color,
+                                outlineWidth: post.title_outline_width,
+                                brightness: post.title_brightness,
+                              }),
+                            }}
                           >
                             {post.title}
                           </h3>

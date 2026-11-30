@@ -6,7 +6,12 @@ import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { Avatar } from '../../components/Avatar';
 import { GenerationBadge } from '../../components/GenerationBadge';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
-import { technicianNameInlineColor, technicianNameStyleClass } from '../../utils/technicianNameStyle';
+import {
+  technicianNameInlineColor,
+  technicianNameStyleClass,
+  technicianTextCustomizationClass,
+  technicianTextCustomizationStyle,
+} from '../../utils/technicianNameStyle';
 import { 
   Calendar as CalendarIcon, 
   Clock, 
@@ -611,8 +616,16 @@ export function BookingPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex min-w-0 items-center gap-1.5">
                           <div
-                            className={`truncate text-sm font-bold ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation)}`}
-                            style={{ color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation) }}
+                            className={`truncate text-sm font-bold ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
+                            style={{
+                              color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation),
+                              ...technicianTextCustomizationStyle({
+                                fontFamily: tech.display_name_font_family,
+                                outlineColor: tech.display_name_outline_color,
+                                outlineWidth: tech.display_name_outline_width,
+                                brightness: tech.display_name_brightness,
+                              }),
+                            }}
                           >
                             {tech.name}
                           </div>
