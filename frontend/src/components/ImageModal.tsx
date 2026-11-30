@@ -85,6 +85,7 @@ export function ImageModal({ isOpen, onClose, imageUrl, title, caption }: ImageM
           <img
             src={imageUrl}
             alt={title || t('common.zoomImage')}
+            loading="eager"
             className="max-h-[70vh] max-w-full w-auto object-contain rounded-xl select-none"
           />
         </div>
@@ -124,7 +125,7 @@ export function ZoomableImage({
         className={`relative group cursor-zoom-in inline-block ${containerClassName}`}
         onClick={() => setOpen(true)}
       >
-        <img src={src} alt={alt} className={className} />
+        <img src={src} alt={alt} className={className} loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center text-white font-semibold text-xs gap-1 pointer-events-none">
           <ZoomIn className="w-4 h-4" />
           <span>{t('common.zoomIn')}</span>

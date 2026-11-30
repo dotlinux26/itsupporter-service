@@ -32,6 +32,76 @@ import {
 
 const POSTS_PER_PAGE = 3;
 
+interface PhotoWallImageCarouselProps {
+  images: string[];
+  title: string;
+  caption?: string;
+  isEn: boolean;
+}
+
+function PhotoWallImageCarousel({ images, title, caption, isEn }: PhotoWallImageCarouselProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState<'next' | 'previous'>('next');
+  const [hasNavigated, setHasNavigated] = useState(false);
+
+  const changeImage = (step: -1 | 1) => {
+    setDirection(step > 0 ? 'next' : 'previous');
+    setActiveIndex((index) => (index + step + images.length) % images.length);
+    setHasNavigated(true);
+  };
+
+  if (images.length === 0) {
+    return <div className="flex aspect-square items-center justify-center bg-slate-100 text-xs text-slate-500">—</div>;
+  }
+
+  return (
+    <div className="relative aspect-square overflow-hidden bg-slate-200">
+      <div
+        key={activeIndex}
+        className={`absolute inset-0 ${
+          hasNavigated ? `photo-gallery-image-${direction}` : ''
+        }`}
+      >
+        <ZoomableImage
+          src={images[activeIndex]}
+          alt={title}
+          className="h-full w-full object-cover"
+          containerClassName="h-full w-full"
+          title={title}
+          caption={caption}
+        />
+      </div>
+
+      {images.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => changeImage(-1)}
+            aria-label={isEn ? 'Previous photo' : 'Ảnh trước'}
+            className="absolute left-2 top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-slate-950/65 text-white shadow-lg transition hover:bg-slate-950/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => changeImage(1)}
+            aria-label={isEn ? 'Next photo' : 'Ảnh tiếp'}
+            className="absolute right-2 top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-slate-950/65 text-white shadow-lg transition hover:bg-slate-950/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+          <span
+            className="absolute bottom-2 left-1/2 z-10 -translate-x-1/2 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white"
+            aria-live="polite"
+          >
+            {activeIndex + 1} / {images.length}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function TechnicianPublicProfilePage() {
   const { alias } = useParams<{ alias: string }>();
   const { i18n } = useTranslation();
@@ -356,20 +426,13 @@ export function TechnicianPublicProfilePage() {
                 const postImages: string[] = Array.isArray(post.images) ? post.images : [];
                 return (
                 <article key={post.id} className={`overflow-hidden rounded-2xl border ${postEffectClasses[post.effect] || postEffectClasses.plain}`}>
-                  <div className={`grid ${postImages.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-0.5 overflow-hidden bg-slate-200`}>
-                    {postImages.map((image: string) => (
-                      <ZoomableImage
-                        key={`${post.id}-${image}`}
-                        src={image}
-                        alt={post.title}
-                        className="aspect-square h-full w-full object-cover transition-transform hover:scale-105"
-                        containerClassName="h-full w-full"
-                        title={post.title}
-                        caption={post.description || undefined}
-                      />
-                    ))}
-                    {postImages.length === 0 && <span className="text-center text-xs text-slate-500">—</span>}
-                  </div>
+                  <PhotoWallImageCarousel
+                    key={post.id}
+                    images={postImages}
+                    title={post.title}
+                    caption={post.description || undefined}
+                    isEn={Boolean(isEn)}
+                  />
                   <div className="p-3">
                     <h3
                       className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow, post.title_typing)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}

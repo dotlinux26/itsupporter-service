@@ -129,6 +129,30 @@
   }
 }
 
+@keyframes photo-gallery-image-next {
+  from {
+    opacity: 0.7;
+    transform: translateX(1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes photo-gallery-image-previous {
+  from {
+    opacity: 0.7;
+    transform: translateX(-1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .photo-gallery-page-next {
   animation: photo-gallery-page-next 260ms ease-out both;
 }
@@ -137,9 +161,19 @@
   animation: photo-gallery-page-previous 260ms ease-out both;
 }
 
+.photo-gallery-image-next {
+  animation: photo-gallery-image-next 260ms ease-out both;
+}
+
+.photo-gallery-image-previous {
+  animation: photo-gallery-image-previous 260ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .photo-gallery-page-next,
-  .photo-gallery-page-previous {
+  .photo-gallery-page-previous,
+  .photo-gallery-image-next,
+  .photo-gallery-image-previous {
     animation: none;
   }
 }
