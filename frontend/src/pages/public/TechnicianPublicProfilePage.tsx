@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { publicApi } from '../../api/client';
 import { Avatar } from '../../components/Avatar';
 import { MarkdownRenderer } from '../../components/MarkdownRenderer';
+import { GenerationBadge } from '../../components/GenerationBadge';
+import { ZoomableImage } from '../../components/ImageModal';
+import { technicianNameStyleClass } from '../../utils/technicianNameStyle';
 import { useSEO } from '../../hooks/useSEO';
 import {
   Star,
@@ -154,9 +157,10 @@ export function TechnicianPublicProfilePage() {
 
             <div className="flex-1 text-center sm:text-left space-y-2">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <h1 className={`text-2xl sm:text-3xl font-black tracking-tight ${technicianNameStyleClass(tech.display_name_style)}`}>
                   {tech.name}
                 </h1>
+                <GenerationBadge name={tech.generation_tag_name} />
                 {tech.alias && (
                   <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
                     @{tech.alias}
@@ -254,6 +258,60 @@ export function TechnicianPublicProfilePage() {
               <MarkdownRenderer content={articleMarkdown} />
             </div>
           </div>
+        )}
+
+        {tech.posts?.length > 0 && (
+          <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-orange-50 p-2 text-orange-600">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  {isEn ? 'Photo Wall' : 'Góc ảnh của kỹ thuật viên'}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {isEn ? 'Moments and projects shared by the technician.' : 'Khoảnh khắc và hình ảnh được chia sẻ bởi kỹ thuật viên.'}
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {tech.posts.map((post: any) => {
+                const postEffectClasses: Record<string, string> = {
+                  plain: 'border-slate-200 bg-slate-50',
+                  polaroid: 'border-white bg-white shadow-md ring-1 ring-slate-200',
+                  glow: 'border-orange-200 bg-gradient-to-br from-orange-50 to-fuchsia-50 shadow-md shadow-orange-200/50',
+                  film: 'border-slate-700 bg-slate-900 text-white',
+                };
+                const postImages: string[] = Array.isArray(post.images) ? post.images : [];
+                return (
+                <article key={post.id} className={`overflow-hidden rounded-2xl border ${postEffectClasses[post.effect] || postEffectClasses.plain}`}>
+                  <div className={`grid ${postImages.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-0.5 overflow-hidden bg-slate-200`}>
+                    {postImages.map((image: string) => (
+                      <ZoomableImage
+                        key={`${post.id}-${image}`}
+                        src={image}
+                        alt={post.title}
+                        className="aspect-square h-full w-full object-cover transition-transform hover:scale-105"
+                        containerClassName="h-full w-full"
+                        title={post.title}
+                        caption={post.description || undefined}
+                      />
+                    ))}
+                    {postImages.length === 0 && <span className="text-center text-xs text-slate-500">—</span>}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="line-clamp-1 text-sm font-bold text-slate-800">{post.title}</h3>
+                    {post.description && <p className="mt-1 line-clamp-2 text-xs text-slate-600">{post.description}</p>}
+                    <time className="mt-2 block text-[10px] text-slate-400">
+                      {new Date(post.created_at).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}
+                    </time>
+                  </div>
+                </article>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         {/* Customer Reviews Section */}

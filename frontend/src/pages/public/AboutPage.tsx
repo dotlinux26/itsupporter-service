@@ -56,25 +56,49 @@ export function AboutPage() {
     distributor_url: 'https://github.com/dotlinux26',
     about_markdown: '',
   });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     publicApi.info().then(res => {
       if (res.data?.data) {
         setInfo((prev: any) => ({ ...prev, ...res.data.data }));
       }
-    }).catch(() => {});
+    }).catch((error) => {
+      console.error('Failed to load about page content:', error);
+    }).finally(() => setLoading(false));
   }, []);
   const teamName = isEn ? info.team_name_en || info.team_name : info.team_name;
   const university = isEn ? info.university_en || info.university : info.university;
   const workshopAddress = isEn ? info.workshop_address_en || info.workshop_address : info.workshop_address;
   const aboutMarkdown = isEn ? info.about_markdown_en || info.about_markdown : info.about_markdown;
 
-  return (
-    <div className="container py-5 sm:py-8 md:py-12 max-w-4xl mx-auto space-y-10">
-      {aboutMarkdown ? (
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-2xs">
-          <MarkdownRenderer content={aboutMarkdown} className="leading-relaxed" />
+  if (loading) {
+    return (
+      <main className="container mx-auto max-w-6xl space-y-8 py-8 sm:py-12" aria-busy="true">
+        <div className="animate-pulse space-y-8">
+          <div className="space-y-3">
+            <div className="h-10 w-2/3 rounded-lg bg-slate-200" />
+            <div className="h-5 w-4/5 rounded bg-slate-100" />
+          </div>
+          {[0, 1, 2, 3].map((section) => (
+            <div key={section} className="space-y-3">
+              <div className="h-7 w-1/3 rounded bg-slate-200" />
+              <div className="h-4 w-full rounded bg-slate-100" />
+              <div className="h-4 w-11/12 rounded bg-slate-100" />
+              <div className="h-4 w-4/5 rounded bg-slate-100" />
+            </div>
+          ))}
         </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="container mx-auto max-w-6xl space-y-10 py-8 sm:py-12">
+      {aboutMarkdown ? (
+        <article className="mx-auto max-w-6xl">
+          <MarkdownRenderer content={aboutMarkdown} variant="document" />
+        </article>
       ) : (
         <div className="space-y-8">
           <div className="text-center sm:text-left">
@@ -121,38 +145,37 @@ export function AboutPage() {
       )}
 
       {/* Official Contact & Organization info */}
-
-        <div>
-          <h2 className="text-xl font-semibold text-text mb-4">{t('about.contactTitle')}</h2>
-          <ul className="space-y-2 text-text-secondary">
-            <li>{t('about.hotline')} <a href={`tel:${info.contact_phone?.replace(/\./g, '')}`} className="font-semibold text-orange-600 hover:underline">{info.contact_phone}</a></li>
-            <li>{t('about.email')} <a href={`mailto:${info.email}`} className="text-blue-600 hover:underline">{info.email}</a></li>
-            <li>
-              {t('about.fanpage')}{' '}
-              <a 
-                href={info.facebook_page} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-blue-600 hover:text-blue-700 font-semibold underline decoration-blue-300 underline-offset-2"
-              >
-                {teamName}
-              </a>
-            </li>
-            <li>{t('about.workshopAddress')} <strong>{workshopAddress}</strong></li>
-            <li>{t('about.affiliatedUnit')} {university}</li>
-            <li>
-              {t('about.officialDistributor')}{' '}
-              <a 
-                href={info.distributor_url} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-orange-600 hover:text-orange-700 font-semibold underline decoration-orange-300 underline-offset-2"
-              >
-                {info.distributor_name}
-              </a>
-            </li>
-          </ul>
-        </div>
-    </div>
+      <section className="border-t border-slate-200 pt-8">
+        <h2 className="mb-5 text-2xl font-bold tracking-tight text-slate-900">{t('about.contactTitle')}</h2>
+        <ul className="grid gap-x-10 gap-y-3 text-sm leading-relaxed text-slate-600 sm:grid-cols-2 sm:text-base">
+          <li>{t('about.hotline')} <a href={`tel:${info.contact_phone?.replace(/\./g, '')}`} className="font-semibold text-orange-600 hover:underline">{info.contact_phone}</a></li>
+          <li>{t('about.email')} <a href={`mailto:${info.email}`} className="text-blue-600 hover:underline">{info.email}</a></li>
+          <li>
+            {t('about.fanpage')}{' '}
+            <a
+              href={info.facebook_page}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-blue-600 underline decoration-blue-300 underline-offset-2 hover:text-blue-700"
+            >
+              {teamName}
+            </a>
+          </li>
+          <li>{t('about.workshopAddress')} <strong className="text-slate-800">{workshopAddress}</strong></li>
+          <li>{t('about.affiliatedUnit')} {university}</li>
+          <li>
+            {t('about.officialDistributor')}{' '}
+            <a
+              href={info.distributor_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-orange-600 underline decoration-orange-300 underline-offset-2 hover:text-orange-700"
+            >
+              {info.distributor_name}
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
   );
 }

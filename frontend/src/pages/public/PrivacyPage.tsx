@@ -8,6 +8,7 @@ export function PrivacyPage() {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
   const [content, setContent] = useState<{ vi: string; en: string }>({ vi: '', en: '' });
+  const [loading, setLoading] = useState(true);
 
   useSEO({
     title: `${t('termsPage.dataUseTitle')} | IT Supporter HaUI`,
@@ -25,29 +26,50 @@ export function PrivacyPage() {
       });
     }).catch((err) => {
       console.error('Failed to load privacy policy:', err);
-    });
+    }).finally(() => setLoading(false));
   }, []);
 
   const localizedContent = isEn ? content.en || content.vi : content.vi;
 
+  if (loading) {
+    return (
+      <main className="container mx-auto max-w-6xl space-y-8 py-8 sm:py-12" aria-busy="true">
+        <div className="animate-pulse space-y-8">
+          <div className="space-y-3">
+            <div className="h-10 w-2/3 rounded-lg bg-slate-200" />
+            <div className="h-5 w-4/5 rounded bg-slate-100" />
+          </div>
+          {[0, 1, 2, 3, 4].map((section) => (
+            <div key={section} className="space-y-3">
+              <div className="h-7 w-1/3 rounded bg-slate-200" />
+              <div className="h-4 w-full rounded bg-slate-100" />
+              <div className="h-4 w-11/12 rounded bg-slate-100" />
+              <div className="h-4 w-4/5 rounded bg-slate-100" />
+            </div>
+          ))}
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <div className="container py-5 sm:py-8 md:py-12 max-w-4xl mx-auto space-y-8">
+    <main className="container mx-auto max-w-6xl space-y-8 py-8 sm:py-12">
       {localizedContent ? (
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-2xs">
-          <MarkdownRenderer content={localizedContent} className="leading-relaxed" />
-        </div>
+        <article className="mx-auto max-w-6xl">
+          <MarkdownRenderer content={localizedContent} variant="document" />
+        </article>
       ) : (
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-          <h1 className="text-3xl font-black text-slate-900">{t('termsPage.dataUseTitle')}</h1>
-          <p className="text-text-secondary">{t('termsPage.dataUseIntro')}</p>
-          <ul className="space-y-3 text-text-secondary">
-            <li>• {t('termsPage.dataUseAccount')}</li>
-            <li>• {t('termsPage.dataUseOrder')}</li>
-            <li>• {t('termsPage.dataUseRecovery')}</li>
-            <li>• {t('termsPage.dataUseTurnstile')}</li>
+        <article className="space-y-4">
+          <h1 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">{t('termsPage.dataUseTitle')}</h1>
+          <p className="text-base leading-8 text-slate-600 sm:text-lg">{t('termsPage.dataUseIntro')}</p>
+          <ul className="list-disc space-y-3 pl-6 text-base leading-7 text-slate-600 sm:text-lg">
+            <li>{t('termsPage.dataUseAccount')}</li>
+            <li>{t('termsPage.dataUseOrder')}</li>
+            <li>{t('termsPage.dataUseRecovery')}</li>
+            <li>{t('termsPage.dataUseTurnstile')}</li>
           </ul>
-        </div>
+        </article>
       )}
-    </div>
+    </main>
   );
 }

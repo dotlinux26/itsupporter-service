@@ -56,6 +56,12 @@ export const imageUpload = multer({
   limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: 1 },
 });
 
+export const imageArrayUpload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: 10 },
+}).array('images', 10);
+
 export function publicFilePath(filePath: string): string {
   return `/uploads/${path.basename(filePath)}`;
 }

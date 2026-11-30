@@ -115,11 +115,13 @@ export function getAvailableTechnicians(date: string, start: string): Technician
   const placeholders = ids.map(() => '?').join(',');
   return getDb()
     .prepare(
-      `SELECT u.id, u.name, u.avatar_url, tp.bio, tp.public_profile,
+      `SELECT u.id, u.name, u.avatar_url, tp.bio, tp.public_profile, gt.name AS generation_tag_name,
+              CASE WHEN tp.extra_enabled = 1 THEN tp.display_name_style ELSE 'classic' END AS display_name_style,
               ROUND(COALESCE(AVG(r.rating), 0), 1) AS rating,
               COUNT(r.id) AS rating_count
        FROM users u
        LEFT JOIN technician_profiles tp ON tp.user_id = u.id
+       LEFT JOIN technician_generation_tags gt ON gt.id = tp.generation_tag_id
        LEFT JOIN reviews r ON r.technician_id = u.id
        WHERE u.id IN (${placeholders})
        GROUP BY u.id`

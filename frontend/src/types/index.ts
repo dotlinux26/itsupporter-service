@@ -214,6 +214,8 @@ export interface TechnicianBrief {
   bio?: string | null;
   public_profile?: string | null;
   alias?: string | null;
+  generation_tag_name?: string | null;
+  display_name_style?: string | null;
 }
 
 export interface Settlement {

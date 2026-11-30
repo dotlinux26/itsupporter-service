@@ -31,6 +31,7 @@ import { TechnicianDashboard } from './pages/technician/TechnicianDashboard';
 import { TechnicianSchedule } from './pages/technician/TechnicianSchedule';
 import { TechnicianOrders } from './pages/technician/TechnicianOrders';
 import { TechnicianOrderDetail } from './pages/technician/TechnicianOrderDetail';
+import { TechnicianPostsPage } from './pages/technician/TechnicianPostsPage';
 
 // Manager pages
 import { ManagerDashboard } from './pages/manager/ManagerDashboard';
@@ -146,6 +147,7 @@ function AppRoutes() {
           <Route path="technician/schedule" element={<TechnicianSchedule />} />
           <Route path="technician/orders" element={<TechnicianOrders />} />
           <Route path="technician/orders/:id" element={<TechnicianOrderDetail />} />
+          <Route path="technician/posts" element={<TechnicianPostsPage />} />
         </Route>
 
         {/* Manager routes */}

@@ -210,10 +210,13 @@ router.get('/technicians', (req, res, next) => {
         .prepare(`
           SELECT u.id, u.name, u.avatar_url,
                  p.bio, p.public_profile, p.alias,
+                 gt.name AS generation_tag_name,
+                 CASE WHEN p.extra_enabled = 1 THEN p.display_name_style ELSE 'classic' END AS display_name_style,
                  ROUND(COALESCE(AVG(r.rating), 0), 1) AS rating,
                  COUNT(r.id) AS rating_count
           FROM users u
           LEFT JOIN technician_profiles p ON p.user_id = u.id
+          LEFT JOIN technician_generation_tags gt ON gt.id = p.generation_tag_id
           LEFT JOIN reviews r ON r.technician_id = u.id
           WHERE u.role = 'TECHNICIAN' AND u.status = 'ACTIVE' AND u.is_deleted = 0
           GROUP BY u.id
@@ -253,11 +256,14 @@ router.get('/technicians/profile/:aliasOrId', (req, res, next) => {
     const query = `
       SELECT u.id, u.name, u.avatar_url, u.created_at,
              p.bio, p.public_profile, p.alias,
+             gt.name AS generation_tag_name,
+             CASE WHEN p.extra_enabled = 1 THEN p.display_name_style ELSE 'classic' END AS display_name_style,
              ROUND(COALESCE(AVG(r.rating), 5.0), 1) AS rating,
              COUNT(DISTINCT r.id) AS rating_count,
              (SELECT COUNT(*) FROM orders o WHERE o.technician_id = u.id AND o.status = 'COMPLETED') AS completed_orders_count
       FROM users u
       LEFT JOIN technician_profiles p ON p.user_id = u.id
+      LEFT JOIN technician_generation_tags gt ON gt.id = p.generation_tag_id
       LEFT JOIN reviews r ON r.technician_id = u.id
       WHERE u.role = 'TECHNICIAN' AND u.status = 'ACTIVE' AND u.is_deleted = 0
         AND (${isNumeric ? 'u.id = ? OR LOWER(p.alias) = LOWER(?)' : "LOWER(p.alias) = LOWER(?) OR LOWER(u.name) = LOWER(?) OR (instr(u.email, '@') > 0 AND LOWER(substr(u.email, 1, instr(u.email, '@') - 1)) = LOWER(?))"})
@@ -314,10 +320,31 @@ router.get('/technicians/profile/:aliasOrId', (req, res, next) => {
       };
     });
 
+    const posts = db.prepare(`
+      SELECT id, title, description, effect, created_at
+      FROM technician_posts
+      WHERE technician_id = ? AND is_hidden = 0
+      ORDER BY created_at DESC
+      LIMIT 30
+    `).all(tech.id) as Array<{
+      id: number; title: string; description: string | null; effect: string; created_at: string;
+    }>;
+    const getPostImages = db.prepare(`
+      SELECT image_path
+      FROM technician_post_images
+      WHERE post_id = ?
+      ORDER BY display_order ASC, id ASC
+    `);
+    const publicPosts = posts.map((post) => ({
+      ...post,
+      images: (getPostImages.all(post.id) as Array<{ image_path: string }>).map((image) => image.image_path),
+    }));
+
     res.json({
       data: {
         ...tech,
         reviews: maskedReviews,
+        posts: publicPosts,
       },
     });
   } catch (err) {

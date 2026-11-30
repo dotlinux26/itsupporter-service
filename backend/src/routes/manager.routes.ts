@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
 import { authenticate } from '../middleware/auth.js';
 import { requireRole } from '../middleware/auth.js';
 import { getAuthUser } from '../middleware/auth.js';
@@ -15,6 +17,7 @@ import { logStatusChange } from '../repositories/orderRepository.js';
 import { writeAuditLog, queryAuditLogs } from '../services/auditService.js';
 import logger from '../utils/logger.js';
 import { telegramRateLimiter } from '../middleware/rateLimit.js';
+import config from '../config/index.js';
 
 const router = Router();
 
@@ -233,17 +236,202 @@ router.patch('/orders/:id/payment', authenticate, requireRole('MANAGER', 'ADMIN'
 router.get('/technicians', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
   try {
     const techs = getDb()
-      .prepare(`SELECT u.id, u.name, u.email, u.phone, u.avatar_url, u.status, u.created_at, tp.alias
+      .prepare(`SELECT u.id, u.name, u.email, u.phone, u.avatar_url, u.status, u.created_at,
+                       tp.alias, tp.generation_tag_id, gt.name AS generation_tag_name,
+                       tp.extra_enabled, tp.posts_enabled, tp.post_effects_enabled,
+                       tp.post_max_images, tp.post_cooldown_minutes
                 FROM users u
                 LEFT JOIN technician_profiles tp ON tp.user_id = u.id
+                LEFT JOIN technician_generation_tags gt ON gt.id = tp.generation_tag_id
                WHERE u.role = 'TECHNICIAN'
                ORDER BY u.name ASC`)
-      .all() as Array<{ id: number; name: string; email: string; phone: string; avatar_url: string | null; status: string; created_at: string; alias: string | null }>;
+      .all() as Array<{
+        id: number; name: string; email: string; phone: string; avatar_url: string | null;
+        status: string; created_at: string; alias: string | null; generation_tag_id: number | null;
+        generation_tag_name: string | null; extra_enabled: number; posts_enabled: number;
+        post_effects_enabled: number; post_max_images: number; post_cooldown_minutes: number;
+      }>;
     for (const tech of techs) {
       tech.alias = ensureTechnicianAlias(tech.id, tech.name);
     }
     res.json({ data: techs });
   } catch (err) { next(err); }
+});
+
+router.get('/generation-tags', authenticate, requireRole('MANAGER', 'ADMIN'), (_req, res, next) => {
+  try {
+    const tags = getDb().prepare('SELECT id, name FROM technician_generation_tags ORDER BY name COLLATE NOCASE').all();
+    res.json({ data: tags });
+  } catch (error) { next(error); }
+});
+
+router.post('/generation-tags', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
+  try {
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    if (name.length < 1 || name.length > 32) {
+      throw new AppError('VALIDATION_ERROR', 'Tên thẻ thế hệ phải có từ 1 đến 32 ký tự.', 400);
+    }
+    const db = getDb();
+    if (db.prepare('SELECT id FROM technician_generation_tags WHERE name = ? COLLATE NOCASE').get(name)) {
+      throw new AppError('CONFLICT', 'Tên thẻ thế hệ đã tồn tại.', 409);
+    }
+    const result = db.prepare('INSERT INTO technician_generation_tags (name) VALUES (?)').run(name);
+    const actor = getAuthUser(req)!;
+    writeAuditLog({
+      actorId: actor.id, actorEmail: actor.email, action: 'TECHNICIAN_GENERATION_TAG_CREATE',
+      targetType: 'TECHNICIAN_GENERATION_TAG', targetId: Number(result.lastInsertRowid), ip: req.ip,
+      metadata: { name },
+    });
+    res.status(201).json({ data: { id: Number(result.lastInsertRowid), name } });
+  } catch (error) { next(error); }
+});
+
+router.patch('/generation-tags/:id', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    if (!Number.isInteger(id) || id < 1 || name.length < 1 || name.length > 32) {
+      throw new AppError('VALIDATION_ERROR', 'Tên thẻ thế hệ phải có từ 1 đến 32 ký tự.', 400);
+    }
+    const db = getDb();
+    if (db.prepare('SELECT id FROM technician_generation_tags WHERE name = ? COLLATE NOCASE AND id != ?').get(name, id)) {
+      throw new AppError('CONFLICT', 'Tên thẻ thế hệ đã tồn tại.', 409);
+    }
+    const result = db.prepare('UPDATE technician_generation_tags SET name = ? WHERE id = ?').run(name, id);
+    if (!result.changes) throw new AppError('NOT_FOUND', 'Không tìm thấy thẻ thế hệ.', 404);
+    const actor = getAuthUser(req)!;
+    writeAuditLog({
+      actorId: actor.id, actorEmail: actor.email, action: 'TECHNICIAN_GENERATION_TAG_UPDATE',
+      targetType: 'TECHNICIAN_GENERATION_TAG', targetId: id, ip: req.ip, metadata: { name },
+    });
+    res.json({ data: { id, name } });
+  } catch (error) { next(error); }
+});
+
+router.delete('/generation-tags/:id', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) throw new AppError('VALIDATION_ERROR', 'Thẻ thế hệ không hợp lệ.', 400);
+    const result = getDb().prepare('DELETE FROM technician_generation_tags WHERE id = ?').run(id);
+    if (!result.changes) throw new AppError('NOT_FOUND', 'Không tìm thấy thẻ thế hệ.', 404);
+    const actor = getAuthUser(req)!;
+    writeAuditLog({
+      actorId: actor.id, actorEmail: actor.email, action: 'TECHNICIAN_GENERATION_TAG_DELETE',
+      targetType: 'TECHNICIAN_GENERATION_TAG', targetId: id, ip: req.ip,
+    });
+    res.json({ message: 'Đã xóa thẻ thế hệ.' });
+  } catch (error) { next(error); }
+});
+
+router.patch('/technicians/:id/community', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
+  try {
+    const technicianId = Number(req.params.id);
+    const { generation_tag_id, extra_enabled, posts_enabled, post_effects_enabled, post_max_images, post_cooldown_minutes } = req.body;
+    if (!Number.isInteger(technicianId) || technicianId < 1) {
+      throw new AppError('VALIDATION_ERROR', 'Kỹ thuật viên không hợp lệ.', 400);
+    }
+    const db = getDb();
+    const technician = db.prepare(`
+      SELECT id FROM users WHERE id = ? AND role = 'TECHNICIAN' AND is_deleted = 0
+    `).get(technicianId);
+    if (!technician) throw new AppError('NOT_FOUND', 'Không tìm thấy kỹ thuật viên.', 404);
+
+    const tagId = generation_tag_id === null || generation_tag_id === '' ? null : Number(generation_tag_id);
+    if (tagId !== null) {
+      if (!Number.isInteger(tagId) || tagId < 1 || !db.prepare('SELECT id FROM technician_generation_tags WHERE id = ?').get(tagId)) {
+        throw new AppError('VALIDATION_ERROR', 'Thẻ thế hệ không hợp lệ.', 400);
+      }
+    }
+    const extraEnabled = extra_enabled === true || extra_enabled === 1;
+    const postsEnabled = posts_enabled === true || posts_enabled === 1;
+    const effectsEnabled = post_effects_enabled === true || post_effects_enabled === 1;
+    const maxImages = Number(post_max_images);
+    const cooldownMinutes = Number(post_cooldown_minutes);
+    const maxAllowed = extraEnabled ? 10 : 1;
+    const minCooldown = extraEnabled ? 5 : 30;
+    if (!Number.isInteger(maxImages) || maxImages < 1 || maxImages > maxAllowed) {
+      throw new AppError('VALIDATION_ERROR', `Số ảnh mỗi bài phải từ 1 đến ${maxAllowed}.`, 400);
+    }
+    if (!Number.isInteger(cooldownMinutes) || cooldownMinutes < minCooldown || cooldownMinutes > 10080) {
+      throw new AppError('VALIDATION_ERROR', `Thời gian chờ phải từ ${minCooldown} đến 10080 phút.`, 400);
+    }
+    const result = db.prepare(`
+      UPDATE technician_profiles
+      SET generation_tag_id = ?, extra_enabled = ?, posts_enabled = ?, post_effects_enabled = ?,
+          post_max_images = ?, post_cooldown_minutes = ?,
+          display_name_style = CASE WHEN ? = 0 THEN 'classic' ELSE display_name_style END,
+          updated_at = datetime('now')
+      WHERE user_id = ?
+    `).run(tagId, Number(extraEnabled), Number(postsEnabled), Number(effectsEnabled), maxImages, cooldownMinutes, Number(extraEnabled), technicianId);
+    if (!result.changes) throw new AppError('NOT_FOUND', 'Không tìm thấy hồ sơ kỹ thuật viên.', 404);
+    const actor = getAuthUser(req)!;
+    writeAuditLog({
+      actorId: actor.id, actorEmail: actor.email, action: 'TECHNICIAN_COMMUNITY_SETTINGS_UPDATE',
+      targetType: 'USER', targetId: technicianId, ip: req.ip,
+      metadata: { generation_tag_id: tagId, extra_enabled: extraEnabled, posts_enabled: postsEnabled,
+        post_effects_enabled: effectsEnabled, post_max_images: maxImages, post_cooldown_minutes: cooldownMinutes },
+    });
+    res.json({ message: 'Đã cập nhật cấu hình cộng đồng của kỹ thuật viên.' });
+  } catch (error) { next(error); }
+});
+
+router.get('/technician-posts', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
+  try {
+    const db = getDb();
+    const posts = db.prepare(`
+      SELECT p.id, p.technician_id, p.title, p.description, p.effect, p.is_hidden, p.created_at,
+             u.name AS technician_name, tp.alias
+      FROM technician_posts p
+      JOIN users u ON u.id = p.technician_id
+      LEFT JOIN technician_profiles tp ON tp.user_id = u.id
+      ORDER BY p.created_at DESC
+      LIMIT 100
+    `).all() as Array<{
+      id: number; technician_id: number; title: string; description: string | null;
+      effect: string; is_hidden: number; created_at: string; technician_name: string; alias: string | null;
+    }>;
+    const getImages = db.prepare('SELECT image_path FROM technician_post_images WHERE post_id = ? ORDER BY display_order, id');
+    res.json({ data: posts.map((post) => ({
+      ...post,
+      images: (getImages.all(post.id) as Array<{ image_path: string }>).map((image) => image.image_path),
+    })) });
+  } catch (error) { next(error); }
+});
+
+router.patch('/technician-posts/:id/visibility', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const isHidden = req.body.is_hidden === true || req.body.is_hidden === 1;
+    const result = getDb().prepare('UPDATE technician_posts SET is_hidden = ? WHERE id = ?').run(Number(isHidden), id);
+    if (!result.changes) throw new AppError('NOT_FOUND', 'Không tìm thấy bài đăng.', 404);
+    const actor = getAuthUser(req)!;
+    writeAuditLog({
+      actorId: actor.id, actorEmail: actor.email, action: isHidden ? 'TECHNICIAN_POST_HIDE' : 'TECHNICIAN_POST_PUBLISH',
+      targetType: 'TECHNICIAN_POST', targetId: id, ip: req.ip,
+    });
+    res.json({ message: isHidden ? 'Đã ẩn bài đăng.' : 'Đã hiện bài đăng.' });
+  } catch (error) { next(error); }
+});
+
+router.delete('/technician-posts/:id', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const db = getDb();
+    const images = db.prepare('SELECT image_path FROM technician_post_images WHERE post_id = ?')
+      .all(id) as Array<{ image_path: string }>;
+    const result = db.prepare('DELETE FROM technician_posts WHERE id = ?').run(id);
+    if (!result.changes) throw new AppError('NOT_FOUND', 'Không tìm thấy bài đăng.', 404);
+    for (const image of images) {
+      const filePath = path.join(config.uploadDir, path.basename(image.image_path));
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    }
+    const actor = getAuthUser(req)!;
+    writeAuditLog({
+      actorId: actor.id, actorEmail: actor.email, action: 'TECHNICIAN_POST_DELETE',
+      targetType: 'TECHNICIAN_POST', targetId: id, ip: req.ip,
+    });
+    res.json({ message: 'Đã xóa bài đăng.' });
+  } catch (error) { next(error); }
 });
 
 // Manager: GET /packages

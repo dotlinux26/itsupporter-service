@@ -197,6 +197,12 @@ export const reviewApi = {
 };
 
 export const technicianApi = {
+  community: () => api.get('/technician/community'),
+  updateNameStyle: (style: string) => api.patch('/technician/community/name-style', { style }),
+  createPost: (data: FormData) => api.post('/technician/community/posts', data, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  }),
+  deletePost: (id: number) => api.delete(`/technician/community/posts/${id}`),
   schedule: (date: string) => api.get('/technician/schedule', { params: { date } }),
   finance: () => api.get('/technician/finance'),
   getShifts: () => api.get('/technician/shifts'),
@@ -239,6 +245,22 @@ export const managerApi = {
   updateOrderPayment: (orderId: number, note: string) =>
     api.patch(`/manager/orders/${orderId}/payment`, { payment_status: 'PAID', note }),
   technicians: () => api.get('/manager/technicians'),
+  generationTags: () => api.get('/manager/generation-tags'),
+  createGenerationTag: (name: string) => api.post('/manager/generation-tags', { name }),
+  updateGenerationTag: (id: number, name: string) => api.patch(`/manager/generation-tags/${id}`, { name }),
+  deleteGenerationTag: (id: number) => api.delete(`/manager/generation-tags/${id}`),
+  updateTechnicianCommunity: (id: number, data: {
+    generation_tag_id: number | null;
+    extra_enabled: boolean;
+    posts_enabled: boolean;
+    post_effects_enabled: boolean;
+    post_max_images: number;
+    post_cooldown_minutes: number;
+  }) => api.patch(`/manager/technicians/${id}/community`, data),
+  technicianPosts: () => api.get('/manager/technician-posts'),
+  setTechnicianPostVisibility: (id: number, is_hidden: boolean) =>
+    api.patch(`/manager/technician-posts/${id}/visibility`, { is_hidden }),
+  deleteTechnicianPost: (id: number) => api.delete(`/manager/technician-posts/${id}`),
   packages: () => api.get('/manager/packages'),
   createPackage: (data: {
     name: string;

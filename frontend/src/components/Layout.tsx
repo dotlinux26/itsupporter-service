@@ -31,6 +31,7 @@ export function AppHeader() {
         { path: '/technician', label: t('nav.techWorkspace') || 'Bàn làm việc' },
         { path: '/technician/schedule', label: t('nav.techSchedule') || 'Lịch trực' },
         { path: '/technician/orders', label: t('nav.techOrders') || 'Đơn phụ trách' },
+        { path: '/technician/posts', label: t('nav.techPosts') || 'Góc ảnh' },
       ];
     } else if (user?.role === 'MANAGER') {
       return [

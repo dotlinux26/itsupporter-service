@@ -69,8 +69,8 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-gray-50 pt-10 pb-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pb-8 pt-8 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-6">
         <div className="text-center">
           <Link to="/" className="inline-block mb-6" aria-label={t('auth.backToHome')}>
             <img src="/logo_bo3goc.png" alt="IT Supporter" className="w-20 h-20 mx-auto" />
@@ -82,7 +82,7 @@ export function RegisterPage() {
           </Link>
         </div>
 
-        <form className="mt-8 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={handleSubmit}>
+        <form className="mt-6 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={handleSubmit}>
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
               {error}

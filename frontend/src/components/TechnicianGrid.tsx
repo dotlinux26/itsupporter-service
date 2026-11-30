@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Avatar } from './Avatar';
+import { GenerationBadge } from './GenerationBadge';
+import { technicianNameStyleClass } from '../utils/technicianNameStyle';
 import { 
   Star, 
   Wrench, 
@@ -137,9 +139,10 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                 </div>
 
                 {/* Name & Role */}
-                <h4 className="font-bold text-slate-900 text-base group-hover:text-orange-600 transition-colors">
+                <h4 className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style)}`}>
                   {tech.name}
                 </h4>
+                <GenerationBadge name={tech.generation_tag_name} />
                 <p className="text-slate-500 text-xs mt-1 flex items-center gap-1 font-medium">
                   <Wrench className="w-3.5 h-3.5 text-orange-500" /> {t('home.techRoleBadge')}
                 </p>
@@ -229,9 +232,12 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   {t('home.techReadyToReceive')}
                 </div>
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                <h3 className={`text-lg sm:text-xl font-black tracking-tight ${technicianNameStyleClass(selectedTech.display_name_style)}`}>
                   {selectedTech.name}
                 </h3>
+                <div className="mt-1">
+                  <GenerationBadge name={selectedTech.generation_tag_name} />
+                </div>
                 <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
                   <Laptop className="w-3.5 h-3.5 text-orange-500 shrink-0" /> {selectedTech.bio || t('home.techRoleBadge', 'Kỹ thuật viên IT Supporter')}
                 </p>

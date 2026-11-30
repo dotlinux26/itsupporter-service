@@ -8,6 +8,7 @@ export function TermsPage() {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
   const [termsContent, setTermsContent] = useState<{ vi: string; en: string }>({ vi: '', en: '' });
+  const [loading, setLoading] = useState(true);
 
   useSEO({
     title: t('termsPage.seoTitle'),
@@ -56,17 +57,38 @@ export function TermsPage() {
       });
     }).catch((err) => {
       console.error('Failed to load terms:', err);
-    });
+    }).finally(() => setLoading(false));
   }, []);
 
   const termsMarkdown = isEn ? termsContent.en || termsContent.vi : termsContent.vi;
 
-  return (
-    <div className="container py-5 sm:py-8 md:py-12 max-w-4xl mx-auto space-y-8">
-      {termsMarkdown ? (
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-2xs">
-          <MarkdownRenderer content={termsMarkdown} className="leading-relaxed" />
+  if (loading) {
+    return (
+      <main className="container mx-auto max-w-6xl space-y-8 py-8 sm:py-12" aria-busy="true">
+        <div className="animate-pulse space-y-8">
+          <div className="space-y-3">
+            <div className="h-10 w-2/3 rounded-lg bg-slate-200" />
+            <div className="h-5 w-4/5 rounded bg-slate-100" />
+          </div>
+          {[0, 1, 2, 3, 4].map((section) => (
+            <div key={section} className="space-y-3">
+              <div className="h-7 w-1/3 rounded bg-slate-200" />
+              <div className="h-4 w-full rounded bg-slate-100" />
+              <div className="h-4 w-11/12 rounded bg-slate-100" />
+              <div className="h-4 w-4/5 rounded bg-slate-100" />
+            </div>
+          ))}
         </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="container mx-auto max-w-6xl space-y-8 py-8 sm:py-12">
+      {termsMarkdown ? (
+        <article className="mx-auto max-w-6xl">
+          <MarkdownRenderer content={termsMarkdown} variant="document" />
+        </article>
       ) : (
         <>
           <div className="mb-10 text-center sm:text-left">
@@ -116,23 +138,23 @@ export function TermsPage() {
         </>
       )}
 
-        <div>
-          <h2 className="text-xl font-semibold text-text mb-4">{t('termsPage.complaints')}</h2>
-          <p className="text-text-secondary mb-4">{t('termsPage.complaintsNotice')}</p>
-          <ul className="space-y-2 text-text-secondary">
-            <li>
-              {t('termsPage.fanpage')}{' '}
-              <a 
-                href="https://www.facebook.com/itsupporter.haui/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-blue-600 hover:text-blue-700 font-semibold underline decoration-blue-300 underline-offset-2"
-              >
-                IT Supporter HaUI
-              </a>
-            </li>
-          </ul>
-        </div>
-    </div>
+      <section className="border-t border-slate-200 pt-8">
+        <h2 className="mb-4 text-2xl font-bold tracking-tight text-slate-900">{t('termsPage.complaints')}</h2>
+        <p className="mb-4 text-text-secondary">{t('termsPage.complaintsNotice')}</p>
+        <ul className="space-y-2 text-text-secondary">
+          <li>
+            {t('termsPage.fanpage')}{' '}
+            <a
+              href="https://www.facebook.com/itsupporter.haui/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-blue-600 underline decoration-blue-300 underline-offset-2 hover:text-blue-700"
+            >
+              IT Supporter HaUI
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
   );
 }

@@ -115,8 +115,8 @@ export const AccountRecoveryPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-10 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-xl relative z-10 px-4">
+    <div className="min-h-screen bg-gray-50 flex flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-md">
         {/* Back Link */}
         <Link
           to="/login"
@@ -137,7 +137,7 @@ export const AccountRecoveryPage: React.FC = () => {
         </div>
 
         {/* Form Card */}
-        <div className="mt-8 bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="mt-6 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           {isSuccess ? (
             <div className="text-center space-y-4 py-6 animate-fade-in">
               <div className="mx-auto w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
