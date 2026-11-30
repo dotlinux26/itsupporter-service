@@ -319,7 +319,7 @@ export function TechnicianPublicProfilePage() {
             </div>
 
             <div className="flex-1 text-center sm:text-left space-y-2">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <div className="space-y-2">
                 <h1
                   className={`overflow-visible py-1 text-2xl leading-[1.35] font-black tracking-tight sm:text-3xl ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow, tech.display_name_typing)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
                   style={{
@@ -335,16 +335,18 @@ export function TechnicianPublicProfilePage() {
                 >
                   {tech.display_name_typing ? <TechnicianTypewriterText text={tech.name} /> : tech.name}
                 </h1>
-                <GenerationBadge name={tech.generation_tag_name} />
-                {tech.alias && (
-                  <span className="inline-flex h-7 shrink-0 items-center whitespace-nowrap text-xs font-mono font-semibold px-2.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
-                    @{tech.alias}
+                <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                  <GenerationBadge name={tech.generation_tag_name} />
+                  {tech.alias && (
+                    <span className="inline-flex h-7 shrink-0 items-center whitespace-nowrap text-xs font-mono font-semibold px-2.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
+                      @{tech.alias}
+                    </span>
+                  )}
+                  <span className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold px-2.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    {isEn ? 'Certified Tech · IT Supporter' : 'KTV Chính thức · IT Supporter'}
                   </span>
-                )}
-                <span className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold px-2.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  {isEn ? 'Certified Tech · IT Supporter' : 'KTV Chính thức · IT Supporter'}
-                </span>
+                </div>
               </div>
 
               {tech.bio && (
