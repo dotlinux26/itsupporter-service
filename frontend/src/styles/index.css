@@ -140,15 +140,15 @@
 }
 
 .photo-wall-viewport-count-3 {
-  height: calc(50cqw + 5rem);
+  height: calc(50cqw + 4.875rem);
 }
 
 .photo-wall-viewport-count-2 {
-  height: calc(100cqw + 5rem);
+  height: calc(100cqw + 4.5rem);
 }
 
 .photo-wall-viewport-count-1 {
-  height: calc(50cqw + 5rem);
+  height: calc(50cqw + 4.875rem);
 }
 
 .photo-wall-track {
@@ -166,23 +166,29 @@
   position: absolute;
   top: 0;
   left: 100%;
-  width: 50cqw;
+  display: flex;
+  flex-direction: column;
+  width: calc(50cqw - 1.125rem);
+  height: calc(50cqw + 4.875rem);
   animation: photo-wall-card-marquee 15s linear infinite;
   will-change: transform;
 }
 
 .photo-wall-sequence-count-3 .photo-wall-card {
-  width: 50cqw;
+  width: calc(50cqw - 1.125rem);
+  height: calc(50cqw + 4.875rem);
 }
 
 .photo-wall-sequence-count-2 .photo-wall-card {
-  width: 100cqw;
+  width: calc(100cqw - 1.5rem);
+  height: calc(100cqw + 4.5rem);
 }
 
 .photo-wall-sequence-count-1 .photo-wall-card {
   position: relative;
   left: auto;
-  width: 50cqw;
+  width: calc(50cqw - 1.125rem);
+  height: calc(50cqw + 4.875rem);
   animation: none;
 }
 

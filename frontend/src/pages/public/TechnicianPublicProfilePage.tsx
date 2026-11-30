@@ -205,7 +205,7 @@ export function TechnicianPublicProfilePage() {
           isEn={Boolean(isEn)}
           onActiveIndexChange={(index) => setPostImageIndices((current) => ({ ...current, [post.id]: index }))}
         />
-        <div className="p-3">
+        <div className="flex h-24 flex-col p-3">
           <h3
             className={`line-clamp-1 text-sm font-bold ${technicianTextAnimationClass(post.title_animation, post.title_soft_shadow, post.title_typing)} ${technicianTextCustomizationClass(post.title_soft_shadow, post.title_animation)}`}
             style={{
@@ -222,7 +222,7 @@ export function TechnicianPublicProfilePage() {
             {post.title_typing ? <TechnicianTypewriterText text={post.title} /> : post.title}
           </h3>
           {post.description && <p className="mt-1 line-clamp-2 text-xs text-current opacity-80">{post.description}</p>}
-          <time className="mt-2 block text-[10px] opacity-60">
+          <time className="mt-auto block text-[10px] opacity-60">
             {new Date(post.created_at).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}
           </time>
         </div>
