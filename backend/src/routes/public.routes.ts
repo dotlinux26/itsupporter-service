@@ -568,7 +568,7 @@ async function renderTechnicianOgPng(rawAliasOrId: string): Promise<Buffer> {
     <image href="${avatarBase64}" x="90" y="165" width="300" height="300" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)" />
 
     <!-- Badge dưới avatar: centered within the badge -->
-    <g transform="translate(110, 480)">
+    <g transform="translate(110, 490)">
       <rect width="260" height="40" rx="20" fill="#ea580c" />
       <text x="130" y="25" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">✓ KỸ THUẬT VIÊN CHÍNH THỨC</text>
     </g>
