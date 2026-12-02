@@ -567,11 +567,10 @@ async function renderTechnicianOgPng(rawAliasOrId: string): Promise<Buffer> {
     <circle cx="240" cy="315" r="150" fill="#1e293b" />
     <image href="${avatarBase64}" x="90" y="165" width="300" height="300" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)" />
 
-    <!-- Badge dưới avatar: Centered at cx=240, width=260, text never overflows -->
+    <!-- Badge dưới avatar: centered within the badge -->
     <g transform="translate(110, 480)">
       <rect width="260" height="40" rx="20" fill="#ea580c" />
-      <path d="M56 20l5 5 10-11" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-      <text x="78" y="25" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" letter-spacing="0.5">KỸ THUẬT VIÊN CHÍNH THỨC</text>
+      <text x="130" y="25" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">✓ KỸ THUẬT VIÊN CHÍNH THỨC</text>
     </g>
 
     <!-- Right Side: Info (Phai Ho Ten & Thong Tin) -->
