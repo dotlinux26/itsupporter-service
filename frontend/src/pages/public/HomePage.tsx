@@ -17,7 +17,9 @@ import {
 } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
-function HomeGearBackground() {
+function HomeGearBackground({ variant = 'hero' }: { variant?: 'hero' | 'packages' }) {
+  const isPackages = variant === 'packages';
+
   return (
     <div
       className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0"
@@ -29,12 +31,25 @@ function HomeGearBackground() {
       <div className="absolute -top-12 -right-12 md:right-10 md:top-6 w-56 h-56 md:w-72 md:h-72 opacity-[0.14] motion-safe:animate-[spin_40s_linear_infinite]">
         <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
       </div>
-      <div className="absolute top-44 -right-8 md:right-64 md:top-40 w-36 h-36 md:w-44 md:h-44 opacity-[0.10] motion-safe:animate-[spin_24s_linear_infinite_reverse]">
+      <div className={`absolute -right-8 md:right-64 w-36 h-36 md:w-44 md:h-44 opacity-[0.10] motion-safe:animate-[spin_24s_linear_infinite_reverse] ${isPackages ? 'top-64 md:top-72' : 'top-44 md:top-40'}`}>
         <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
       </div>
       <div className="absolute top-28 -left-8 md:left-12 w-28 h-28 md:w-36 md:h-36 opacity-[0.09] motion-safe:animate-[spin_32s_linear_infinite]">
         <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
       </div>
+      {isPackages && (
+        <>
+          <div className="absolute -bottom-8 -left-8 md:left-8 w-40 h-40 md:w-56 md:h-56 opacity-[0.10] motion-safe:animate-[spin_44s_linear_infinite_reverse]">
+            <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
+          </div>
+          <div className="absolute bottom-2 left-1/3 w-16 h-16 md:w-24 md:h-24 opacity-[0.08] motion-safe:animate-[spin_28s_linear_infinite]">
+            <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
+          </div>
+          <div className="absolute -bottom-10 -right-6 md:right-16 w-32 h-32 md:w-44 md:h-44 opacity-[0.11] motion-safe:animate-[spin_36s_linear_infinite]">
+            <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -368,7 +383,7 @@ export function HomePage() {
 
       {/* 4. SERVICE PACKAGES */}
       <section className="relative border-t border-slate-200 bg-white py-16 md:py-24">
-        <HomeGearBackground />
+        <HomeGearBackground variant="packages" />
         <div className="container relative z-10">
           <ServicePackages
             packages={packages}
