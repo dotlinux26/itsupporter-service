@@ -1,10 +1,10 @@
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Avatar } from './Avatar';
 import { publicApi } from '../api/client';
-import { ExternalLink, ChevronLeft, ChevronRight, Ticket, Package, User, LogOut } from 'lucide-react';
+import { ExternalLink, Ticket, Package, User, LogOut } from 'lucide-react';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { NotificationBell } from './NotificationBell';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -15,6 +15,7 @@ import { RecoveryPromptModal } from './modals/RecoveryPromptModal';
 export function AppHeader() {
   const { t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navDragging, setNavDragging] = useState(false);
   const { isAuthenticated, logout, user } = useAuth();
 
   // Role-based navigation links
@@ -61,27 +62,73 @@ export function AppHeader() {
 
   const isCustomer = !user?.role || user?.role === 'GUEST';
   const location = useLocation();
-  const PAGE_SIZE = 4;
-  const [navPage, setNavPage] = useState(0);
+  const navScrollRef = useRef<HTMLDivElement>(null);
+  const pointerDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startScrollLeft: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressNavClickRef = useRef(false);
 
-  const totalNavPages = Math.ceil(navItems.length / PAGE_SIZE);
-
-  // Auto-focus the nav page containing the currently active route only when location.pathname changes
   useEffect(() => {
-    const activeIndex = navItems.findIndex((item) =>
-      item.path === '/' || item.path === '/admin' || item.path === '/manager' || item.path === '/technician'
-        ? location.pathname === item.path
-        : location.pathname.startsWith(item.path)
-    );
-    if (activeIndex !== -1) {
-      const targetPage = Math.floor(activeIndex / PAGE_SIZE);
-      setNavPage(targetPage);
-    }
-  }, [location.pathname]);
+    navScrollRef.current
+      ?.querySelector<HTMLElement>('[aria-current="page"]')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  }, [location.pathname, navItems]);
 
-  const displayedNavItems = navItems.length > PAGE_SIZE
-    ? navItems.slice(navPage * PAGE_SIZE, (navPage + 1) * PAGE_SIZE)
-    : navItems;
+  const handleNavPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    pointerDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScrollLeft: event.currentTarget.scrollLeft,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleNavPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = pointerDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const distance = event.clientX - drag.startX;
+    if (Math.abs(distance) > 4) {
+      if (!drag.moved) setNavDragging(true);
+      drag.moved = true;
+      event.currentTarget.scrollLeft = drag.startScrollLeft - distance;
+    }
+  };
+
+  const finishNavPointerDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = pointerDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setNavDragging(false);
+    if (drag.moved) {
+      suppressNavClickRef.current = true;
+      window.setTimeout(() => {
+        suppressNavClickRef.current = false;
+      }, 0);
+    }
+    pointerDragRef.current = null;
+  };
+
+  const handleNavWheel = (event: React.WheelEvent<HTMLDivElement>) => {
+    const element = event.currentTarget;
+    const maxScrollLeft = element.scrollWidth - element.clientWidth;
+    if (maxScrollLeft <= 0) return;
+
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const nextScrollLeft = Math.min(maxScrollLeft, Math.max(0, element.scrollLeft + delta));
+    if (nextScrollLeft !== element.scrollLeft) {
+      event.preventDefault();
+      element.scrollLeft = nextScrollLeft;
+    }
+  };
 
   return (
     <header className="border-b border-border bg-white sticky top-0 z-40">
@@ -108,51 +155,25 @@ export function AppHeader() {
         </div>
 
         {/* DESKTOP NAV */}
-        <nav className="hidden md:flex flex-1 justify-center px-4">
-          {navItems.length > PAGE_SIZE ? (
-            <div className="flex items-center gap-1.5 bg-gray-50/90 p-1 rounded-xl border border-gray-100">
-              <button
-                type="button"
-                onClick={() => setNavPage((p) => Math.max(0, p - 1))}
-                disabled={navPage === 0}
-                className="p-1 rounded-lg text-gray-500 hover:text-primary hover:bg-white disabled:opacity-20 disabled:pointer-events-none transition"
-                title={t('nav.prevNav')}
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-
-              <ul className="flex items-center gap-1 lg:gap-2 px-1 whitespace-nowrap">
-                {displayedNavItems.map((item) => (
-                  <li key={item.path}>
-                    <NavLink
-                      to={item.path}
-                      end={item.path === '/' || item.path === '/admin' || item.path === '/manager' || item.path === '/technician'}
-                      className={({ isActive }) =>
-                        `text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all ${
-                          isActive
-                            ? 'bg-white text-primary shadow-xs font-bold'
-                            : 'text-text-secondary hover:text-primary hover:bg-white/60'
-                        }`
-                      }
-                    >
-                      {item.label}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-
-              <button
-                type="button"
-                onClick={() => setNavPage((p) => Math.min(totalNavPages - 1, p + 1))}
-                disabled={navPage >= totalNavPages - 1}
-                className="p-1 rounded-lg text-gray-500 hover:text-primary hover:bg-white disabled:opacity-20 disabled:pointer-events-none transition"
-                title={t('nav.nextNav')}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <ul className="flex items-center gap-4 lg:gap-6 whitespace-nowrap">
+        <nav className="hidden min-w-0 flex-1 justify-center px-4 md:flex">
+          <div
+            ref={navScrollRef}
+            className={`no-scrollbar max-w-full touch-pan-x overflow-x-auto overflow-y-hidden ${
+              navDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
+            }`}
+            onWheel={handleNavWheel}
+            onPointerDown={handleNavPointerDown}
+            onPointerMove={handleNavPointerMove}
+            onPointerUp={finishNavPointerDrag}
+            onPointerCancel={finishNavPointerDrag}
+            onClickCapture={(event) => {
+              if (!suppressNavClickRef.current) return;
+              event.preventDefault();
+              event.stopPropagation();
+              suppressNavClickRef.current = false;
+            }}
+          >
+            <ul className="flex w-max items-center gap-4 whitespace-nowrap lg:gap-6">
               {navItems.map((item) => (
                 <li key={item.path}>
                   <NavLink
@@ -169,7 +190,7 @@ export function AppHeader() {
                 </li>
               ))}
             </ul>
-          )}
+          </div>
         </nav>
 
         {/* RIGHT ACTIONS */}
