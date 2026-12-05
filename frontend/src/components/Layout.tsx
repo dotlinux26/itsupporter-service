@@ -120,7 +120,7 @@ export function AppHeader() {
                     to={item.path}
                     end={item.path === '/' || item.path === '/admin' || item.path === '/manager' || item.path === '/technician'}
                     className={({ isActive }) =>
-                      `text-sm font-medium transition-colors ${
+                      `inline-flex items-center text-sm leading-5 font-medium transition-colors ${
                         isActive ? 'text-primary font-semibold' : 'text-text-secondary hover:text-primary'
                       }`
                     }
@@ -193,17 +193,17 @@ export function AppHeader() {
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 text-sm leading-5">
               <NavLink
                 to="/login"
-                className="text-sm font-medium text-gray-700 hover:text-orange-600 transition-colors"
+                className="inline-flex items-center font-medium text-gray-700 hover:text-orange-600 transition-colors"
               >
                 {t('nav.login')}
               </NavLink>
-              <span className="text-gray-300">/</span>
+              <span className="inline-flex items-center px-0.5 text-gray-300">/</span>
               <NavLink
                 to="/register"
-                className="text-sm font-semibold text-gray-800 hover:text-orange-600 transition-colors"
+                className="inline-flex items-center font-semibold text-gray-800 hover:text-orange-600 transition-colors"
               >
                 {t('nav.register')}
               </NavLink>
@@ -282,19 +282,19 @@ export function AppHeader() {
                 </li>
               </div>
             ) : (
-              <div className="flex items-center gap-4 px-3 py-3 pt-4 border-t border-border mt-2">
+              <div className="flex items-center gap-4 px-3 py-3 pt-4 border-t border-border mt-2 text-sm leading-5">
                 <NavLink
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-sm font-medium text-gray-700 hover:text-orange-600 transition-colors"
+                  className="inline-flex items-center font-medium text-gray-700 hover:text-orange-600 transition-colors"
                 >
                   {t('nav.login')}
                 </NavLink>
-                <span className="text-gray-300">/</span>
+                <span className="inline-flex items-center px-0.5 text-gray-300">/</span>
                 <NavLink
                   to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-sm font-semibold text-gray-800 hover:text-orange-600 transition-colors"
+                  className="inline-flex items-center font-semibold text-gray-800 hover:text-orange-600 transition-colors"
                 >
                   {t('nav.register')}
                 </NavLink>

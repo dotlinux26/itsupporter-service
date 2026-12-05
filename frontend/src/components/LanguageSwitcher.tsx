@@ -24,18 +24,18 @@ export function LanguageSwitcher({ className = '', theme = 'light' }: LanguageSw
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 text-xs select-none ${className}`}
+      className={`inline-flex items-center gap-1.5 text-sm leading-5 select-none ${className}`}
       role="group"
       aria-label={currentLang === 'en' ? 'Select language' : 'Chọn ngôn ngữ'}
     >
       <Languages
-        className={`w-3.5 h-3.5 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}
+        className={`w-4 h-4 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}
         aria-hidden="true"
       />
       <button
         type="button"
         onClick={() => switchLanguage('vi')}
-        className={`transition-colors p-0 text-xs bg-transparent border-none cursor-pointer ${
+        className={`inline-flex items-center transition-colors p-0 text-sm leading-5 bg-transparent border-none cursor-pointer ${
           currentLang === 'vi'
             ? 'text-orange-600 font-bold'
             : isDark
@@ -47,11 +47,17 @@ export function LanguageSwitcher({ className = '', theme = 'light' }: LanguageSw
       >
         VI
       </button>
-      <span className={isDark ? 'text-slate-700' : 'text-slate-300'}>/</span>
+      <span
+        className={`inline-flex items-center px-0.5 text-sm leading-5 ${
+          isDark ? 'text-slate-700' : 'text-slate-300'
+        }`}
+      >
+        /
+      </span>
       <button
         type="button"
         onClick={() => switchLanguage('en')}
-        className={`transition-colors p-0 text-xs bg-transparent border-none cursor-pointer ${
+        className={`inline-flex items-center transition-colors p-0 text-sm leading-5 bg-transparent border-none cursor-pointer ${
           currentLang === 'en'
             ? 'text-orange-600 font-bold'
             : isDark
