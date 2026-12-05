@@ -27,7 +27,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
 
   if (loading) {
     return (
-      <div className="mx-auto flex w-full max-w-[1440px] gap-6 overflow-hidden">
+      <div className="mx-auto flex w-full max-w-full gap-6 overflow-hidden">
         {[1, 2].map((i) => (
           <div key={i} className="h-[500px] w-full max-w-[390px] shrink-0 animate-pulse rounded-2xl bg-slate-100" />
         ))}
@@ -46,7 +46,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
         </p>
       </div>
 
-      <div className="mx-auto w-full max-w-[1440px]">
+      <div className="mx-auto w-full max-w-full">
         {packages.length > 1 && (
           <div className="mb-4 flex justify-end gap-2">
             <button
@@ -70,7 +70,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
 
         <div
           ref={setCarouselRef}
-          className={`no-scrollbar flex snap-x snap-mandatory touch-pan-x overscroll-contain gap-6 overflow-x-auto scroll-smooth pb-3 ${
+          className={`no-scrollbar flex w-fit max-w-full snap-x snap-mandatory touch-pan-x overscroll-contain gap-6 overflow-x-auto scroll-smooth pb-3 ${
             carouselDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
           }`}
           {...carouselDragHandlers}
