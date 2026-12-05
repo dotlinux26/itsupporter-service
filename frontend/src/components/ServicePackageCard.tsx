@@ -43,7 +43,7 @@ export function ServicePackageCard({
     : `/login?redirect=/booking&packageId=${pkg.id}`;
 
   return (
-    <article className={`group relative flex h-[500px] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md ${dragEnabled ? 'cursor-ew-resize active:cursor-grabbing' : ''}`}>
+    <article className={`group relative flex h-full min-h-[500px] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md ${dragEnabled ? 'cursor-ew-resize active:cursor-grabbing' : ''}`}>
       <div className="relative block aspect-[2/1] w-full shrink-0 overflow-hidden bg-gradient-to-br from-orange-50 to-slate-100">
         {pkg.image ? (
           <img
@@ -59,7 +59,7 @@ export function ServicePackageCard({
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-5">
         <div className="mb-2 flex min-h-12 items-start justify-between gap-3">
           <h3 className="line-clamp-2 min-w-0 text-lg font-bold leading-6 text-slate-900">{packageName}</h3>
           <div className="shrink-0 text-right">
@@ -70,22 +70,22 @@ export function ServicePackageCard({
           </div>
         </div>
 
-        <div className="line-clamp-2 h-10 overflow-hidden text-xs leading-5 text-slate-600">
+        <div className="text-xs leading-5 text-slate-600">
           <MarkdownRenderer content={packageDescription || ''} />
         </div>
 
-        <div className="mt-3 min-h-0 flex-1 overflow-hidden border-t border-slate-100 pt-3">
+        <div className="mt-3 border-t border-slate-100 pt-3">
           <ul className="space-y-2">
             {packageFeatures.slice(0, 4).map((feature, index) => (
               <li key={`${pkg.id}-${index}`} className="flex items-start gap-2 text-xs leading-4 text-slate-700">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden="true" />
-                <span className="line-clamp-1">{feature}</span>
+                <span className="min-w-0 break-words">{feature}</span>
               </li>
             ))}
           </ul>
           {packageFeatures.length > 4 && (
             <p className="mt-2 pl-[1.375rem] text-[11px] font-medium text-slate-500">
-              {isEn ? `+${packageFeatures.length - 4} more` : `+${packageFeatures.length - 4} tiện ích`}
+              {isEn ? `+${packageFeatures.length - 4} more` : `+${packageFeatures.length - 4} tiện ích nữa`}
             </p>
           )}
         </div>
