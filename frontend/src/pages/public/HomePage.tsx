@@ -303,7 +303,7 @@ export function HomePage() {
                   {t('home.step1Desc')}
                 </p>
               </div>
-              <span className="service-step-connector absolute -right-6 top-[42px] z-20 hidden h-0.5 w-6 lg:block" aria-hidden="true" />
+              <span className="service-step-connector absolute -right-6 top-1/2 z-20 hidden h-0.5 w-6 -translate-y-1/2 lg:block" aria-hidden="true" />
             </div>
 
             <div className="relative">
@@ -320,7 +320,7 @@ export function HomePage() {
                 </p>
               </div>
               <span
-                className="service-step-connector absolute -right-6 top-[42px] z-20 hidden h-0.5 w-6 lg:block"
+                className="service-step-connector absolute -right-6 top-1/2 z-20 hidden h-0.5 w-6 -translate-y-1/2 lg:block"
                 style={{ animationDelay: '180ms' }}
                 aria-hidden="true"
               />
@@ -340,7 +340,7 @@ export function HomePage() {
                 </p>
               </div>
               <span
-                className="service-step-connector absolute -right-6 top-[42px] z-20 hidden h-0.5 w-6 lg:block"
+                className="service-step-connector absolute -right-6 top-1/2 z-20 hidden h-0.5 w-6 -translate-y-1/2 lg:block"
                 style={{ animationDelay: '360ms' }}
                 aria-hidden="true"
               />
