@@ -17,33 +17,40 @@ import {
 } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
-const HOME_GEAR_CELLS = Array.from({ length: 24 }, (_, index) => index);
+const HOME_GEAR_CELLS = Array.from({ length: 64 }, (_, index) => index);
 
 function HomeGearPattern() {
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-0 grid auto-rows-fr grid-cols-4 place-items-center overflow-hidden opacity-[0.06] sm:grid-cols-6 xl:grid-cols-8"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.06]"
       aria-hidden="true"
     >
-      {HOME_GEAR_CELLS.map((index) => {
-        const alternate = index % 2 === 1;
-        return (
-          <span
-            key={index}
-            className="home-gear-bob flex h-full w-full items-center justify-center"
-            style={{ animationDelay: alternate ? '-4s' : '0s' }}
+      <div className="home-gear-track flex h-full w-[200%]">
+        {[0, 1].map((copy) => (
+          <div
+            key={copy}
+            className="grid h-full w-1/2 shrink-0 auto-rows-fr grid-cols-6 place-items-center sm:grid-cols-10 xl:grid-cols-16"
           >
-            <img
-              src="/cog-orange.svg"
-              alt=""
-              draggable={false}
-              loading="lazy"
-              className="home-gear-spin h-5 w-5 sm:h-6 sm:w-6"
-              style={{ animationDirection: alternate ? 'reverse' : 'normal' }}
-            />
-          </span>
-        );
-      })}
+            {HOME_GEAR_CELLS.map((index) => {
+              const alternate = index % 2 === 1;
+              return (
+                <img
+                  key={index}
+                  src="/cog-orange.svg"
+                  alt=""
+                  draggable={false}
+                  loading="lazy"
+                  className="home-gear-spin h-4 w-4 sm:h-5 sm:w-5"
+                  style={{
+                    animationDelay: `-${(index % 8) * 1.5}s`,
+                    animationDirection: alternate ? 'reverse' : 'normal',
+                  }}
+                />
+              );
+            })}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -273,9 +280,8 @@ export function HomePage() {
       </section>
 
       {/* 2. STATS & PROOF SECTION (Dynamic real stats from database; warranty shown dynamically if enabled by Admin) */}
-      <section className="relative border-y border-slate-200 bg-white py-12">
-        <HomeGearPattern />
-        <div className="container relative z-10">
+      <section className="py-12 bg-white border-y border-slate-200">
+        <div className="container">
           <div className={`grid gap-8 text-center ${isWarrantyActive ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'}`}>
             <div>
               <div className="text-3xl sm:text-4xl font-black text-slate-900 font-mono">
@@ -310,9 +316,8 @@ export function HomePage() {
       </section>
 
       {/* 3. HOW IT WORKS (4 STEPS - Sharp high-contrast numbers 01, 02, 03, 04, removed 'Quy trình phục vụ' badge) */}
-      <section className="relative bg-slate-50 py-16 md:py-24">
-        <HomeGearPattern />
-        <div className="container relative z-10">
+      <section className="py-16 md:py-24 bg-slate-50">
+        <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               {t('home.stepsTitle')}
@@ -413,17 +418,15 @@ export function HomePage() {
       </section>
 
       {/* 5. CUSTOMER REVIEWS */}
-      <section className="relative border-t border-slate-200 bg-slate-50 py-16 md:py-24">
-        <HomeGearPattern />
-        <div className="container relative z-10">
+      <section className="py-16 md:py-24 bg-slate-50 border-t border-slate-200">
+        <div className="container">
           <ReviewSection />
         </div>
       </section>
 
       {/* 6. TECHNICIAN TEAM */}
-      <section className="relative border-t border-slate-200 bg-white py-16 md:py-24">
-        <HomeGearPattern />
-        <div className="container relative z-10">
+      <section className="py-16 md:py-24 bg-white border-t border-slate-200">
+        <div className="container">
           <TechnicianGrid technicians={technicians} loading={loading} />
         </div>
       </section>

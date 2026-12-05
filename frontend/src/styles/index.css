@@ -11,22 +11,18 @@
   display: none;
 }
 
-.home-gear-bob {
-  animation: home-gear-bob 8s ease-in-out infinite;
+.home-gear-track {
+  animation: home-gear-marquee 52s linear infinite;
+  will-change: transform;
 }
 
 .home-gear-spin {
   animation: home-gear-spin 30s linear infinite;
 }
 
-@keyframes home-gear-bob {
-  0%,
-  100% {
-    transform: translateY(-7px);
-  }
-
-  50% {
-    transform: translateY(7px);
+@keyframes home-gear-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -153,9 +149,10 @@
     animation: none;
   }
 
-  .home-gear-bob,
+  .home-gear-track,
   .home-gear-spin {
     animation: none;
+    will-change: auto;
   }
 }
 
