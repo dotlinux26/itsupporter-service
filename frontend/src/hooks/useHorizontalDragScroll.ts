@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
 
 export function useHorizontalDragScroll<T extends HTMLElement>(options: { preventPageScrollAtEdges?: boolean } = {}) {
-  const scrollRef = useRef<T>(null);
+  const scrollRef = useRef<T | null>(null);
   const [scrollElement, setScrollElement] = useState<T | null>(null);
   const setScrollRef = useCallback((element: T | null) => {
     scrollRef.current = element;
