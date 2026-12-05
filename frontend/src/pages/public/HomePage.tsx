@@ -25,7 +25,9 @@ function HomeGearBackground({ variant = 'hero' }: { variant?: 'hero' | 'packages
       className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0"
       aria-hidden="true"
     >
-      <div className="absolute -top-24 right-1/4 w-96 h-96 bg-orange-400/10 rounded-full blur-3xl" />
+      <div
+        className={`absolute w-96 h-96 bg-orange-400/10 rounded-full blur-3xl ${isPackages ? '-bottom-24 -right-24' : '-top-24 right-1/4'}`}
+      />
       <div className="absolute top-1/2 -left-20 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl" />
 
       <div className="absolute -top-12 -right-12 md:right-10 md:top-6 w-56 h-56 md:w-72 md:h-72 opacity-[0.14] motion-safe:animate-[spin_40s_linear_infinite]">
