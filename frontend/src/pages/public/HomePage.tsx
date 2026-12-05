@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { CalendarWidget } from '../../components/CalendarWidget';
@@ -30,6 +30,11 @@ export function HomePage() {
 
   const location = useLocation();
   const [packages, setPackages] = useState<ServicePackage[]>([]);
+  const [packagesHasMore, setPackagesHasMore] = useState(false);
+  const [loadingMorePackages, setLoadingMorePackages] = useState(false);
+  const [packagesLoadMoreError, setPackagesLoadMoreError] = useState(false);
+  const [packagesOffset, setPackagesOffset] = useState(0);
+  const packagesRequestInFlight = useRef(false);
   const [technicians, setTechnicians] = useState<TechnicianBrief[]>([]);
   const [loading, setLoading] = useState(true);
   const [siteInfo, setSiteInfo] = useState<{
@@ -67,7 +72,7 @@ export function HomePage() {
     const loadData = async () => {
       try {
         const [pkgsRes, techsRes, infoRes] = await Promise.all([
-          publicApi.packages(),
+          publicApi.packages({ limit: 50, offset: 0 }),
           publicApi.technicians(new Date().toISOString().slice(0, 10)),
           publicApi.info().catch(() => null),
         ]);
@@ -82,6 +87,8 @@ export function HomePage() {
           ? techsRes.data
           : [];
         setPackages(pkgsList.filter((p: any) => p.is_active === undefined || p.is_active === 1));
+        setPackagesOffset(pkgsList.length);
+        setPackagesHasMore(Boolean(pkgsRes.data?.hasMore));
         setTechnicians(techsList);
         if (infoRes?.data?.data) {
           const d = infoRes.data.data;
@@ -104,6 +111,27 @@ export function HomePage() {
     };
     loadData();
   }, []);
+
+  const handleLoadMorePackages = async () => {
+    if (packagesRequestInFlight.current || !packagesHasMore) return;
+    packagesRequestInFlight.current = true;
+    setLoadingMorePackages(true);
+    setPackagesLoadMoreError(false);
+    try {
+      const response = await publicApi.packages({ limit: 50, offset: packagesOffset });
+      const fetched = Array.isArray(response.data?.data) ? response.data.data : [];
+      const activePackages = fetched.filter((pkg: any) => pkg.is_active === undefined || pkg.is_active === 1);
+      setPackages((current) => [...current, ...activePackages]);
+      setPackagesOffset((current) => current + fetched.length);
+      setPackagesHasMore(Boolean(response.data?.hasMore));
+    } catch (error) {
+      console.error('Failed to load more service packages:', error);
+      setPackagesLoadMoreError(true);
+    } finally {
+      packagesRequestInFlight.current = false;
+      setLoadingMorePackages(false);
+    }
+  };
 
   useEffect(() => {
     if (location.hash) {
@@ -270,7 +298,7 @@ export function HomePage() {
                 <Clock className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step1Title')}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed text-justify">
                 {t('home.step1Desc')}
               </p>
             </div>
@@ -283,7 +311,7 @@ export function HomePage() {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step2Title')}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed text-justify">
                 {t('home.step2Desc', { address: workshopAddress })}
               </p>
             </div>
@@ -296,7 +324,7 @@ export function HomePage() {
                 <Cpu className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step3Title')}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed text-justify">
                 {t('home.step3Desc')}
               </p>
             </div>
@@ -309,7 +337,7 @@ export function HomePage() {
                 <Gift className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step4Title')}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-slate-500 leading-relaxed text-justify">
                 {t('home.step4Desc')}
               </p>
             </div>
@@ -320,7 +348,14 @@ export function HomePage() {
       {/* 4. SERVICE PACKAGES */}
       <section className="py-16 md:py-24 bg-white border-t border-slate-200">
         <div className="container">
-          <ServicePackages packages={packages} loading={loading} />
+          <ServicePackages
+            packages={packages}
+            loading={loading}
+            hasMore={packagesHasMore}
+            loadingMore={loadingMorePackages}
+            loadMoreError={packagesLoadMoreError}
+            onLoadMore={handleLoadMorePackages}
+          />
         </div>
       </section>
 

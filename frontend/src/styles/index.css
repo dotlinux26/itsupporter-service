@@ -202,7 +202,6 @@
 }
 
 .photo-wall-track-paused .photo-wall-card,
-.photo-wall-viewport:hover .photo-wall-card,
 .photo-wall-viewport:focus-within .photo-wall-card {
   animation-play-state: paused;
 }

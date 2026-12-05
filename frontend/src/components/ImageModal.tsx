@@ -106,6 +106,7 @@ interface ZoomableImageProps {
   containerClassName?: string;
   title?: string;
   caption?: string;
+  onModalOpenChange?: (isOpen: boolean) => void;
 }
 
 export function ZoomableImage({
@@ -115,15 +116,24 @@ export function ZoomableImage({
   containerClassName = '',
   title,
   caption,
+  onModalOpenChange,
 }: ZoomableImageProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const openModal = () => {
+    setOpen(true);
+    onModalOpenChange?.(true);
+  };
+  const closeModal = () => {
+    setOpen(false);
+    onModalOpenChange?.(false);
+  };
 
   return (
     <>
       <div
         className={`relative group cursor-zoom-in inline-block ${containerClassName}`}
-        onClick={() => setOpen(true)}
+        onClick={openModal}
       >
         <img src={src} alt={alt} className={className} loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center text-white font-semibold text-xs gap-1 pointer-events-none">
@@ -134,7 +144,7 @@ export function ZoomableImage({
 
       <ImageModal
         isOpen={open}
-        onClose={() => setOpen(false)}
+        onClose={closeModal}
         imageUrl={src}
         title={title || alt}
         caption={caption}

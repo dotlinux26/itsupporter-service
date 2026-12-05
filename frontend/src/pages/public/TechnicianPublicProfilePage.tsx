@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { publicApi } from '../../api/client';
@@ -41,6 +41,7 @@ interface PhotoWallImageCarouselProps {
   activeIndex: number;
   isEn: boolean;
   onActiveIndexChange: (index: number) => void;
+  onImageModalChange: (isOpen: boolean) => void;
 }
 
 function PhotoWallImageCarousel({
@@ -50,6 +51,7 @@ function PhotoWallImageCarousel({
   activeIndex,
   isEn,
   onActiveIndexChange,
+  onImageModalChange,
 }: PhotoWallImageCarouselProps) {
   const [direction, setDirection] = useState<'next' | 'previous'>('next');
   const [hasNavigated, setHasNavigated] = useState(false);
@@ -80,6 +82,7 @@ function PhotoWallImageCarousel({
           containerClassName="h-full w-full"
           title={title}
           caption={caption}
+          onModalOpenChange={onImageModalChange}
         />
       </div>
 
@@ -126,6 +129,7 @@ export function TechnicianPublicProfilePage() {
   const [postsPage, setPostsPage] = useState(0);
   const [postsPageDirection, setPostsPageDirection] = useState<'next' | 'previous'>('next');
   const [photoWallPaused, setPhotoWallPaused] = useState(false);
+  const photoWallPausedBeforeModal = useRef(false);
   const [postImageIndices, setPostImageIndices] = useState<Record<number, number>>({});
 
   const cleanAlias = alias ? alias.replace(/[./]+$/, '').trim() : '';
@@ -179,6 +183,15 @@ export function TechnicianPublicProfilePage() {
     setPostsPage(nextPage);
   };
 
+  const handlePhotoModalChange = (isOpen: boolean) => {
+    if (isOpen) {
+      photoWallPausedBeforeModal.current = photoWallPaused;
+      setPhotoWallPaused(true);
+    } else {
+      setPhotoWallPaused(photoWallPausedBeforeModal.current);
+    }
+  };
+
   const renderPostCard = (post: any, index: number, postCount: number) => {
     const postEffectClasses: Record<string, string> = {
       plain: 'border-slate-200 bg-slate-50',
@@ -204,6 +217,7 @@ export function TechnicianPublicProfilePage() {
           activeIndex={postImageIndices[post.id] || 0}
           isEn={Boolean(isEn)}
           onActiveIndexChange={(index) => setPostImageIndices((current) => ({ ...current, [post.id]: index }))}
+          onImageModalChange={handlePhotoModalChange}
         />
         <div className="flex h-24 flex-col p-3">
           <h3
@@ -495,7 +509,6 @@ export function TechnicianPublicProfilePage() {
             </div>
             <div
               key={postsPage}
-              onClickCapture={() => setPhotoWallPaused(true)}
               className={`photo-wall-viewport photo-wall-viewport-count-${visiblePosts.length} ${
                 postsPageDirection === 'next' ? 'photo-gallery-page-next' : 'photo-gallery-page-previous'
               }`}

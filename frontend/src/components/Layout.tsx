@@ -408,7 +408,7 @@ export function Footer() {
                 <span className="text-[11px] text-slate-500 block">{info.university}</span>
               </div>
             </div>
-            <p className="text-slate-400 leading-relaxed text-[12px]">
+            <p className="text-slate-400 leading-relaxed text-[12px] text-justify">
               {t('home.footer.description')}
             </p>
             <div className="pt-1">

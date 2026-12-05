@@ -1132,6 +1132,7 @@ const resources = {
         loadMore: 'Tải thêm',
         loading: 'Đang tải thêm...',
         end: 'Hết dữ liệu',
+        loadMoreFailed: 'Không thể tải thêm gói dịch vụ. Vui lòng thử lại.',
       },
       error: {
         unauthorized: 'Vui lòng đăng nhập',
@@ -2334,6 +2335,7 @@ const resources = {
         loadMore: 'Load More',
         loading: 'Loading...',
         end: 'End of data',
+        loadMoreFailed: 'Could not load more service packages. Please try again.',
       },
       error: {
         unauthorized: 'Please login',

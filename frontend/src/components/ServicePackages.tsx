@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ServicePackage } from '@/types';
 import { ServicePackageCard } from './ServicePackageCard';
 import { useHorizontalDragScroll } from '../hooks/useHorizontalDragScroll';
@@ -7,9 +7,20 @@ import { useHorizontalDragScroll } from '../hooks/useHorizontalDragScroll';
 interface ServicePackagesProps {
   packages: ServicePackage[];
   loading: boolean;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  loadMoreError?: boolean;
+  onLoadMore?: () => void;
 }
 
-export function ServicePackages({ packages, loading }: ServicePackagesProps) {
+export function ServicePackages({
+  packages,
+  loading,
+  hasMore = false,
+  loadingMore = false,
+  loadMoreError = false,
+  onLoadMore,
+}: ServicePackagesProps) {
   const { t } = useTranslation();
   const {
     scrollRef: carouselRef,
@@ -97,6 +108,28 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
             </div>
           ))}
         </div>
+        {hasMore && (
+          <div className="mt-4 flex flex-col items-center gap-2">
+            {loadMoreError && (
+              <p role="alert" className="text-sm text-red-600">
+                {t('pagination.loadMoreFailed')}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={onLoadMore}
+              disabled={loadingMore || !onLoadMore}
+              className="btn btn-outline inline-flex items-center gap-1.5 text-sm"
+            >
+              {loadingMore ? (
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+              ) : (
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              )}
+              {loadingMore ? t('pagination.loading') : t('pagination.loadMore')}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

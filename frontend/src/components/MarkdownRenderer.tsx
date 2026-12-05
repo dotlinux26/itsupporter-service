@@ -26,13 +26,13 @@ export function MarkdownRenderer({ content, className = '', variant = 'default' 
           ),
           h2: ({ node, ...props }) => (
             <h2 className={isDocument
-              ? 'mt-10 mb-4 border-b border-slate-200 pb-2 text-2xl font-bold tracking-tight text-primary first:mt-0 sm:text-3xl'
+              ? 'mt-10 mb-4 border-b border-slate-200 pb-2 text-2xl font-bold tracking-tight text-slate-900 first:mt-0 sm:text-3xl'
               : 'text-sm sm:text-base font-bold text-slate-900 mt-2.5 mb-1 first:mt-0'} {...props} />
           ),
           h3: ({ node, ...props }) => (
             <h3 className={isDocument
-              ? 'mt-7 mb-3 text-lg font-bold text-primary sm:text-xl'
-              : 'text-xs sm:text-sm font-bold text-orange-600 mt-2 mb-1 first:mt-0'} {...props} />
+              ? 'mt-7 mb-3 text-lg font-bold text-slate-900 sm:text-xl'
+              : 'text-xs sm:text-sm font-bold text-slate-900 mt-2 mb-1 first:mt-0'} {...props} />
           ),
           p: ({ node, ...props }) => (
             <p className={isDocument ? 'mb-5 text-base leading-8 text-slate-600 last:mb-0 sm:text-lg' : 'mb-2 last:mb-0 leading-relaxed'} {...props} />

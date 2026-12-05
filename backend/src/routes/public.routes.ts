@@ -146,18 +146,26 @@ router.get('/info', (_req, res, next) => {
 });
 
 // GET /api/public/packages - Danh sách gói dịch vụ (Basic, Premium)
-router.get('/packages', (_req, res, next) => {
+router.get('/packages', (req, res, next) => {
   try {
     const db = getDb();
-    const packages = db
-      .prepare(`
-        SELECT id, name, name_en, description, description_en, price, duration_minutes, features, features_en, display_order, is_active, image
-        FROM service_packages
-        WHERE is_active = 1
-        ORDER BY display_order ASC, id ASC
-      `)
-      .all();
-    res.json({ data: packages });
+    const query = `
+      SELECT id, name, name_en, description, description_en, price, duration_minutes, features, features_en, display_order, is_active, image
+      FROM service_packages
+      WHERE is_active = 1
+      ORDER BY display_order ASC, id ASC
+    `;
+    const total = (db.prepare('SELECT COUNT(*) AS count FROM service_packages WHERE is_active = 1').get() as { count: number }).count;
+
+    if (req.query.limit === undefined && req.query.offset === undefined) {
+      const packages = db.prepare(query).all();
+      res.json({ data: packages, total, hasMore: false });
+      return;
+    }
+
+    const { limit, offset } = getPublicPagination(req);
+    const packages = db.prepare(`${query} LIMIT ? OFFSET ?`).all(limit, offset);
+    res.json({ data: packages, total, hasMore: offset + packages.length < total });
   } catch (err) {
     next(err);
   }

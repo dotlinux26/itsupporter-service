@@ -419,7 +419,8 @@ export const adminApi = {
 
 export const publicApi = {
   info: () => api.get('/public/info'),
-  packages: () => api.get('/public/packages'),
+  packages: (params?: { limit?: number; offset?: number }) =>
+    api.get('/public/packages', params ? { params } : undefined),
   slots: (date: string) => api.get('/public/slots', { params: { date } }),
   technicians: (date: string, start?: string) =>
     api.get('/public/technicians', { params: { date, ...(start ? { start } : {}) } }),
