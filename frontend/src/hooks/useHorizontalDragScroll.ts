@@ -95,6 +95,14 @@ export function useHorizontalDragScroll<T extends HTMLElement>(options: { preven
 
       const currentScrollLeft = element.scrollLeft;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      const atEdgeInDirection = delta < 0
+        ? currentScrollLeft <= 1
+        : currentScrollLeft >= maxScrollLeft - 1;
+      if (atEdgeInDirection) {
+        if (preventPageScrollAtEdges) event.preventDefault();
+        return;
+      }
+
       const nextScrollLeft = Math.min(maxScrollLeft, Math.max(0, currentScrollLeft + delta));
       const didScroll = nextScrollLeft !== currentScrollLeft;
       if (didScroll) element.scrollLeft = nextScrollLeft;
