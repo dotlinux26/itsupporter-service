@@ -1,4 +1,4 @@
-import QRCode from 'qrcode';
+import { buildVietQrPayload, generateVietQrDataUrl, MinqrError } from 'minqr';
 import { getSystemSettings } from './settingsService.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -59,26 +59,6 @@ export function normalizePaymentQrConfig(input: PaymentQrConfig): PaymentQrConfi
   return { bankBin, accountNumber, accountName };
 }
 
-function tlv(tag: string, value: string): string {
-  const length = Buffer.byteLength(value, 'utf8');
-  if (length > 99) {
-    throw new AppError('VALIDATION_ERROR', 'Một trường dữ liệu QR vượt quá độ dài cho phép.', 400);
-  }
-  return `${tag}${String(length).padStart(2, '0')}${value}`;
-}
-
-function crc16CcittFalse(value: string): string {
-  let crc = 0xffff;
-  for (let index = 0; index < value.length; index += 1) {
-    crc ^= value.charCodeAt(index) << 8;
-    for (let bit = 0; bit < 8; bit += 1) {
-      crc = (crc & 0x8000) !== 0 ? (crc << 1) ^ 0x1021 : crc << 1;
-      crc &= 0xffff;
-    }
-  }
-  return crc.toString(16).toUpperCase().padStart(4, '0');
-}
-
 export function buildPaymentQrPayload(
   input: PaymentQrConfig,
   amount: number,
@@ -89,21 +69,14 @@ export function buildPaymentQrPayload(
     throw new AppError('VALIDATION_ERROR', 'Số tiền phải từ 1 đến 500.000.000 VNĐ.', 400);
   }
   const memo = normalizeText(transferContent, 'Nội dung chuyển khoản', 25);
-  const beneficiaryAccount = tlv('00', config.bankBin) + tlv('01', config.accountNumber);
-  const vietQrAccount = tlv('00', 'A000000727') + tlv('01', beneficiaryAccount) + tlv('02', 'QRIBFTTA');
-  const additionalData = tlv('08', memo);
-  const payload =
-    tlv('00', '01') +
-    tlv('01', '12') +
-    tlv('38', vietQrAccount) +
-    tlv('53', '704') +
-    tlv('54', String(amount)) +
-    tlv('58', 'VN') +
-    tlv('59', config.accountName) +
-    tlv('62', additionalData) +
-    '6304';
-
-  return `${payload}${crc16CcittFalse(payload)}`;
+  try {
+    return buildVietQrPayload(config, amount, memo);
+  } catch (error) {
+    if (error instanceof MinqrError) {
+      throw new AppError('VALIDATION_ERROR', error.message, 400);
+    }
+    throw error;
+  }
 }
 
 export async function generatePaymentQrDataUrl(
@@ -111,13 +84,16 @@ export async function generatePaymentQrDataUrl(
   amount: number,
   transferContent: string
 ): Promise<string> {
-  const payload = buildPaymentQrPayload(config, amount, transferContent);
-  return QRCode.toDataURL(payload, {
-    errorCorrectionLevel: 'M',
-    margin: 3,
-    width: 600,
-    color: { dark: '#000000', light: '#FFFFFF' },
-  });
+  const normalizedConfig = normalizePaymentQrConfig(config);
+  const memo = normalizeText(transferContent, 'Nội dung chuyển khoản', 25);
+  try {
+    return await generateVietQrDataUrl(normalizedConfig, amount, memo);
+  } catch (error) {
+    if (error instanceof MinqrError) {
+      throw new AppError('VALIDATION_ERROR', error.message, 400);
+    }
+    throw error;
+  }
 }
 
 export async function getOrderPaymentQr(

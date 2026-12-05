@@ -1,4 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import type { VietQrParseResult } from 'minqr';
 import type { ApiError } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
@@ -402,6 +403,13 @@ export const adminApi = {
       const formData = new FormData();
       formData.append('qr', file);
       return api.post('/admin/qr', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+    },
+    decode: (file: File) => {
+      const formData = new FormData();
+      formData.append('qr', file);
+      return api.post<{ data: VietQrParseResult }>('/admin/qr/decode', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
     },
     get: () => api.get('/admin/qr'),
     getActive: () => api.get('/admin/qr/active'),

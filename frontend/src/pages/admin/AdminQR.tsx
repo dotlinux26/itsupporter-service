@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { VietQrParseResult } from 'minqr';
 import { adminApi } from '../../api/client';
 import { ZoomableImage } from '../../components/ImageModal';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
@@ -24,6 +25,8 @@ export function AdminQR() {
   const [testContent, setTestContent] = useState('TEST QR');
   const [testQr, setTestQr] = useState<string | null>(null);
   const [testingQr, setTestingQr] = useState(false);
+  const [decodingQr, setDecodingQr] = useState(false);
+  const [importedQr, setImportedQr] = useState<VietQrParseResult | null>(null);
   const [turnstileRequired, setTurnstileRequired] = useState(false);
   const [turnstileSiteKey, setTurnstileSiteKey] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -120,6 +123,43 @@ export function AdminQR() {
     }
   };
 
+  const handleImportQr = async (file: File, input: HTMLInputElement) => {
+    setImportedQr(null);
+    setMessage(null);
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: 'error', text: t('admin.qrImportMaxSize') });
+      input.value = '';
+      return;
+    }
+
+    setDecodingQr(true);
+    try {
+      const res = await adminApi.qr.decode(file);
+      const result = res.data.data;
+      setImportedQr(result);
+      if (result.format === 'VIETQR' && result.checksum.valid === true) {
+        setPaymentConfig((current) => ({
+          bankBin: result.fields.bankBin ?? current.bankBin,
+          accountNumber: result.fields.accountNumber ?? current.accountNumber,
+          accountName: result.fields.accountName ?? current.accountName,
+        }));
+        setTestQr(null);
+        setMessage({ type: 'success', text: t('admin.qrImportSuccess') });
+      } else {
+        setMessage({ type: 'error', text: t('admin.qrImportNeedsReview') });
+      }
+    } catch (err: any) {
+      console.error('Failed to decode imported payment QR:', err);
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.error?.message || t('admin.qrImportFailed'),
+      });
+    } finally {
+      setDecodingQr(false);
+      input.value = '';
+    }
+  };
+
   const handleUpload = async () => {
     if (!qrFile) return;
     setUploading(true);
@@ -180,6 +220,47 @@ export function AdminQR() {
           <span>{message.text}</span>
         </div>
       )}
+
+      <div className="card mb-6 border border-border p-6">
+        <h2 className="mb-2 font-semibold text-text">{t('admin.qrImportTitle')}</h2>
+        <p className="mb-4 text-sm text-text-secondary">{t('admin.qrImportDescription')}</p>
+        <label className="label" htmlFor="payment-qr-import">{t('admin.qrImportChooseImage')}</label>
+        <input
+          id="payment-qr-import"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          disabled={decodingQr}
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            if (file) void handleImportQr(file, event.currentTarget);
+          }}
+          className="input"
+        />
+        {decodingQr && (
+          <p className="mt-3 inline-flex items-center gap-2 text-sm text-text-secondary">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t('admin.qrImporting')}
+          </p>
+        )}
+        {importedQr && (
+          <div className="mt-4 rounded-lg border border-border bg-gray-50 p-4">
+            <h3 className="font-medium text-text">{t('admin.qrImportWarnings')}</h3>
+            {importedQr.warnings.length > 0 ? (
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-amber-800">
+                {importedQr.warnings.map((warning, index) => <li key={`${index}-${warning}`}>{warning}</li>)}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-green-700">{t('admin.qrImportNoWarnings')}</p>
+            )}
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm font-medium text-text">{t('admin.qrImportShowJson')}</summary>
+              <pre className="mt-2 max-h-72 overflow-auto rounded bg-white p-3 text-xs text-text-secondary">
+                {JSON.stringify(importedQr, null, 2)}
+              </pre>
+            </details>
+          </div>
+        )}
+      </div>
 
       <div className="card mb-6 border border-border p-6">
         <h2 className="mb-2 font-semibold text-text">{t('admin.qrDynamicTitle')}</h2>

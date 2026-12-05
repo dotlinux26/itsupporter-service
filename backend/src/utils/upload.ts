@@ -56,6 +56,12 @@ export const imageUpload = multer({
   limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: 1 },
 });
 
+export const imageMemoryUpload = multer({
+  storage: multer.memoryStorage(),
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+});
+
 export const imageArrayUpload = multer({
   storage,
   fileFilter,

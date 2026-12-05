@@ -4,12 +4,13 @@ import { requireRole } from '../middleware/auth.js';
 import { getAuthUser } from '../middleware/auth.js';
 import { getDb } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
-import { imageUpload } from '../utils/upload.js';
+import { imageMemoryUpload, imageUpload } from '../utils/upload.js';
 import { getSystemSettings } from '../services/settingsService.js';
 import { testTelegramConnection, detectTelegramChatId } from '../services/telegramService.js';
-import { paymentQrTestRateLimiter, telegramRateLimiter } from '../middleware/rateLimit.js';
+import { paymentQrImportRateLimiter, paymentQrTestRateLimiter, telegramRateLimiter } from '../middleware/rateLimit.js';
 import { generatePaymentQrDataUrl, normalizePaymentQrConfig } from '../services/paymentQrService.js';
 import { verifyTurnstile } from '../services/turnstileService.js';
+import { decodeQrImage, MinqrError } from 'minqr';
 
 const router = Router();
 
@@ -413,6 +414,31 @@ router.get('/qr/active', authenticate, (req, res, next) => {
     res.json({ data: active ? { path: active.path } : null });
   } catch (err) { next(err); }
 });
+
+// Decode images in memory only; bank QR images are not persisted.
+router.post(
+  '/qr/decode',
+  authenticate,
+  requireRole('ADMIN'),
+  paymentQrImportRateLimiter,
+  imageMemoryUpload.single('qr'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) {
+        throw new AppError('VALIDATION_ERROR', 'Vui lòng chọn file ảnh QR.', 400);
+      }
+
+      const result = await decodeQrImage(req.file.buffer);
+      res.json({ data: result });
+    } catch (error) {
+      if (error instanceof MinqrError) {
+        next(new AppError('VALIDATION_ERROR', error.message, 400));
+        return;
+      }
+      next(error);
+    }
+  }
+);
 
 // Admin: POST /qr (Upload bank payment QR image)
 router.post('/qr', authenticate, requireRole('ADMIN'), imageUpload.single('qr'), (req, res, next) => {

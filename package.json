@@ -19,7 +19,8 @@
   },
   "workspaces": [
     "backend",
-    "frontend"
+    "frontend",
+    "packages/minqr"
   ],
   "devDependencies": {
     "concurrently": "^9.1.2"
