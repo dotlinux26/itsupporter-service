@@ -8,8 +8,8 @@ export interface PaymentQrConfig {
   accountName: string;
 }
 
-function normalizeText(value: string, label: string, maxLength: number): string {
-  const normalized = value
+function normalizeCharacters(value: string): string {
+  return value
     .replace(/[đĐ]/g, 'D')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -17,11 +17,31 @@ function normalizeText(value: string, label: string, maxLength: number): string 
     .replace(/\s+/g, ' ')
     .trim()
     .toUpperCase();
+}
 
+function normalizeText(value: string, label: string, maxLength: number): string {
+  const normalized = normalizeCharacters(value);
   if (!normalized || normalized.length > maxLength) {
     throw new AppError('VALIDATION_ERROR', `${label} phải có từ 1 đến ${maxLength} ký tự hợp lệ.`, 400);
   }
   return normalized;
+}
+
+export function buildOrderTransferContent(orderCode: string, packageName: string): string {
+  const normalizedOrderCode = normalizeText(orderCode, 'Mã đơn', 25);
+  const normalizedPackageName = normalizeCharacters(packageName);
+  const availablePackageLength = Math.max(0, 25 - normalizedOrderCode.length - 1);
+  const packagePrefix = normalizedPackageName.slice(0, availablePackageLength).trimEnd();
+  const truncatedPackageName =
+    packagePrefix.length < normalizedPackageName.length && packagePrefix.includes(' ')
+      ? packagePrefix.slice(0, packagePrefix.lastIndexOf(' '))
+      : packagePrefix;
+  const transferContent =
+    truncatedPackageName && availablePackageLength > 0
+      ? `${normalizedOrderCode} ${truncatedPackageName}`
+      : normalizedOrderCode;
+
+  return normalizeText(transferContent, 'Nội dung chuyển khoản', 25);
 }
 
 export function normalizePaymentQrConfig(input: PaymentQrConfig): PaymentQrConfig {
@@ -95,19 +115,27 @@ export async function generatePaymentQrDataUrl(
   return QRCode.toDataURL(payload, {
     errorCorrectionLevel: 'M',
     margin: 3,
-    width: 400,
+    width: 600,
     color: { dark: '#000000', light: '#FFFFFF' },
   });
 }
 
-export async function getOrderPaymentQr(orderCode: string, amount: number): Promise<string | null> {
+export async function getOrderPaymentQr(
+  orderCode: string,
+  amount: number,
+  packageName: string
+): Promise<{ dataUrl: string | null; transferContent: string }> {
+  const transferContent = buildOrderTransferContent(orderCode, packageName);
   const settings = getSystemSettings();
   const config = {
     bankBin: settings.paymentBankBin,
     accountNumber: settings.paymentAccountNumber,
     accountName: settings.paymentAccountName,
   };
-  if (!config.bankBin && !config.accountNumber && !config.accountName) return null;
+  if (!config.bankBin && !config.accountNumber && !config.accountName) {
+    return { dataUrl: null, transferContent };
+  }
 
-  return generatePaymentQrDataUrl(config, amount, orderCode);
+  const dataUrl = await generatePaymentQrDataUrl(config, amount, transferContent);
+  return { dataUrl, transferContent };
 }

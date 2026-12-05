@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, Link } from 'react-router-dom';
-import { orderApi, reviewApi } from '../../api/client';
+import { orderApi, publicApi, reviewApi } from '../../api/client';
 import { format } from 'date-fns';
 import { vi, enUS } from 'date-fns/locale';
 import { formatVietnamTime } from '../../utils/date';
@@ -33,6 +33,8 @@ export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<any>(null);
   const [timeline, setTimeline] = useState<OrderTimelineItem[]>([]);
+  const [activePaymentQr, setActivePaymentQr] = useState<string | null>(null);
+  const [qrMode, setQrMode] = useState<'dynamic' | 'static'>('dynamic');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -82,8 +84,20 @@ export function OrderDetailPage() {
     }
   };
 
+  const loadActivePaymentQr = async () => {
+    setActivePaymentQr(null);
+    try {
+      const response = await publicApi.activeQr();
+      setActivePaymentQr(response.data.data?.path ?? null);
+    } catch (err) {
+      console.error('Failed to load active payment QR:', err);
+    }
+  };
+
   useEffect(() => {
+    setQrMode('dynamic');
     loadOrderData();
+    loadActivePaymentQr();
   }, [id]);
 
   const handleSubmitReview = async (e: React.FormEvent) => {
@@ -131,6 +145,12 @@ export function OrderDetailPage() {
       </div>
     );
   }
+
+  const dynamicQr = order.payment_qr_data_url;
+  const staticQr = activePaymentQr || order.payment_qr_path;
+  const showStaticQr = Boolean(staticQr && (!dynamicQr || qrMode === 'static'));
+  const displayedQr = showStaticQr ? staticQr : dynamicQr || staticQr;
+  const transferContent = order.payment_transfer_content || order.code;
 
   return (
     <div className="container py-5 sm:py-8 md:py-12 max-w-5xl mx-auto">
@@ -374,7 +394,7 @@ export function OrderDetailPage() {
       </div>
 
       {/* Payment QR Section if available and not PAID */}
-      {(order.payment_qr_data_url || order.payment_qr_path) && order.payment_status !== 'PAID' && (
+      {(dynamicQr || staticQr) && order.payment_status !== 'PAID' && (
         <div className="card p-4 sm:p-6 mb-4 sm:mb-6">
           <div className="flex items-center gap-2 mb-4">
             <QrCode className="w-5 h-5 text-orange-600" />
@@ -383,18 +403,33 @@ export function OrderDetailPage() {
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="flex flex-col items-center">
               <ZoomableImage
-                src={order.payment_qr_data_url || order.payment_qr_path}
+                src={displayedQr}
                 alt="QR"
-                className="w-48 h-48 object-contain rounded-xl border border-slate-200 shadow-xs bg-white p-2"
+                className="w-64 h-64 sm:w-72 sm:h-72 object-contain rounded-xl border border-slate-200 shadow-xs bg-white p-2"
                 title={t('orders.bankPaymentQR')}
                 caption={`${t('orders.orderCode')}: ${order.code} • ${t('orders.priceInfo')}: ${Number(order.final_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN')} ${isEn ? 'VND' : 'VNĐ'}`}
               />
               <span className="text-[11px] text-slate-400 mt-1">{t('orders.clickToZoom')}</span>
             </div>
-            <div className="text-sm text-slate-600 space-y-1">
+            <div className="text-sm text-slate-600 space-y-2">
               <p className="font-bold text-slate-800">{t('orders.scanQRNotice')}</p>
+              {dynamicQr && staticQr && (
+                <button
+                  type="button"
+                  onClick={() => setQrMode(showStaticQr ? 'dynamic' : 'static')}
+                  className="btn btn-outline btn-sm"
+                >
+                  {showStaticQr ? t('orders.useDynamicQr') : t('orders.useStaticQr')}
+                </button>
+              )}
+              <p className="text-xs font-semibold text-slate-500">
+                {showStaticQr ? t('orders.originalStaticQr') : t('orders.dynamicPaymentQr')}
+              </p>
               <p>{t('orders.paymentAmount')} <strong className="text-orange-600 text-base">{Number(order.final_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN')} {isEn ? 'VND' : 'VNĐ'}</strong></p>
-              <p className="text-xs text-slate-500">{t('orders.transferContent')} <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-semibold">{order.code}</span></p>
+              <p className="text-xs text-slate-500">{t('orders.transferContent')} <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-semibold break-all">{transferContent}</span></p>
+              {showStaticQr && (
+                <p className="text-xs text-amber-700">{t('orders.staticQrInstructions')}</p>
+              )}
               <div className="pt-2 text-xs text-emerald-700 flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{t('orders.techConfirmPaymentNotice')}</span>

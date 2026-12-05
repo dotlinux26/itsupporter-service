@@ -208,9 +208,15 @@ router.get('/orders/:id', authenticate, requireRole('TECHNICIAN', 'MANAGER', 'AD
       throw new AppError('FORBIDDEN', 'Bạn không được phân công đơn này.', 403);
     }
     const paymentQr = order.payment_status !== 'PAID' && Number(order.final_amount) > 0
-      ? await getOrderPaymentQr(order.code, Number(order.final_amount))
+      ? await getOrderPaymentQr(order.code, Number(order.final_amount), order.package_name ?? '')
       : null;
-    res.json({ data: { ...order, payment_qr_data_url: paymentQr } });
+    res.json({
+      data: {
+        ...order,
+        payment_qr_data_url: paymentQr?.dataUrl ?? null,
+        payment_transfer_content: paymentQr?.transferContent ?? null,
+      },
+    });
   } catch (err) { next(err); }
 });
 

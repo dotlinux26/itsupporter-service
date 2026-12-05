@@ -220,9 +220,15 @@ export async function getOrderDetailHandler(req: Request, res: Response, next: N
       return;
     }
     const paymentQr = order.payment_status !== 'PAID' && Number(order.final_amount) > 0
-      ? await getOrderPaymentQr(order.code, Number(order.final_amount))
+      ? await getOrderPaymentQr(order.code, Number(order.final_amount), order.package_name ?? '')
       : null;
-    res.json({ data: { ...order, payment_qr_data_url: paymentQr } });
+    res.json({
+      data: {
+        ...order,
+        payment_qr_data_url: paymentQr?.dataUrl ?? null,
+        payment_transfer_content: paymentQr?.transferContent ?? null,
+      },
+    });
   } catch (err) {
     next(err);
   }

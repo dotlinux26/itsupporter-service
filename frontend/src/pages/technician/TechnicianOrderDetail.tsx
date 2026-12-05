@@ -45,6 +45,7 @@ export function TechnicianOrderDetail() {
 
   // Active bank payment QR
   const [bankQrUrl, setBankQrUrl] = useState<string | null>(null);
+  const [qrMode, setQrMode] = useState<'dynamic' | 'static'>('dynamic');
 
   // Modals / forms
   const [showVoucherModal, setShowVoucherModal] = useState(false);
@@ -108,6 +109,7 @@ export function TechnicianOrderDetail() {
   };
 
   const loadBankQr = async () => {
+    setBankQrUrl(null);
     try {
       const res = await publicApi.activeQr();
       if (res.data.data?.path) {
@@ -145,6 +147,7 @@ export function TechnicianOrderDetail() {
   };
 
   useEffect(() => {
+    setQrMode('dynamic');
     loadOrder();
     loadBankQr();
     loadSalePrograms();
@@ -441,6 +444,12 @@ export function TechnicianOrderDetail() {
       </div>
     );
   }
+
+  const dynamicQr = order.payment_qr_data_url;
+  const staticQr = bankQrUrl || order.payment_qr_path;
+  const showStaticQr = Boolean(staticQr && (!dynamicQr || qrMode === 'static'));
+  const displayedQr = showStaticQr ? staticQr : dynamicQr || staticQr;
+  const transferContent = order.payment_transfer_content || order.code;
 
   return (
     <div className="container py-5 sm:py-8 md:py-12 max-w-5xl mx-auto">
@@ -848,25 +857,44 @@ export function TechnicianOrderDetail() {
             <QrCode className="w-6 h-6 text-orange-600" />
             <h3 className="font-bold text-text text-lg">{t('technician.detail.transferQrTitle')}</h3>
           </div>
-          <span className="text-xs text-text-muted">{t('technician.detail.officialAdminQr')}</span>
+          {displayedQr && (
+            <span className="text-xs text-text-muted">
+              {showStaticQr ? t('technician.detail.officialAdminQr') : t('technician.detail.dynamicPaymentQr')}
+            </span>
+          )}
         </div>
 
         <div className="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-gray-300">
-          {order.payment_qr_data_url || bankQrUrl ? (
-            <div className="inline-block p-4 bg-white rounded-xl shadow-sm border border-border">
+          {displayedQr ? (
+            <div className="inline-block p-2 bg-white rounded-xl shadow-sm border border-border">
               <ZoomableImage
-                src={order.payment_qr_data_url || bankQrUrl}
+                src={displayedQr}
                 alt="QR"
-                className="w-56 h-56 mx-auto object-contain rounded-lg transition-transform"
+                className="w-60 h-60 sm:w-72 sm:h-72 mx-auto object-contain rounded-lg transition-transform"
                 title={t('technician.detail.transferQrTitle')}
                 caption={`${t('technician.detail.scanToTransfer')} • ${t('technician.detail.transferAmount', { amount: Number(order.final_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN') })}`}
               />
               <p className="text-xs font-semibold text-gray-700 mt-2">
                 {t('technician.detail.scanToTransfer')}
               </p>
+              {dynamicQr && staticQr && (
+                <button
+                  type="button"
+                  onClick={() => setQrMode(showStaticQr ? 'dynamic' : 'static')}
+                  className="btn btn-outline btn-sm mt-2"
+                >
+                  {showStaticQr ? t('technician.detail.useDynamicQr') : t('technician.detail.useStaticQr')}
+                </button>
+              )}
               <p className="text-sm font-bold text-orange-600 mt-1">
                 {t('technician.detail.transferAmount', { amount: Number(order.final_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN') })}
               </p>
+              <p className="text-xs text-text-secondary mt-1">
+                {t('technician.detail.transferContent')} <span className="font-mono font-semibold break-all">{transferContent}</span>
+              </p>
+              {showStaticQr && (
+                <p className="text-xs text-amber-700 mt-1">{t('technician.detail.staticQrInstructions')}</p>
+              )}
               <p className="text-[11px] text-text-muted mt-1">
                 {t('technician.detail.clickToZoom')}
               </p>
