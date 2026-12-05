@@ -2,6 +2,7 @@
   "name": "minqr",
   "version": "0.1.0",
   "description": "VietQR payload generation, parsing, and QR image decoding",
+  "homepage": "https://itsupporter.io.vn/minqr",
   "type": "module",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",

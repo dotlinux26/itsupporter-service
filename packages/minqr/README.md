@@ -5,7 +5,7 @@ and decodes QR images for assisted bank-account setup. The decoder preserves the
 raw payload and parsed tags, reports CRC status and warnings, and only extracts
 bank fields it recognizes; it does not guess unsupported formats.
 
-Try the browser playground at `/minqr` on the Itsupporter website.
+[Try the interactive browser playground](https://itsupporter.io.vn/minqr).
 
 ## Node.js API
 
