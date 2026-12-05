@@ -21,12 +21,12 @@ export function MarkdownRenderer({ content, className = '', variant = 'default' 
         components={{
           h1: ({ node, ...props }) => (
             <h1 className={isDocument
-              ? 'mt-0 mb-6 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl'
+              ? 'mt-0 mb-6 text-3xl font-black tracking-tight text-orange-700 sm:text-4xl'
               : 'text-base sm:text-lg font-bold text-slate-900 mt-3 mb-1.5 first:mt-0'} {...props} />
           ),
           h2: ({ node, ...props }) => (
             <h2 className={isDocument
-              ? 'mt-10 mb-4 border-b border-slate-200 pb-2 text-2xl font-bold tracking-tight text-slate-900 first:mt-0 sm:text-3xl'
+              ? 'mt-10 mb-4 border-b border-slate-200 pb-2 text-2xl font-bold tracking-tight text-orange-700 first:mt-0 sm:text-3xl'
               : 'text-sm sm:text-base font-bold text-slate-900 mt-2.5 mb-1 first:mt-0'} {...props} />
           ),
           h3: ({ node, ...props }) => (

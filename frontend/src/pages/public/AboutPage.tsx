@@ -147,7 +147,7 @@ export function AboutPage() {
       {/* Official Contact & Organization info */}
       <section className="border-t border-slate-200 pt-8">
         <h2 className="mb-5 text-2xl font-bold tracking-tight text-slate-900">{t('about.contactTitle')}</h2>
-        <ul className="grid gap-x-10 gap-y-3 text-sm leading-relaxed text-slate-600 sm:grid-cols-2 sm:text-base">
+        <ul className="space-y-2 text-sm leading-relaxed text-slate-600 sm:text-base">
           <li>{t('about.hotline')} <a href={`tel:${info.contact_phone?.replace(/\./g, '')}`} className="font-semibold text-orange-600 hover:underline">{info.contact_phone}</a></li>
           <li>{t('about.email')} <a href={`mailto:${info.email}`} className="text-blue-600 hover:underline">{info.email}</a></li>
           <li>
