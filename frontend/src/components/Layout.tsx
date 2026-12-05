@@ -193,19 +193,12 @@ export function AppHeader() {
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-3 text-sm leading-5">
+            <div className="flex items-center text-sm leading-5">
               <NavLink
                 to="/login"
                 className="inline-flex items-center font-medium text-gray-700 hover:text-orange-600 transition-colors"
               >
                 {t('nav.login')}
-              </NavLink>
-              <span className="inline-flex items-center px-0.5 text-gray-300">/</span>
-              <NavLink
-                to="/register"
-                className="inline-flex items-center font-semibold text-gray-800 hover:text-orange-600 transition-colors"
-              >
-                {t('nav.register')}
               </NavLink>
             </div>
           )}
@@ -282,21 +275,13 @@ export function AppHeader() {
                 </li>
               </div>
             ) : (
-              <div className="flex items-center gap-4 px-3 py-3 pt-4 border-t border-border mt-2 text-sm leading-5">
+              <div className="flex items-center px-3 py-3 pt-4 border-t border-border mt-2 text-sm leading-5">
                 <NavLink
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
                   className="inline-flex items-center font-medium text-gray-700 hover:text-orange-600 transition-colors"
                 >
                   {t('nav.login')}
-                </NavLink>
-                <span className="inline-flex items-center px-0.5 text-gray-300">/</span>
-                <NavLink
-                  to="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center font-semibold text-gray-800 hover:text-orange-600 transition-colors"
-                >
-                  {t('nav.register')}
                 </NavLink>
               </div>
             )}
