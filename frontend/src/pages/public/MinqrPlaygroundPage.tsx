@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { VietQrConfig, VietQrParseResult } from '@dotlinux26/minqr/browser';
 import { generateVietQrDataUrl } from '@dotlinux26/minqr/browser';
-import { AlertCircle, CheckCircle2, Download, Loader2, QrCode, ShieldCheck, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, Loader2, QrCode, Upload } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
 type PlaygroundTab = 'generate' | 'decode';
@@ -106,18 +106,7 @@ export function MinqrPlaygroundPage() {
           </div>
           <p className="mb-2 text-sm font-bold uppercase tracking-[0.18em] text-orange-600">minqr</p>
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t('minqr.title')}</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            {t('minqr.subtitle')}
-          </p>
         </header>
-
-        <aside className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-          <div>
-            <h2 className="text-sm font-bold">{t('minqr.privacyTitle')}</h2>
-            <p className="mt-1 text-sm leading-5 text-emerald-800">{t('minqr.privacyDescription')}</p>
-          </div>
-        </aside>
 
         {error && (
           <div role="alert" className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -260,10 +249,7 @@ export function MinqrPlaygroundPage() {
                     </a>
                   </>
                 ) : (
-                  <div className="max-w-xs text-sm text-slate-500">
-                    <QrCode className="mx-auto mb-3 h-10 w-10 text-slate-300" />
-                    {t('minqr.subtitle')}
-                  </div>
+                  <QrCode className="h-10 w-10 text-slate-300" />
                 )}
               </div>
             </div>
