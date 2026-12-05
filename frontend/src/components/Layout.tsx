@@ -85,7 +85,6 @@ export function AppHeader() {
       startScrollLeft: event.currentTarget.scrollLeft,
       moved: false,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const handleNavPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -104,9 +103,6 @@ export function AppHeader() {
     const drag = pointerDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
 
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
     setNavDragging(false);
     if (drag.moved) {
       suppressNavClickRef.current = true;
@@ -165,6 +161,7 @@ export function AppHeader() {
             onPointerDown={handleNavPointerDown}
             onPointerMove={handleNavPointerMove}
             onPointerUp={finishNavPointerDrag}
+            onPointerLeave={finishNavPointerDrag}
             onPointerCancel={finishNavPointerDrag}
             onClickCapture={(event) => {
               if (!suppressNavClickRef.current) return;
