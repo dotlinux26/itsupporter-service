@@ -250,14 +250,15 @@ router.get('/technicians', (req, res, next) => {
                  CASE WHEN p.extra_enabled = 1 THEN p.display_name_typing ELSE 0 END AS display_name_typing,
                  CASE WHEN p.extra_enabled = 1 THEN p.display_name_glow_blur ELSE 12 END AS display_name_glow_blur,
                  ROUND(COALESCE(AVG(r.rating), 0), 1) AS rating,
-                 COUNT(r.id) AS rating_count
+                 COUNT(r.id) AS rating_count,
+                 (SELECT COUNT(*) FROM orders o WHERE o.technician_id = u.id AND o.status = 'COMPLETED') AS completed_orders_count
           FROM users u
           LEFT JOIN technician_profiles p ON p.user_id = u.id
           LEFT JOIN technician_generation_tags gt ON gt.id = p.generation_tag_id
           LEFT JOIN reviews r ON r.technician_id = u.id
           WHERE u.role = 'TECHNICIAN' AND u.status = 'ACTIVE' AND u.is_deleted = 0
           GROUP BY u.id
-          ORDER BY u.name ASC
+          ORDER BY completed_orders_count DESC, u.name ASC
         `)
         .all() as Array<{ id: number; name: string; alias: string | null; [key: string]: unknown }>;
       for (const tech of allTechs) {

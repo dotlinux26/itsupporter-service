@@ -209,6 +209,7 @@ export interface TechnicianBrief {
   avatar_url: string | null;
   rating?: number;
   rating_count?: number;
+  completed_orders_count?: number;
   email?: string;
   phone?: string;
   bio?: string | null;

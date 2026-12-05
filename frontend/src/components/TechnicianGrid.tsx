@@ -20,6 +20,7 @@ import {
   ArrowRight,
   Clock,
   Laptop,
+  CheckCircle2,
 } from 'lucide-react';
 import type { TechnicianBrief } from '@/types';
 
@@ -163,6 +164,10 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                 <GenerationBadge name={tech.generation_tag_name} />
                 <p className="text-slate-500 text-xs mt-1 flex items-center gap-1 font-medium">
                   <Wrench className="w-3.5 h-3.5 text-orange-500" /> {t('home.techRoleBadge')}
+                </p>
+                <p className="text-emerald-700 text-xs mt-1 flex items-center gap-1 font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  {t('home.techCompletedOrders')}: {tech.completed_orders_count ?? 0}
                 </p>
 
                 {/* Short Bio snippet */}
