@@ -76,11 +76,11 @@ export function generateExportData(options: ExportOptions): { buffer: Buffer; mi
       params.push(options.technicianId);
     }
     if (options.from) {
-      where += ' AND s.created_at >= ?';
+      where += ' AND date(s.created_at) >= date(?)';
       params.push(options.from);
     }
     if (options.to) {
-      where += ' AND s.created_at <= ?';
+      where += ' AND date(s.created_at) <= date(?)';
       params.push(options.to);
     }
 
@@ -110,11 +110,11 @@ export function generateExportData(options: ExportOptions): { buffer: Buffer; mi
       params.push(options.technicianId);
     }
     if (options.from) {
-      where += ' AND ft.created_at >= ?';
+      where += ' AND date(ft.created_at) >= date(?)';
       params.push(options.from);
     }
     if (options.to) {
-      where += ' AND ft.created_at <= ?';
+      where += ' AND date(ft.created_at) <= date(?)';
       params.push(options.to);
     }
 
@@ -131,6 +131,7 @@ export function generateExportData(options: ExportOptions): { buffer: Buffer; mi
       ${where}
       ORDER BY ft.created_at DESC
     `;
+    rows = db.prepare(query).all(...params) as Record<string, unknown>[];
   }
 
   function sanitizeCellForExport(val: unknown): unknown {

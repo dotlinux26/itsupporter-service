@@ -79,6 +79,8 @@ export function ManagerDashboard() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState<string | null>(null);
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
+  const [exportFrom, setExportFrom] = useState('');
+  const [exportTo, setExportTo] = useState('');
 
   useEffect(() => {
     loadDashboardData();
@@ -104,11 +106,19 @@ export function ManagerDashboard() {
   };
 
   const handleExport = async (type: 'orders' | 'settlements' | 'financial', fileFormat: 'xlsx' | 'csv') => {
+    if (exportFrom && exportTo && exportFrom > exportTo) {
+      setExportFeedback(t('manager.exportDateRangeInvalid'));
+      setTimeout(() => setExportFeedback(null), 4000);
+      return;
+    }
+
     try {
       setExporting(`${type}-${fileFormat}`);
       const res = await managerApi.exportReport({
         type,
         format: fileFormat,
+        from: exportFrom || undefined,
+        to: exportTo || undefined,
       });
       const blob = new Blob([res.data], {
         type:
@@ -119,7 +129,8 @@ export function ManagerDashboard() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `report_${type}_${new Date().toISOString().slice(0, 10)}.${fileFormat}`;
+      const rangeLabel = exportFrom || exportTo ? `_${exportFrom || 'all'}_to_${exportTo || 'all'}` : '';
+      a.download = `report_${type}${rangeLabel}_${new Date().toISOString().slice(0, 10)}.${fileFormat}`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -467,13 +478,40 @@ export function ManagerDashboard() {
           </div>
 
           {/* Quick Export Toolbar inside Chart card */}
-          <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-1.5 text-gray-600 font-semibold">
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span>{t('manager.exportToolbarTitle')}</span>
+          <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-100 flex flex-col gap-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5 text-gray-600 font-semibold">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span>{t('manager.exportToolbarTitle')}</span>
+              </div>
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="flex flex-col gap-1 font-medium text-gray-500">
+                  <span>{t('manager.exportFrom')}</span>
+                  <input
+                    type="date"
+                    value={exportFrom}
+                    max={exportTo || undefined}
+                    onChange={(event) => setExportFrom(event.target.value)}
+                    className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-gray-700 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 font-medium text-gray-500">
+                  <span>{t('manager.exportTo')}</span>
+                  <input
+                    type="date"
+                    value={exportTo}
+                    min={exportFrom || undefined}
+                    onChange={(event) => setExportTo(event.target.value)}
+                    className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-gray-700 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                </label>
+              </div>
             </div>
+            <p className="text-[10px] text-gray-400">
+              {t('manager.exportDateRangeHint')}
+            </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <button
                 onClick={() => handleExport('orders', 'xlsx')}
                 disabled={!!exporting}
