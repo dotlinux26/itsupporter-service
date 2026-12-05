@@ -33,7 +33,7 @@ function HomeGearBackground({ variant = 'hero' }: { variant?: 'hero' | 'packages
       <div className={`absolute -top-12 md:top-6 w-56 h-56 md:w-72 md:h-72 opacity-[0.14] motion-safe:animate-[spin_40s_linear_infinite] ${isPackages ? '-right-20' : '-right-12 md:right-10'}`}>
         <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
       </div>
-      <div className={`absolute -right-8 md:right-64 w-36 h-36 md:w-44 md:h-44 opacity-[0.10] motion-safe:animate-[spin_24s_linear_infinite_reverse] ${isPackages ? 'top-64 md:top-72' : 'top-44 md:top-40'}`}>
+      <div className={`absolute w-36 h-36 md:w-44 md:h-44 opacity-[0.10] motion-safe:animate-[spin_24s_linear_infinite_reverse] ${isPackages ? 'top-64 md:top-72 -right-12 md:right-0' : 'top-44 md:top-40 -right-8 md:right-64'}`}>
         <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
       </div>
       <div className="absolute top-28 -left-8 md:left-12 w-28 h-28 md:w-36 md:h-36 opacity-[0.09] motion-safe:animate-[spin_32s_linear_infinite]">
