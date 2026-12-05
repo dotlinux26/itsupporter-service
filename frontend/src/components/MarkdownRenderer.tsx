@@ -21,7 +21,7 @@ export function MarkdownRenderer({ content, className = '', variant = 'default' 
         components={{
           h1: ({ node, ...props }) => (
             <h1 className={isDocument
-              ? 'mt-0 mb-6 text-3xl font-black tracking-tight text-primary sm:text-4xl'
+              ? 'mt-0 mb-6 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl'
               : 'text-base sm:text-lg font-bold text-slate-900 mt-3 mb-1.5 first:mt-0'} {...props} />
           ),
           h2: ({ node, ...props }) => (
