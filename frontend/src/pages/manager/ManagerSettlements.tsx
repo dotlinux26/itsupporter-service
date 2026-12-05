@@ -252,7 +252,7 @@ export function ManagerSettlements() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[1280px] whitespace-nowrap text-left border-collapse">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/80 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                   <th className="py-3 px-4">{isEn ? 'Settlement Code' : 'Mã quyết toán'}</th>
