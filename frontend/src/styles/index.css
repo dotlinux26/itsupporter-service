@@ -11,54 +11,6 @@
   display: none;
 }
 
-.home-gear-column {
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.home-gear-strip {
-  display: grid;
-  place-items: center;
-}
-
-.home-gear-grid {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-}
-
-@media (min-width: 640px) {
-  .home-gear-grid {
-    grid-template-columns: repeat(20, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1280px) {
-  .home-gear-grid {
-    grid-template-columns: repeat(32, minmax(0, 1fr));
-  }
-}
-
-.home-gear-track {
-  animation: home-gear-marquee 32s linear infinite;
-  will-change: transform;
-}
-
-.home-gear-spin {
-  animation: home-gear-spin 4s linear infinite;
-}
-
-@keyframes home-gear-marquee {
-  to {
-    transform: translate3d(0, -50%, 0);
-  }
-}
-
-@keyframes home-gear-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .service-step-connector {
   background-image: repeating-linear-gradient(to right, #cbd5e1 0 4px, transparent 4px 8px);
   background-size: 8px 2px;
@@ -174,12 +126,6 @@
   .service-step-connector,
   .service-step-connector::after {
     animation: none;
-  }
-
-  .home-gear-track,
-  .home-gear-spin {
-    animation: none;
-    will-change: auto;
   }
 }
 

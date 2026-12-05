@@ -17,61 +17,23 @@ import {
 } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
-const HOME_GEAR_ROWS = Array.from({ length: 8 }, (_, index) => index);
-const HOME_GEAR_COLUMNS = Array.from({ length: 32 }, (_, index) => index);
-
-function HomeGearStrip({ column }: { column: number }) {
+function HomeGearBackground() {
   return (
     <div
-      className="home-gear-strip h-1/2 w-full shrink-0"
-      style={{ gridTemplateRows: `repeat(${HOME_GEAR_ROWS.length}, minmax(0, 1fr))` }}
-    >
-      {HOME_GEAR_ROWS.map((row) => {
-        const alternate = (row + column) % 2 === 1;
-        return (
-          <img
-            key={row}
-            src="/cog-orange.svg"
-            alt=""
-            draggable={false}
-            loading="lazy"
-            className="home-gear-spin h-4 w-4 sm:h-5 sm:w-5"
-            style={{
-              animationDelay: `-${((column + row * 3) % 8) * 1.5}s`,
-              animationDirection: alternate ? 'reverse' : 'normal',
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-function HomeGearPattern() {
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.12]"
+      className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0"
       aria-hidden="true"
     >
-      <div className="home-gear-grid grid h-full">
-        {HOME_GEAR_COLUMNS.map((column) => {
-          const visibilityClass =
-            column >= 20 ? 'hidden xl:block' : column >= 12 ? 'hidden sm:block' : 'block';
-          return (
-            <div key={column} className={`home-gear-column ${visibilityClass}`}>
-              <div
-                className="home-gear-track flex h-[200%] w-full flex-col"
-                style={{
-                  animationDelay: `-${(column * 32) / HOME_GEAR_COLUMNS.length}s`,
-                  animationDirection: column % 2 === 1 ? 'reverse' : 'normal',
-                }}
-              >
-                <HomeGearStrip column={column} />
-                <HomeGearStrip column={column} />
-              </div>
-            </div>
-          );
-        })}
+      <div className="absolute -top-24 right-1/4 w-96 h-96 bg-orange-400/10 rounded-full blur-3xl" />
+      <div className="absolute top-1/2 -left-20 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl" />
+
+      <div className="absolute -top-12 -right-12 md:right-10 md:top-6 w-56 h-56 md:w-72 md:h-72 opacity-[0.14] motion-safe:animate-[spin_40s_linear_infinite]">
+        <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
+      </div>
+      <div className="absolute top-44 -right-8 md:right-64 md:top-40 w-36 h-36 md:w-44 md:h-44 opacity-[0.10] motion-safe:animate-[spin_24s_linear_infinite_reverse]">
+        <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
+      </div>
+      <div className="absolute top-28 -left-8 md:left-12 w-28 h-28 md:w-36 md:h-36 opacity-[0.09] motion-safe:animate-[spin_32s_linear_infinite]">
+        <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
       </div>
     </div>
   );
@@ -223,27 +185,7 @@ export function HomePage() {
     <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-orange-500 selection:text-white">
       {/* 1. HERO SECTION WITH DYNAMIC ANIMATED COG BACKGROUND */}
       <section className="relative pt-10 pb-16 md:pt-14 md:pb-20 overflow-hidden bg-gradient-to-b from-orange-50/60 via-white to-slate-50">
-        {/* Dynamic Animated Gear Background */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
-          {/* Ambient warm orange glows */}
-          <div className="absolute -top-24 right-1/4 w-96 h-96 bg-orange-400/10 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 -left-20 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl" />
-
-          {/* Primary large rotating gear */}
-          <div className="absolute -top-12 -right-12 md:right-10 md:top-6 w-56 h-56 md:w-72 md:h-72 opacity-[0.14] animate-[spin_40s_linear_infinite]">
-            <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
-          </div>
-
-          {/* Interlocking counter-rotating gear */}
-          <div className="absolute top-44 -right-8 md:right-64 md:top-40 w-36 h-36 md:w-44 md:h-44 opacity-[0.10] animate-[spin_24s_linear_infinite_reverse]">
-            <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
-          </div>
-
-          {/* Left accent floating gear */}
-          <div className="absolute top-28 -left-8 md:left-12 w-28 h-28 md:w-36 md:h-36 opacity-[0.09] animate-[spin_32s_linear_infinite]">
-            <img src="/cog-orange.svg" alt="" className="w-full h-full object-contain" />
-          </div>
-        </div>
+        <HomeGearBackground />
 
         <div className="container relative z-10">
           <div className="max-w-4xl mx-auto text-center">
@@ -426,7 +368,7 @@ export function HomePage() {
 
       {/* 4. SERVICE PACKAGES */}
       <section className="relative border-t border-slate-200 bg-white py-16 md:py-24">
-        <HomeGearPattern />
+        <HomeGearBackground />
         <div className="container relative z-10">
           <ServicePackages
             packages={packages}
