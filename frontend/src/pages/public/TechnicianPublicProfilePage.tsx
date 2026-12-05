@@ -437,12 +437,12 @@ export function TechnicianPublicProfilePage() {
                 <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
                   <GenerationBadge name={tech.generation_tag_name} />
                   {tech.alias && (
-                    <span className="inline-flex h-7 shrink-0 items-center whitespace-nowrap text-xs font-mono font-semibold px-2.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
+                    <span className="inline-flex h-6 shrink-0 items-center whitespace-nowrap rounded-full border border-orange-200 bg-orange-50 px-2 text-[9px] font-mono font-semibold text-orange-700">
                       @{tech.alias}
                     </span>
                   )}
-                  <span className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold px-2.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <ShieldCheck className="w-3.5 h-3.5" />
+                  <span className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2 text-[9px] font-semibold text-emerald-700">
+                    <ShieldCheck className="h-3 w-3" />
                     {isEn ? 'Certified Tech · IT Supporter' : 'KTV Chính thức · IT Supporter'}
                   </span>
                 </div>
