@@ -258,7 +258,14 @@ router.get('/technicians', (req, res, next) => {
           LEFT JOIN reviews r ON r.technician_id = u.id
           WHERE u.role = 'TECHNICIAN' AND u.status = 'ACTIVE' AND u.is_deleted = 0
           GROUP BY u.id
-          ORDER BY completed_orders_count DESC, u.name ASC
+          ORDER BY
+            COALESCE((
+              SELECT SUM(ft.amount)
+              FROM financial_transactions ft
+              WHERE ft.technician_id = u.id AND ft.direction = 'IN'
+            ), 0) DESC,
+            completed_orders_count DESC,
+            u.name ASC
         `)
         .all() as Array<{ id: number; name: string; alias: string | null; [key: string]: unknown }>;
       for (const tech of allTechs) {
