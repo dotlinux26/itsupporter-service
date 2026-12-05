@@ -7,8 +7,11 @@ import {
   createBookingInvitationHandler,
   getOrderDetailHandler,
   getBookingInvitationHandler,
+  listBookingInvitationsHandler,
   listMyOrdersHandler,
   getOrderTimelineHandler,
+  revokeBookingInvitationHandler,
+  rotateBookingInvitationHandler,
   technicianConfirmHandler,
   technicianStartHandler,
   technicianCompleteHandler,
@@ -19,6 +22,9 @@ const router = Router();
 router.post('/invitations/resolve', strictRateLimiter, getBookingInvitationHandler);
 router.post('/invitations/accept', authenticate, requireRole('GUEST'), bookingCooldownLimiter, bookingRateLimiter, acceptBookingInvitationHandler);
 router.post('/invitations', authenticate, requireRole('TECHNICIAN'), bookingRateLimiter, createBookingInvitationHandler);
+router.get('/invitations', authenticate, requireRole('TECHNICIAN'), strictRateLimiter, listBookingInvitationsHandler);
+router.post('/invitations/:id/revoke', authenticate, requireRole('TECHNICIAN'), strictRateLimiter, revokeBookingInvitationHandler);
+router.post('/invitations/:id/rotate', authenticate, requireRole('TECHNICIAN'), strictRateLimiter, rotateBookingInvitationHandler);
 router.post('/', authenticate, bookingCooldownLimiter, bookingRateLimiter, createBookingHandler);
 router.get('/', authenticate, listMyOrdersHandler);
 router.get('/:id', authenticate, getOrderDetailHandler);

@@ -27,6 +27,7 @@ interface BookingInvitationRow {
   note: string | null;
   expires_at: string;
   accepted_at: string | null;
+  revoked_at: string | null;
   order_id: number | null;
   technician_name: string;
   package_name: string;
@@ -48,13 +49,91 @@ function findInvitation(token: string): BookingInvitationRow | undefined {
   `).get(hashToken(token)) as BookingInvitationRow | undefined;
 }
 
+function findOwnedInvitation(id: number, technicianId: number): BookingInvitationRow | undefined {
+  return getDb().prepare(`
+    SELECT i.*, u.name AS technician_name, p.name AS package_name
+    FROM technician_booking_invitations i
+    JOIN users u ON u.id = i.technician_id
+    JOIN service_packages p ON p.id = i.package_id
+    WHERE i.id = ? AND i.technician_id = ?
+  `).get(id, technicianId) as BookingInvitationRow | undefined;
+}
+
 function assertInvitationOpen(invitation: BookingInvitationRow): void {
   if (invitation.accepted_at || invitation.order_id) {
     throw new AppError('CONFLICT', 'Link mời này đã được sử dụng.', 409);
   }
+  if (invitation.revoked_at) {
+    throw new AppError('CONFLICT', 'Link mời này đã bị thu hồi.', 410);
+  }
   if (new Date(invitation.expires_at).getTime() <= Date.now()) {
     throw new AppError('CONFLICT', 'Link mời đã hết hạn.', 410);
   }
+}
+
+export function listTechnicianBookingInvitations(technicianId: number) {
+  return getDb().prepare(`
+    SELECT i.id, p.name AS package_name, i.price, i.scheduled_date,
+           i.scheduled_start, i.scheduled_end, i.location, i.note,
+           i.created_at, i.expires_at, i.accepted_at, i.revoked_at,
+           i.order_id,
+           CASE
+             WHEN i.accepted_at IS NOT NULL OR i.order_id IS NOT NULL THEN 'USED'
+             WHEN i.revoked_at IS NOT NULL THEN 'REVOKED'
+             WHEN julianday(i.expires_at) <= julianday('now') THEN 'EXPIRED'
+             ELSE 'ACTIVE'
+           END AS status
+    FROM technician_booking_invitations i
+    JOIN service_packages p ON p.id = i.package_id
+    WHERE i.technician_id = ?
+    ORDER BY i.created_at DESC, i.id DESC
+    LIMIT 50
+  `).all(technicianId);
+}
+
+export function revokeTechnicianBookingInvitation(id: number, technicianId: number): void {
+  withTransaction(() => {
+    const invitation = findOwnedInvitation(id, technicianId);
+    if (!invitation) {
+      throw new AppError('NOT_FOUND', 'Không tìm thấy link mời.', 404);
+    }
+    assertInvitationOpen(invitation);
+
+    const result = getDb().prepare(`
+      UPDATE technician_booking_invitations
+      SET revoked_at = datetime('now')
+      WHERE id = ? AND technician_id = ? AND token_hash = ?
+        AND accepted_at IS NULL AND order_id IS NULL AND revoked_at IS NULL
+        AND julianday(expires_at) > julianday('now')
+    `).run(id, technicianId, invitation.token_hash);
+    if (result.changes !== 1) {
+      throw new AppError('CONFLICT', 'Link mời không còn hiệu lực để thu hồi.', 409);
+    }
+  });
+}
+
+export function rotateTechnicianBookingInvitation(id: number, technicianId: number): { token: string; expiresAt: string } {
+  return withTransaction(() => {
+    const invitation = findOwnedInvitation(id, technicianId);
+    if (!invitation) {
+      throw new AppError('NOT_FOUND', 'Không tìm thấy link mời.', 404);
+    }
+    assertInvitationOpen(invitation);
+
+    const token = randomBytes(32).toString('hex');
+    const result = getDb().prepare(`
+      UPDATE technician_booking_invitations
+      SET token_hash = ?
+      WHERE id = ? AND technician_id = ? AND token_hash = ?
+        AND accepted_at IS NULL AND order_id IS NULL AND revoked_at IS NULL
+        AND julianday(expires_at) > julianday('now')
+    `).run(hashToken(token), id, technicianId, invitation.token_hash);
+    if (result.changes !== 1) {
+      throw new AppError('CONFLICT', 'Link mời không còn hiệu lực để tạo lại.', 409);
+    }
+
+    return { token, expiresAt: invitation.expires_at };
+  });
 }
 
 export function createBookingInvitation(input: BookingInvitationInput): { token: string; expiresAt: string } {
@@ -188,7 +267,8 @@ export function acceptBookingInvitation(token: string, customerId: number): Orde
     const result = getDb().prepare(`
       UPDATE technician_booking_invitations
       SET accepted_at = datetime('now'), order_id = ?
-      WHERE id = ? AND accepted_at IS NULL AND order_id IS NULL
+      WHERE id = ? AND accepted_at IS NULL AND order_id IS NULL AND revoked_at IS NULL
+        AND julianday(expires_at) > julianday('now')
     `).run(order.id, invitation.id);
     if (result.changes !== 1) {
       throw new AppError('CONFLICT', 'Link mời đã được khách khác sử dụng.', 409);

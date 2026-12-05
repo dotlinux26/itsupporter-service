@@ -161,6 +161,9 @@ export const orderApi = {
     location: string;
     note: string;
   }) => api.post('/orders/invitations', data),
+  listInvitations: () => api.get('/orders/invitations'),
+  revokeInvitation: (id: number) => api.post(`/orders/invitations/${id}/revoke`),
+  rotateInvitation: (id: number) => api.post(`/orders/invitations/${id}/rotate`),
   getInvitation: (token: string) => api.post('/orders/invitations/resolve', { token }),
   acceptInvitation: (token: string, turnstileToken: string) =>
     api.post('/orders/invitations/accept', {

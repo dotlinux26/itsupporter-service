@@ -13,6 +13,9 @@ import {
   acceptBookingInvitation,
   createBookingInvitation,
   getBookingInvitation,
+  listTechnicianBookingInvitations,
+  revokeTechnicianBookingInvitation,
+  rotateTechnicianBookingInvitation,
 } from '../services/bookingInvitationService.js';
 import { notifyOrderClaimed } from '../services/telegramService.js';
 import logger from '../utils/logger.js';
@@ -85,6 +88,62 @@ export function getBookingInvitationHandler(req: Request, res: Response, next: N
     const token = String(req.body.token ?? '');
     res.setHeader('Cache-Control', 'no-store, private');
     res.json({ data: getBookingInvitation(token) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export function listBookingInvitationsHandler(req: Request, res: Response, next: NextFunction): void {
+  try {
+    const user = getAuthUser(req);
+    if (!user || user.role !== 'TECHNICIAN') {
+      next(new AppError('FORBIDDEN', 'Chỉ kỹ thuật viên mới được xem link mời.', 403));
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.json({ data: listTechnicianBookingInvitations(user.id) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export function revokeBookingInvitationHandler(req: Request, res: Response, next: NextFunction): void {
+  try {
+    const user = getAuthUser(req);
+    const id = Number(req.params.id);
+    if (!user || user.role !== 'TECHNICIAN') {
+      next(new AppError('FORBIDDEN', 'Chỉ kỹ thuật viên mới được thu hồi link mời.', 403));
+      return;
+    }
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      next(new AppError('VALIDATION_ERROR', 'Link mời không hợp lệ.', 400));
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store, private');
+    revokeTechnicianBookingInvitation(id, user.id);
+    res.json({ data: { revoked: true } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export function rotateBookingInvitationHandler(req: Request, res: Response, next: NextFunction): void {
+  try {
+    const user = getAuthUser(req);
+    const id = Number(req.params.id);
+    if (!user || user.role !== 'TECHNICIAN') {
+      next(new AppError('FORBIDDEN', 'Chỉ kỹ thuật viên mới được tạo lại link mời.', 403));
+      return;
+    }
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      next(new AppError('VALIDATION_ERROR', 'Link mời không hợp lệ.', 400));
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.json({ data: rotateTechnicianBookingInvitation(id, user.id) });
   } catch (err) {
     next(err);
   }
