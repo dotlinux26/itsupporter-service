@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
-const HOME_GEAR_ROWS = Array.from({ length: 4 }, (_, index) => index);
+const HOME_GEAR_ROWS = Array.from({ length: 8 }, (_, index) => index);
 const HOME_GEAR_COLUMNS = Array.from({ length: 32 }, (_, index) => index);
 
 function HomeGearStrip({ row }: { row: number }) {
@@ -58,7 +58,7 @@ function HomeGearPattern() {
             <div
               className="home-gear-track flex h-full w-[200%]"
               style={{
-                animationDelay: `-${row * 6}s`,
+                animationDelay: `-${row * 4}s`,
                 animationDirection: row % 2 === 1 ? 'reverse' : 'normal',
               }}
             >
