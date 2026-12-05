@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { publicApi } from '../api/client';
 import { Avatar } from './Avatar';
 import { MarkdownRenderer } from './MarkdownRenderer';
-import { Star, ChevronDown } from 'lucide-react';
+import { Star, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useHorizontalDragScroll } from '../hooks/useHorizontalDragScroll';
 
 interface PublicReview {
   id: number;
@@ -24,6 +25,19 @@ export function ReviewSection() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [offset, setOffset] = useState(0);
+  const {
+    scrollRef: reviewsRef,
+    setScrollRef: setReviewsRef,
+    isDragging: reviewsDragging,
+    ...reviewsDragHandlers
+  } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
+
+  const scrollReviews = (direction: -1 | 1) => {
+    const container = reviewsRef.current;
+    if (!container) return;
+    const cardWidth = container.firstElementChild?.getBoundingClientRect().width || 440;
+    container.scrollBy({ left: direction * (cardWidth + 24), behavior: 'smooth' });
+  };
 
   const fetchReviews = async (currentOffset: number, append = false) => {
     try {
@@ -59,19 +73,39 @@ export function ReviewSection() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="mb-8 flex items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-text">{t('home.customerReviews')}</h2>
           <p className="text-sm text-text-secondary mt-1">
             {t('home.reviewsSubtitle')}
           </p>
         </div>
+        {!loading && reviews.length > 1 && (
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              onClick={() => scrollReviews(-1)}
+              aria-label={t('common.previous')}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-orange-300 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollReviews(1)}
+              aria-label={t('common.next')}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-orange-300 hover:text-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="no-scrollbar flex gap-6 overflow-hidden">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="animate-pulse bg-gray-100 rounded-xl h-44" />
+            <div key={i} className="h-44 w-[calc(100vw-3rem)] max-w-[440px] shrink-0 animate-pulse rounded-xl bg-gray-100" />
           ))}
         </div>
       ) : reviews.length === 0 ? (
@@ -81,9 +115,15 @@ export function ReviewSection() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            ref={setReviewsRef}
+            className={`no-scrollbar flex snap-x snap-mandatory touch-pan-x overscroll-contain gap-6 overflow-x-auto scroll-smooth pb-3 ${
+              reviewsDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
+            }`}
+            {...reviewsDragHandlers}
+          >
             {reviews.map((review) => (
-              <div key={review.id} className="card p-5 flex flex-col justify-between hover:shadow-md transition-shadow border border-border">
+              <div key={review.id} className="card flex w-[calc(100vw-3rem)] max-w-[440px] shrink-0 snap-start flex-col justify-between border border-border p-5 transition-shadow hover:shadow-md">
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2.5">

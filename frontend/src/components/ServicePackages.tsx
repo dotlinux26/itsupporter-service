@@ -13,9 +13,10 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
   const { t } = useTranslation();
   const {
     scrollRef: carouselRef,
+    setScrollRef: setCarouselRef,
     isDragging: carouselDragging,
     ...carouselDragHandlers
-  } = useHorizontalDragScroll<HTMLDivElement>();
+  } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
 
   const scrollPackages = (direction: -1 | 1) => {
     const carousel = carouselRef.current;
@@ -26,9 +27,9 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
 
   if (loading) {
     return (
-      <div className="flex gap-6 overflow-hidden">
+      <div className="mx-auto flex w-full max-w-[1440px] gap-6 overflow-hidden">
         {[1, 2].map((i) => (
-          <div key={i} className="h-[500px] w-full max-w-[340px] shrink-0 animate-pulse rounded-2xl bg-slate-100" />
+          <div key={i} className="h-[500px] w-full max-w-[390px] shrink-0 animate-pulse rounded-2xl bg-slate-100" />
         ))}
       </div>
     );
@@ -45,7 +46,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
         </p>
       </div>
 
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto w-full max-w-[1440px]">
         {packages.length > 1 && (
           <div className="mb-4 flex justify-end gap-2">
             <button
@@ -68,14 +69,14 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
         )}
 
         <div
-          ref={carouselRef}
-          className={`no-scrollbar flex snap-x snap-mandatory touch-pan-x gap-6 overflow-x-auto scroll-smooth pb-3 ${
+          ref={setCarouselRef}
+          className={`no-scrollbar flex snap-x snap-mandatory touch-pan-x overscroll-contain gap-6 overflow-x-auto scroll-smooth pb-3 ${
             carouselDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
           }`}
           {...carouselDragHandlers}
         >
           {packages.map((pkg) => (
-            <div key={pkg.id} className="w-[calc(100vw-3rem)] max-w-[340px] shrink-0 snap-start">
+            <div key={pkg.id} className="w-[calc(100vw-3rem)] max-w-[390px] shrink-0 snap-start">
               <ServicePackageCard
                 pkg={pkg}
                 bookingLabel={t('packages.bookThisPackage')}

@@ -64,6 +64,7 @@ export function AppHeader() {
   const location = useLocation();
   const {
     scrollRef: navScrollRef,
+    setScrollRef: setNavScrollRef,
     isDragging: navDragging,
     ...navScrollHandlers
   } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
@@ -101,8 +102,8 @@ export function AppHeader() {
         {/* DESKTOP NAV */}
         <nav className="hidden min-w-0 flex-1 justify-center px-4 md:flex">
           <div
-            ref={navScrollRef}
-            className={`no-scrollbar max-w-full touch-pan-x overscroll-x-contain overflow-x-auto overflow-y-hidden ${
+            ref={setNavScrollRef}
+            className={`no-scrollbar max-w-full touch-pan-x overscroll-contain overflow-x-auto overflow-y-hidden ${
               navDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
             }`}
             {...navScrollHandlers}

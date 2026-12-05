@@ -319,7 +319,7 @@ export function HomePage() {
 
       {/* 4. SERVICE PACKAGES */}
       <section className="py-16 md:py-24 bg-white border-t border-slate-200">
-        <div className="container">
+        <div className="w-full px-4 sm:px-5 lg:px-6">
           <ServicePackages packages={packages} loading={loading} />
         </div>
       </section>

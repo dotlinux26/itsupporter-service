@@ -60,10 +60,10 @@ export function ProfilePage() {
   const [tab, setTab] = useState<Tab>('profile');
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const {
-    scrollRef: profileTabsRef,
+    setScrollRef: setProfileTabsRef,
     isDragging: profileTabsDragging,
     ...profileTabsScrollHandlers
-  } = useHorizontalDragScroll<HTMLDivElement>();
+  } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
 
   // --- Profile form state ---
   const [name, setName] = useState('');
@@ -347,8 +347,8 @@ export function ProfilePage() {
 
       {/* TABS NAVIGATION */}
       <div
-        ref={profileTabsRef}
-        className={`no-scrollbar -mx-4 flex touch-pan-x gap-1 overflow-x-auto border-b border-border px-4 scroll-smooth sm:mx-0 sm:gap-2 sm:px-0 ${
+        ref={setProfileTabsRef}
+        className={`no-scrollbar -mx-4 flex touch-pan-x overscroll-contain gap-1 overflow-x-auto border-b border-border px-4 scroll-smooth sm:mx-0 sm:gap-2 sm:px-0 ${
           profileTabsDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
         }`}
         {...profileTabsScrollHandlers}

@@ -1,8 +1,14 @@
-import { useRef, useState } from 'react';
-import type { MouseEvent, PointerEvent, WheelEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MouseEvent, PointerEvent } from 'react';
 
 export function useHorizontalDragScroll<T extends HTMLElement>(options: { preventPageScrollAtEdges?: boolean } = {}) {
   const scrollRef = useRef<T>(null);
+  const [scrollElement, setScrollElement] = useState<T | null>(null);
+  const setScrollRef = useCallback((element: T | null) => {
+    scrollRef.current = element;
+    setScrollElement(element);
+  }, []);
+  const preventPageScrollAtEdges = options.preventPageScrollAtEdges ?? false;
   const pointerDragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -48,19 +54,6 @@ export function useHorizontalDragScroll<T extends HTMLElement>(options: { preven
     pointerDragRef.current = null;
   };
 
-  const onWheel = (event: WheelEvent<T>) => {
-    const element = event.currentTarget;
-    const maxScrollLeft = element.scrollWidth - element.clientWidth;
-    if (maxScrollLeft <= 0) return;
-
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    const nextScrollLeft = Math.min(maxScrollLeft, Math.max(0, element.scrollLeft + delta));
-    if (nextScrollLeft !== element.scrollLeft || options.preventPageScrollAtEdges) {
-      event.preventDefault();
-      element.scrollLeft = nextScrollLeft;
-    }
-  };
-
   const onClickCapture = (event: MouseEvent<T>) => {
     if (!suppressClickRef.current) return;
     event.preventDefault();
@@ -68,10 +61,30 @@ export function useHorizontalDragScroll<T extends HTMLElement>(options: { preven
     suppressClickRef.current = false;
   };
 
+  useEffect(() => {
+    const element = scrollElement;
+    if (!element) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      const maxScrollLeft = element.scrollWidth - element.clientWidth;
+      if (maxScrollLeft <= 0) return;
+
+      const currentScrollLeft = element.scrollLeft;
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      const nextScrollLeft = Math.min(maxScrollLeft, Math.max(0, currentScrollLeft + delta));
+      const didScroll = nextScrollLeft !== currentScrollLeft;
+      if (didScroll) element.scrollLeft = nextScrollLeft;
+      if (didScroll || preventPageScrollAtEdges) event.preventDefault();
+    };
+
+    element.addEventListener('wheel', handleWheel, { passive: false });
+    return () => element.removeEventListener('wheel', handleWheel);
+  }, [preventPageScrollAtEdges, scrollElement]);
+
   return {
     scrollRef,
+    setScrollRef,
     isDragging,
-    onWheel,
     onPointerDown,
     onPointerMove,
     onPointerUp: finishPointerDrag,
