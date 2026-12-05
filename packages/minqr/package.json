@@ -9,6 +9,14 @@
     ".": {
       "types": "./src/index.d.ts",
       "import": "./src/index.js"
+    },
+    "./browser": {
+      "types": "./src/browser.d.ts",
+      "import": "./src/browser.js"
+    },
+    "./browser/decode": {
+      "types": "./src/browser-decode.d.ts",
+      "import": "./src/browser-decode.js"
     }
   },
   "files": [

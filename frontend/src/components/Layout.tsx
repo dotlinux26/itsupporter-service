@@ -24,6 +24,7 @@ export function AppHeader() {
       return [
         { path: '/', label: t('nav.home') || 'Trang chủ' },
         { path: '/services', label: t('nav.services') || 'Gói dịch vụ' },
+        { path: '/minqr', label: t('nav.miniQr') || 'QR Playground' },
         { path: '/about', label: t('nav.about') || 'Về chúng tôi' },
         { path: '/terms', label: t('nav.terms') || 'Quy định' },
       ];
@@ -461,6 +462,11 @@ export function Footer() {
               <li>
                 <Link to="/about" className="text-slate-400 hover:text-slate-200 transition-colors">
                   {t('home.footer.aboutTeam')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/minqr" className="text-slate-400 hover:text-slate-200 transition-colors">
+                  {t('home.footer.miniQrPlayground')}
                 </Link>
               </li>
             </ul>

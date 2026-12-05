@@ -2,7 +2,7 @@ import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { MainLayout } from './components/Layout';
 import { useAuth } from './context/AuthContext';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollToTop } from './components/ScrollToTop';
 import { getSafeReturnPath } from './utils/authRedirect';
@@ -60,6 +60,12 @@ import { AdminRecoveryRequests } from './pages/admin/AdminRecoveryRequests';
 
 // Error pages
 import { NotFoundPage } from './pages/NotFoundPage';
+
+const MinqrPlaygroundPage = lazy(() =>
+  import('./pages/public/MinqrPlaygroundPage').then(({ MinqrPlaygroundPage: page }) => ({
+    default: page,
+  }))
+);
 
 function ProtectedRoute({ allowedRoles = [], children }: { allowedRoles?: string[]; children?: React.ReactNode }) {
   const { isAuthenticated, user, loading } = useAuth();
@@ -138,6 +144,16 @@ function AppRoutes() {
         <Route path="about" element={<AboutPage />} />
         <Route path="terms" element={<TermsPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
+        <Route
+          path="minqr"
+          element={
+            <Suspense fallback={<div className="flex min-h-screen items-center justify-center" role="status">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+            </div>}>
+              <MinqrPlaygroundPage />
+            </Suspense>
+          }
+        />
         <Route path="public-orders" element={<PublicOrdersPage />} />
         <Route path="ktv/:alias" element={<TechnicianPublicProfilePage />} />
         <Route path="login" element={<PublicOnly><LoginPage /></PublicOnly>} />

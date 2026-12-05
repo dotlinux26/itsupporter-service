@@ -6,6 +6,7 @@ import {
   generateVietQrDataUrl,
   parseVietQrPayload,
 } from '../src/index.js';
+import { parseVietQrPayload as parseBrowserPayload } from '../src/browser.js';
 
 const config = {
   bankBin: '000000',
@@ -47,6 +48,14 @@ test('preserves malformed payloads with a warning for manual review', () => {
   assert.equal(result.format, 'UNKNOWN');
   assert.equal(result.checksum.valid, null);
   assert.equal(result.warnings.length, 1);
+});
+
+test('browser entry parses payloads without the Node-only entry point', () => {
+  const payload = buildVietQrPayload(config, 10000, 'MINQR BROWSER');
+  const result = parseBrowserPayload(payload);
+
+  assert.equal(result.format, 'VIETQR');
+  assert.equal(result.checksum.valid, true);
 });
 
 test('decodes an image generated from a VietQR payload', async () => {

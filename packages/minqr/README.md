@@ -5,6 +5,8 @@ and decodes QR images for assisted bank-account setup. The decoder preserves the
 raw payload and parsed tags, reports CRC status and warnings, and only extracts
 bank fields it recognizes; it does not guess unsupported formats.
 
+Try the browser playground at `/minqr` on the Itsupporter website.
+
 ## Node.js API
 
 ```js
@@ -28,10 +30,26 @@ const parsedPayload = parseVietQrPayload(payload);
 const importedQr = await decodeQrImage(new Uint8Array(await readFile('bank-qr.png')));
 ```
 
-`decodeQrImage` accepts one encoded image as a `Uint8Array` (including Node.js
-`Buffer`) and is limited to 5 MiB. It requires Node.js 20 or later and uses the
-version-matched ZXing WebAssembly reader shipped with `zxing-wasm`; it does not
-fetch WASM code from a CDN.
+The Node.js entry requires Node.js 20 or later. Its `decodeQrImage` accepts one
+encoded image as a `Uint8Array` (including Node.js `Buffer`) and is limited to
+5 MiB. It loads the version-matched ZXing WebAssembly reader from the installed
+`zxing-wasm` package rather than a CDN.
+
+## Browser API
+
+```js
+import { decodeQrImage, generateVietQrDataUrl } from 'minqr/browser';
+
+const result = await decodeQrImage(new Uint8Array(await imageFile.arrayBuffer()));
+const qrImage = await generateVietQrDataUrl(config, 10000, 'MINQR DEMO');
+```
+
+For on-demand decoding, import `decodeQrImage` from `minqr/browser/decode`.
+
+The browser entry does not depend on Node.js APIs. ZXing's reader WASM is
+downloaded from the CDN configured by `zxing-wasm` on first use; the selected
+image bytes themselves stay in the browser and are not uploaded by `minqr`.
+`decodeQrImage` has the same 5 MiB limit in both runtimes.
 
 The image decoder supports QR Code symbols. `parseVietQrPayload` can also be
 used directly with a decoded string. For unsupported or malformed EMVCo
