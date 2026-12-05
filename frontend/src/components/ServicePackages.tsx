@@ -85,7 +85,7 @@ export function ServicePackages({
 
         <div
           ref={setCarouselRef}
-          className={`no-scrollbar flex w-full max-w-full touch-pan-x overscroll-contain gap-6 overflow-x-auto pb-3 ${
+          className={`no-scrollbar flex w-full max-w-full overscroll-x-contain gap-6 overflow-x-auto pb-3 ${
             carouselHasOverflow
               ? carouselDragging
                 ? 'cursor-grabbing select-none'

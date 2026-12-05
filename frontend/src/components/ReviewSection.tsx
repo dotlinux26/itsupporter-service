@@ -118,7 +118,7 @@ export function ReviewSection() {
         <>
           <div
             ref={setReviewsRef}
-            className={`no-scrollbar flex touch-pan-x overscroll-contain gap-6 overflow-x-auto pb-3 ${
+            className={`no-scrollbar flex overscroll-x-contain gap-6 overflow-x-auto pb-3 ${
               reviewsHaveOverflow
                 ? reviewsDragging
                   ? 'cursor-grabbing select-none'
