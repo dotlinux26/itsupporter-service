@@ -9,6 +9,11 @@ import { bookOrder } from '../services/bookingService.js';
 import { sendOrderNotification } from '../services/notificationService.js';
 import { getSystemSettings } from '../services/settingsService.js';
 import { verifyTurnstile } from '../services/turnstileService.js';
+import {
+  acceptBookingInvitation,
+  createBookingInvitation,
+  getBookingInvitation,
+} from '../services/bookingInvitationService.js';
 import { notifyOrderClaimed } from '../services/telegramService.js';
 import logger from '../utils/logger.js';
 
@@ -39,6 +44,69 @@ export async function createBookingHandler(req: Request, res: Response, next: Ne
       note: req.body.note != null ? String(req.body.note) : null,
     });
 
+    res.status(201).json({ data: order });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export function createBookingInvitationHandler(req: Request, res: Response, next: NextFunction): void {
+  try {
+    const user = getAuthUser(req);
+    if (!user || user.role !== 'TECHNICIAN') {
+      next(new AppError('FORBIDDEN', 'Chỉ kỹ thuật viên mới được tạo link mời đặt lịch.', 403));
+      return;
+    }
+
+    const packageId = Number(req.body.packageId);
+    if (!Number.isInteger(packageId) || packageId <= 0) {
+      next(new AppError('VALIDATION_ERROR', 'Gói dịch vụ không hợp lệ.', 400));
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store, private');
+    const invitation = createBookingInvitation({
+      technicianId: user.id,
+      packageId,
+      scheduledDate: String(req.body.scheduledDate ?? ''),
+      scheduledStart: String(req.body.scheduledStart ?? ''),
+      location: String(req.body.location ?? ''),
+      note: String(req.body.note ?? ''),
+    });
+
+    res.status(201).json({ data: invitation });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export function getBookingInvitationHandler(req: Request, res: Response, next: NextFunction): void {
+  try {
+    const token = String(req.body.token ?? '');
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.json({ data: getBookingInvitation(token) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function acceptBookingInvitationHandler(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const user = getAuthUser(req);
+    if (!user || user.role !== 'GUEST') {
+      next(new AppError('FORBIDDEN', 'Vui lòng đăng nhập bằng tài khoản khách hàng để tiếp tục.', 403));
+      return;
+    }
+
+    const turnstileToken = req.body['cf-turnstile-response'] || req.body.turnstileToken;
+    const verifyResult = await verifyTurnstile(turnstileToken, req.ip, 'booking-invite', true);
+    if (!verifyResult.success) {
+      next(new AppError('VALIDATION_ERROR', verifyResult.error || 'Xác thực Turnstile thất bại. Vui lòng thử lại.', 400));
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store, private');
+    const order = acceptBookingInvitation(String(req.body.token ?? ''), user.id);
     res.status(201).json({ data: order });
   } catch (err) {
     next(err);

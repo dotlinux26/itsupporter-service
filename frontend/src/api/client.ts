@@ -154,6 +154,20 @@ export const orderApi = {
     'cf-turnstile-response'?: string;
     turnstileToken?: string;
   }) => api.post('/orders', data),
+  createInvitation: (data: {
+    packageId: number;
+    scheduledDate: string;
+    scheduledStart: string;
+    location: string;
+    note: string;
+  }) => api.post('/orders/invitations', data),
+  getInvitation: (token: string) => api.post('/orders/invitations/resolve', { token }),
+  acceptInvitation: (token: string, turnstileToken: string) =>
+    api.post('/orders/invitations/accept', {
+      token,
+      turnstileToken,
+      'cf-turnstile-response': turnstileToken,
+    }),
   listMy: (params?: { limit?: number; offset?: number }) =>
     api.get('/orders', { params }),
   get: (id: number) => api.get(`/orders/${id}`),

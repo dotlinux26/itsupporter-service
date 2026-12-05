@@ -5,7 +5,8 @@ import logger from '../utils/logger.js';
 export async function verifyTurnstile(
   token?: string | null,
   clientIp?: string,
-  expectedAction = 'booking'
+  expectedAction = 'booking',
+  requireAction = false
 ): Promise<{ success: boolean; error?: string }> {
   const settings = getSystemSettings();
   const enabled = settings.turnstileEnabled ?? config.turnstile.enabled;
@@ -58,8 +59,8 @@ export async function verifyTurnstile(
       };
     }
 
-    // Kiểm tra action nếu widget gửi kèm action
-    if (result.action && result.action !== expectedAction) {
+    // Đối chiếu action để token không dùng chéo giữa các form.
+    if (result.action !== expectedAction && (requireAction || Boolean(result.action))) {
       logger.warn({ action: result.action, expectedAction }, 'Cloudflare Turnstile action mismatch');
       return {
         success: false,

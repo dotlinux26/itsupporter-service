@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ArrowLeft, Shield, Clock, HelpCircle, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 import { AuthenticatorGuideModal } from '../../components/modals/AuthenticatorGuideModal';
+import { getSafeReturnPath } from '../../utils/authRedirect';
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -15,8 +16,13 @@ export function LoginPage() {
   });
 
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const { login, login2FA } = useAuth();
+  const returnTo =
+    getSafeReturnPath(searchParams.get('redirect'), searchParams) ||
+    getSafeReturnPath((location.state as { from?: unknown } | null)?.from);
+  const registerPath = '/register';
 
   const [step, setStep] = useState<'CREDENTIALS' | '2FA'>('CREDENTIALS');
   const [email, setEmail] = useState('');
@@ -52,7 +58,7 @@ export function LoginPage() {
         setLoading(false);
         return;
       }
-      const targetUrl = searchParams.get('redirect') || getRoleDefaultPath(res?.role);
+      const targetUrl = returnTo || getRoleDefaultPath(res?.role);
       navigate(targetUrl, { replace: true });
     } catch (err: any) {
       setError(err.response?.data?.error?.message || err.response?.data?.message || t('auth.invalidCredentials'));
@@ -72,7 +78,7 @@ export function LoginPage() {
     setLoading(true);
     try {
       const loggedUser = await login2FA(tempToken, twoFactorCode.trim(), rememberMe);
-      const targetUrl = searchParams.get('redirect') || getRoleDefaultPath(loggedUser?.role);
+      const targetUrl = returnTo || getRoleDefaultPath(loggedUser?.role);
       navigate(targetUrl, { replace: true });
     } catch (err: any) {
       setError(err.response?.data?.error?.message || err.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
@@ -283,7 +289,7 @@ export function LoginPage() {
         <div className="text-center">
           <p className="text-sm text-text-secondary">
             {t('auth.noAccount')}
-            <Link to="/register" className="font-medium text-primary hover:underline ml-1">
+            <Link to={registerPath} state={returnTo ? { from: returnTo } : undefined} className="font-medium text-primary hover:underline ml-1">
               {t('auth.register')}
             </Link>
           </p>

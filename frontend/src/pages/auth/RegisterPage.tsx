@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
+import { getSafeReturnPath } from '../../utils/authRedirect';
 
 export function RegisterPage() {
   const { t, i18n } = useTranslation();
@@ -15,7 +16,13 @@ export function RegisterPage() {
   });
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { register } = useAuth();
+  const returnTo =
+    getSafeReturnPath(searchParams.get('redirect'), searchParams) ||
+    getSafeReturnPath((location.state as { from?: unknown } | null)?.from);
+  const loginPath = '/login';
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -56,7 +63,7 @@ export function RegisterPage() {
 
     try {
       await register(name, email, password, phone.trim() || undefined, termsAccepted);
-      navigate('/orders', { replace: true });
+      navigate(returnTo || '/orders', { replace: true });
     } catch (err: any) {
       const msg = err.response?.data?.error?.message 
         || err.response?.data?.message 
@@ -223,7 +230,7 @@ export function RegisterPage() {
         <div className="text-center">
           <p className="text-sm text-text-secondary">
             {t('auth.haveAccount')}
-            <Link to="/login" className="font-medium text-primary hover:underline ml-1">
+            <Link to={loginPath} state={returnTo ? { from: returnTo } : undefined} className="font-medium text-primary hover:underline ml-1">
               {t('auth.login')}
             </Link>
           </p>

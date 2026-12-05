@@ -17,6 +17,7 @@ import {
   Wrench,
   ChevronRight,
   CalendarRange,
+  Send,
 } from 'lucide-react';
 
 export function TechnicianDashboard() {
@@ -109,7 +110,14 @@ export function TechnicianDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/technician/invite"
+            className="btn btn-outline text-xs font-semibold px-4 py-2.5"
+          >
+            <Send className="w-4 h-4" />
+            {isEn ? 'Invite customer' : 'Mời khách đặt lịch'}
+          </Link>
           <Link
             to="/technician/schedule"
             className="btn btn-primary text-xs font-semibold px-4 py-2.5 shadow-sm"

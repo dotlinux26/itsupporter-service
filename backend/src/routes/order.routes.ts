@@ -1,10 +1,12 @@
 import { Router } from 'express';
-import { authenticate } from '../middleware/auth.js';
-import { requireRole } from '../middleware/auth.js';
-import { bookingRateLimiter, bookingCooldownLimiter } from '../middleware/rateLimit.js';
+import { authenticate, requireRole } from '../middleware/auth.js';
+import { bookingRateLimiter, bookingCooldownLimiter, strictRateLimiter } from '../middleware/rateLimit.js';
 import {
+  acceptBookingInvitationHandler,
   createBookingHandler,
+  createBookingInvitationHandler,
   getOrderDetailHandler,
+  getBookingInvitationHandler,
   listMyOrdersHandler,
   getOrderTimelineHandler,
   technicianConfirmHandler,
@@ -14,6 +16,9 @@ import {
 
 const router = Router();
 
+router.post('/invitations/resolve', strictRateLimiter, getBookingInvitationHandler);
+router.post('/invitations/accept', authenticate, requireRole('GUEST'), bookingCooldownLimiter, bookingRateLimiter, acceptBookingInvitationHandler);
+router.post('/invitations', authenticate, requireRole('TECHNICIAN'), bookingRateLimiter, createBookingInvitationHandler);
 router.post('/', authenticate, bookingCooldownLimiter, bookingRateLimiter, createBookingHandler);
 router.get('/', authenticate, listMyOrdersHandler);
 router.get('/:id', authenticate, getOrderDetailHandler);

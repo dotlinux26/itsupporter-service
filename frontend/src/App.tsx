@@ -1,10 +1,11 @@
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { MainLayout } from './components/Layout';
 import { useAuth } from './context/AuthContext';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollToTop } from './components/ScrollToTop';
+import { getSafeReturnPath } from './utils/authRedirect';
 
 // Public pages
 import { HomePage } from './pages/public/HomePage';
@@ -18,6 +19,7 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/public/ForgotPasswordPage';
 import { AccountRecoveryPage } from './pages/public/AccountRecoveryPage';
+import { BookingInvitationPage as CustomerBookingInvitationPage } from './pages/customer/BookingInvitationPage';
 
 // Authenticated pages
 import { OrdersPage } from './pages/customer/OrdersPage';
@@ -32,6 +34,7 @@ import { TechnicianSchedule } from './pages/technician/TechnicianSchedule';
 import { TechnicianOrders } from './pages/technician/TechnicianOrders';
 import { TechnicianOrderDetail } from './pages/technician/TechnicianOrderDetail';
 import { TechnicianPostsPage } from './pages/technician/TechnicianPostsPage';
+import { BookingInvitationPage as TechnicianBookingInvitationPage } from './pages/technician/BookingInvitationPage';
 
 // Manager pages
 import { ManagerDashboard } from './pages/manager/ManagerDashboard';
@@ -59,6 +62,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 
 function ProtectedRoute({ allowedRoles = [], children }: { allowedRoles?: string[]; children?: React.ReactNode }) {
   const { isAuthenticated, user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -69,7 +73,13 @@ function ProtectedRoute({ allowedRoles = [], children }: { allowedRoles?: string
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+      />
+    );
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(user?.role || '')) {
@@ -86,6 +96,7 @@ function ProtectedRoute({ allowedRoles = [], children }: { allowedRoles?: string
 
 function PublicOnly({ children }: { children?: React.ReactNode }) {
   const { isAuthenticated, user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -96,6 +107,12 @@ function PublicOnly({ children }: { children?: React.ReactNode }) {
   }
 
   if (isAuthenticated) {
+    const queryParams = new URLSearchParams(location.search);
+    const queryRedirect = queryParams.get('redirect');
+    const stateRedirect = (location.state as { from?: unknown } | null)?.from;
+    const returnPath = getSafeReturnPath(queryRedirect, queryParams) || getSafeReturnPath(stateRedirect);
+    if (returnPath) return <Navigate to={returnPath} replace />;
+
     switch (user?.role) {
       case 'ADMIN': return <Navigate to="/admin" replace />;
       case 'MANAGER': return <Navigate to="/manager" replace />;
@@ -125,6 +142,7 @@ function AppRoutes() {
         <Route path="register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
         <Route path="forgot-password" element={<PublicOnly><ForgotPasswordPage /></PublicOnly>} />
         <Route path="account-recovery" element={<AccountRecoveryPage />} />
+        <Route path="booking/invite" element={<CustomerBookingInvitationPage />} />
 
         {/* Customer authenticated routes */}
         <Route element={<ProtectedRoute allowedRoles={['GUEST']} />}>
@@ -148,6 +166,9 @@ function AppRoutes() {
           <Route path="technician/orders" element={<TechnicianOrders />} />
           <Route path="technician/orders/:id" element={<TechnicianOrderDetail />} />
           <Route path="technician/posts" element={<TechnicianPostsPage />} />
+          <Route element={<ProtectedRoute allowedRoles={['TECHNICIAN']} />}>
+            <Route path="technician/invite" element={<TechnicianBookingInvitationPage />} />
+          </Route>
         </Route>
 
         {/* Manager routes */}

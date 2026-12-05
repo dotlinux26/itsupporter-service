@@ -45,6 +45,10 @@ export function isSlotBookable(date: string, start: string): boolean {
 }
 
 export function validateBookingInput(input: BookingInput): void {
+  validateBookingInputInternal(input, false);
+}
+
+function validateBookingInputInternal(input: BookingInput, allowShortNotice: boolean): void {
   if (!input.packageId) {
     throw new AppError('VALIDATION_ERROR', 'Vui lòng chọn gói dịch vụ.', 400);
   }
@@ -68,7 +72,7 @@ export function validateBookingInput(input: BookingInput): void {
   }
 
   // Quy định nghiệp vụ: Đặt lịch trước tối thiểu 4 tiếng so với giờ bắt đầu ca (theo Giờ chuẩn Việt Nam GMT+7)
-  if (input.scheduledDate && input.scheduledStart) {
+  if (!allowShortNotice && input.scheduledDate && input.scheduledStart) {
     const scheduledTime = toISOWithZone(input.scheduledDate, input.scheduledStart);
     if (!isNaN(scheduledTime.getTime())) {
       const diffMs = scheduledTime.getTime() - Date.now();
@@ -85,8 +89,19 @@ export function validateBookingInput(input: BookingInput): void {
 }
 
 export function bookOrder(input: BookingInput): OrderRow {
+  return createOrder(input, false);
+}
+
+export function bookInvitedOrder(input: BookingInput, agreedPrice: number): OrderRow {
+  if (!Number.isSafeInteger(agreedPrice) || agreedPrice < 0) {
+    throw new AppError('VALIDATION_ERROR', 'Giá dịch vụ của lời mời không hợp lệ.', 400);
+  }
+  return createOrder(input, true, agreedPrice);
+}
+
+function createOrder(input: BookingInput, allowShortNotice: boolean, agreedPrice?: number): OrderRow {
   const db = getDb();
-  validateBookingInput(input);
+  validateBookingInputInternal(input, allowShortNotice);
   if (input.requestedTechnicianId != null && !isTechnicianAvailable(input.requestedTechnicianId, input.scheduledDate, input.scheduledStart)) {
     throw new AppError('CONFLICT', 'Kỹ thuật viên không khả dụng trong slot này.', 409);
   }
@@ -104,6 +119,7 @@ export function bookOrder(input: BookingInput): OrderRow {
     if (!pkg) {
       throw new AppError('NOT_FOUND', 'Gói dịch vụ không tồn tại hoặc đã bị tắt.', 404);
     }
+    const price = agreedPrice ?? pkg.price;
     const tempCode = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const orderId = createOrderRow({
       code: tempCode,
@@ -115,12 +131,12 @@ export function bookOrder(input: BookingInput): OrderRow {
       scheduled_end: slot.end,
       location: input.location.trim(),
       note: input.note ?? null,
-      price: pkg.price,
+      price,
       penalty: 0,
       penalty_percent: 0,
       discount: 0,
       extend_fee: 0,
-      final_amount: pkg.price,
+      final_amount: price,
       status: 'PENDING',
       completion_result: null,
       payment_status: 'UNPAID',
