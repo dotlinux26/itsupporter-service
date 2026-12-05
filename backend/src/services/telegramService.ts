@@ -333,6 +333,74 @@ export async function notifyOrderCancelled(
   }
 }
 
+export async function notifyOrderCompleted(
+  orderId: number,
+  options: { note?: string | null; paymentUpdate?: boolean } = {}
+): Promise<void> {
+  try {
+    const order = getDb()
+      .prepare(`
+        SELECT o.id, o.code, o.final_amount, o.payment_status, o.unpaid_reason, o.completion_result,
+               t.name AS technician_name
+        FROM orders o
+        LEFT JOIN users t ON t.id = o.technician_id
+        WHERE o.id = ?
+      `)
+      .get(orderId) as {
+        id: number;
+        code: string;
+        final_amount: number;
+        payment_status: 'PAID' | 'UNPAID';
+        unpaid_reason: string | null;
+        completion_result: string | null;
+        technician_name: string | null;
+      } | undefined;
+
+    if (!order) {
+      logger.warn({ orderId }, 'Cannot notify completed order: Order not found');
+      return;
+    }
+
+    const appUrl = config.publicBaseUrl.replace(/\/+$/, '');
+    const orderUrl = `${appUrl}/technician/orders/${order.id}`;
+    const note = options.note?.trim();
+    const noteText = note
+      ? `📝 <b>Ghi chú:</b> <i>${escapeHtml(note.slice(0, 1200))}${note.length > 1200 ? '…' : ''}</i>`
+      : '';
+    const resultLabel = order.completion_result === 'SUCCESS'
+      ? 'Thành công'
+      : order.completion_result === 'FAILED'
+        ? 'Không thành công'
+        : order.completion_result === 'CANCELLED'
+          ? 'Đã hủy'
+          : '';
+    const message = [
+      options.paymentUpdate
+        ? '💰 <b>[CẬP NHẬT THU TIỀN ĐƠN ĐÃ HOÀN THÀNH]</b>'
+        : '✅ <b>[ĐƠN HÀNG ĐÃ HOÀN THÀNH]</b>',
+      '━━━━━━━━━━━━━━━━━━━━',
+      `🏷️ <b>Mã đơn:</b> <code>#${escapeHtml(order.code)}</code>`,
+      order.technician_name ? `👨‍🔧 <b>Kỹ thuật viên:</b> ${escapeHtml(order.technician_name)}` : '',
+      resultLabel ? `📋 <b>Kết quả:</b> ${resultLabel}` : '',
+      `💰 <b>Tình trạng thu tiền:</b> ${order.payment_status === 'PAID' ? 'Đã thu tiền' : 'Chưa thu tiền'}`,
+      `💵 <b>Số tiền:</b> ${(order.final_amount || 0).toLocaleString('vi-VN')} đ`,
+      order.payment_status === 'UNPAID' && order.unpaid_reason
+        ? `⚠️ <b>Lý do chưa thu:</b> <i>${escapeHtml(order.unpaid_reason.slice(0, 800))}</i>`
+        : '',
+      noteText,
+      '━━━━━━━━━━━━━━━━━━━━',
+      `👉 <a href="${orderUrl}">Xem chi tiết đơn hàng</a>`,
+    ].filter(Boolean).join('\n');
+
+    const result = await sendTelegramMessage(message);
+    if (!result.success) {
+      logger.warn({ orderId, error: result.error }, 'Failed to send completed-order Telegram notification');
+    }
+  } catch (err: any) {
+    logger.error({ err: err.message, orderId }, 'Error in notifyOrderCompleted');
+  }
+}
+
 /**
  * Bắn thử nghiệm tin nhắn mẫu để kiểm tra kết nối bot
  */

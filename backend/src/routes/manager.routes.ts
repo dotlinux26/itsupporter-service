@@ -11,7 +11,7 @@ import type { OrderRow } from '../models/index.js';
 import { listSettlements, createSettlement, updateSettlementPayoutStatus, getTeamBalance, getRunBalance, settleOrderLedger } from '../services/financeService.js';
 import { getSystemSettings, setSetting } from '../services/settingsService.js';
 import { getAvailableTechnicians } from '../services/calendarService.js';
-import { testTelegramConnection, detectTelegramChatId, notifyOrderAssigned, notifyOrderCancelled } from '../services/telegramService.js';
+import { testTelegramConnection, detectTelegramChatId, notifyOrderAssigned, notifyOrderCancelled, notifyOrderCompleted } from '../services/telegramService.js';
 import { sendOrderNotification } from '../services/notificationService.js';
 import { logStatusChange } from '../repositories/orderRepository.js';
 import { writeAuditLog, queryAuditLogs } from '../services/auditService.js';
@@ -227,6 +227,10 @@ router.patch('/orders/:id/payment', authenticate, requireRole('MANAGER', 'ADMIN'
       targetId: orderId,
       ip: req.ip,
       metadata: { order_code: order.code, previous_status: order.status, next_status: nextStatus, previous_payment_status: order.payment_status, note },
+    });
+
+    notifyOrderCompleted(orderId, { paymentUpdate: true, note }).catch((err) => {
+      logger.error({ err: err?.message, orderId }, 'Telegram notifyOrderCompleted payment update error');
     });
 
     res.json({ data: db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId), message: 'Đã cập nhật trạng thái thanh toán.' });
@@ -826,6 +830,12 @@ router.patch('/orders/:id/status', authenticate, requireRole('MANAGER', 'ADMIN')
     } else {
       db.prepare('UPDATE orders SET status = ?, updated_at = datetime(\'now\') WHERE id = ?').run(status, orderId);
       logStatusChange(orderId, oldStatus, status as any, currentUser?.id ?? 0, 'Quản lý cập nhật trạng thái đơn');
+    }
+
+    if (status === 'COMPLETED' && oldStatus !== 'COMPLETED') {
+      notifyOrderCompleted(orderId).catch((err) => {
+        logger.error({ err: err?.message, orderId }, 'Telegram notifyOrderCompleted error');
+      });
     }
 
     // Ghi Audit Log cho thao tác đổi trạng thái

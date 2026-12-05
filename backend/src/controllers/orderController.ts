@@ -17,7 +17,7 @@ import {
   revokeTechnicianBookingInvitation,
   rotateTechnicianBookingInvitation,
 } from '../services/bookingInvitationService.js';
-import { notifyOrderClaimed } from '../services/telegramService.js';
+import { notifyOrderClaimed, notifyOrderCompleted } from '../services/telegramService.js';
 import logger from '../utils/logger.js';
 
 export async function createBookingHandler(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -597,6 +597,11 @@ export function technicianPaymentHandler(req: Request, res: Response, next: Next
       }
     })();
     const updated = getDb().prepare('SELECT * FROM orders WHERE id = ?').get(id) as OrderRow;
+    if (isLegacyCompletedUnpaid && payment_status === 'PAID') {
+      notifyOrderCompleted(id, { paymentUpdate: true, note }).catch((err) => {
+        logger.error({ err: err?.message, orderId: id }, 'Telegram notifyOrderCompleted payment update error');
+      });
+    }
     res.json({ data: updated });
   } catch (err) { next(err); }
 }
@@ -668,6 +673,11 @@ export function technicianCompleteHandler(req: Request, res: Response, next: Nex
     })();
 
     const completedOrder = findOrderById(id) as OrderRow;
+    if (completion_result === 'SUCCESS') {
+      notifyOrderCompleted(id, { paymentUpdate: isFinalizingUnpaid, note }).catch((err) => {
+        logger.error({ err: err?.message, orderId: id }, 'Telegram notifyOrderCompleted error');
+      });
+    }
     if (nextStatus === 'COMPLETED') {
       try {
         sendOrderNotification(
