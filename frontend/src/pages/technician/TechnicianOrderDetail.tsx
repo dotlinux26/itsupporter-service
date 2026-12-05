@@ -851,63 +851,65 @@ export function TechnicianOrderDetail() {
       </div>
 
       {/* Payment QR Section */}
-      <div className="card p-4 sm:p-6 md:p-8 border border-border">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <QrCode className="w-6 h-6 text-orange-600" />
-            <h3 className="font-bold text-text text-lg">{t('technician.detail.transferQrTitle')}</h3>
+      {order.payment_status !== 'PAID' && (
+        <div className="card p-4 sm:p-6 md:p-8 border border-border">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <QrCode className="w-6 h-6 text-orange-600" />
+              <h3 className="font-bold text-text text-lg">{t('technician.detail.transferQrTitle')}</h3>
+            </div>
+            {displayedQr && (
+              <span className="text-xs text-text-muted">
+                {showStaticQr ? t('technician.detail.officialAdminQr') : t('technician.detail.dynamicPaymentQr')}
+              </span>
+            )}
           </div>
-          {displayedQr && (
-            <span className="text-xs text-text-muted">
-              {showStaticQr ? t('technician.detail.officialAdminQr') : t('technician.detail.dynamicPaymentQr')}
-            </span>
-          )}
-        </div>
 
-        <div className="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-gray-300">
-          {displayedQr ? (
-            <div className="inline-block p-2 bg-white rounded-xl shadow-sm border border-border">
-              <ZoomableImage
-                src={displayedQr}
-                alt="QR"
-                className="w-60 h-60 sm:w-72 sm:h-72 mx-auto object-contain rounded-lg transition-transform"
-                title={t('technician.detail.transferQrTitle')}
-                caption={`${t('technician.detail.scanToTransfer')} • ${t('technician.detail.transferAmount', { amount: Number(order.final_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN') })}`}
-              />
-              <p className="text-xs font-semibold text-gray-700 mt-2">
-                {t('technician.detail.scanToTransfer')}
-              </p>
-              {dynamicQr && staticQr && (
-                <button
-                  type="button"
-                  onClick={() => setQrMode(showStaticQr ? 'dynamic' : 'static')}
-                  className="btn btn-outline btn-sm mt-2"
-                >
-                  {showStaticQr ? t('technician.detail.useDynamicQr') : t('technician.detail.useStaticQr')}
-                </button>
-              )}
-              <p className="text-sm font-bold text-orange-600 mt-1">
-                {t('technician.detail.transferAmount', { amount: Number(order.final_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN') })}
-              </p>
-              <p className="text-xs text-text-secondary mt-1">
-                {t('technician.detail.transferContent')} <span className="font-mono font-semibold break-all">{transferContent}</span>
-              </p>
-              {showStaticQr && (
-                <p className="text-xs text-amber-700 mt-1">{t('technician.detail.staticQrInstructions')}</p>
-              )}
-              <p className="text-[11px] text-text-muted mt-1">
-                {t('technician.detail.clickToZoom')}
-              </p>
-            </div>
-          ) : (
-            <div className="py-8 text-text-secondary">
-              <QrCode className="w-12 h-12 text-gray-300 mx-auto mb-2" />
-              <p className="text-sm font-medium">{t('technician.detail.noAdminQr')}</p>
-              <p className="text-xs text-text-muted mt-1">{t('technician.detail.cashPaymentHint')}</p>
-            </div>
-          )}
+          <div className="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-gray-300">
+            {displayedQr ? (
+              <div className="inline-block p-2 bg-white rounded-xl shadow-sm border border-border">
+                <ZoomableImage
+                  src={displayedQr}
+                  alt="QR"
+                  className="w-60 h-60 sm:w-72 sm:h-72 mx-auto object-contain rounded-lg transition-transform"
+                  title={t('technician.detail.transferQrTitle')}
+                  caption={`${t('technician.detail.scanToTransfer')} • ${t('technician.detail.transferAmount', { amount: Number(order.final_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN') })}`}
+                />
+                <p className="text-xs font-semibold text-gray-700 mt-2">
+                  {t('technician.detail.scanToTransfer')}
+                </p>
+                {dynamicQr && staticQr && (
+                  <button
+                    type="button"
+                    onClick={() => setQrMode(showStaticQr ? 'dynamic' : 'static')}
+                    className="btn btn-outline btn-sm mt-2"
+                  >
+                    {showStaticQr ? t('technician.detail.useDynamicQr') : t('technician.detail.useStaticQr')}
+                  </button>
+                )}
+                <p className="text-sm font-bold text-orange-600 mt-1">
+                  {t('technician.detail.transferAmount', { amount: Number(order.final_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN') })}
+                </p>
+                <p className="text-xs text-text-secondary mt-1">
+                  {t('technician.detail.transferContent')} <span className="font-mono font-semibold break-all">{transferContent}</span>
+                </p>
+                {showStaticQr && (
+                  <p className="text-xs text-amber-700 mt-1">{t('technician.detail.staticQrInstructions')}</p>
+                )}
+                <p className="text-[11px] text-text-muted mt-1">
+                  {t('technician.detail.clickToZoom')}
+                </p>
+              </div>
+            ) : (
+              <div className="py-8 text-text-secondary">
+                <QrCode className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+                <p className="text-sm font-medium">{t('technician.detail.noAdminQr')}</p>
+                <p className="text-xs text-text-muted mt-1">{t('technician.detail.cashPaymentHint')}</p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 2nd Confirmation Modal: Hoàn thành & Kết toán */}
       {showCompleteModal && (
