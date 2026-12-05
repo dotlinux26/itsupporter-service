@@ -11,6 +11,31 @@
   display: none;
 }
 
+.home-gear-bob {
+  animation: home-gear-bob 8s ease-in-out infinite;
+}
+
+.home-gear-spin {
+  animation: home-gear-spin 30s linear infinite;
+}
+
+@keyframes home-gear-bob {
+  0%,
+  100% {
+    transform: translateY(-7px);
+  }
+
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes home-gear-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .service-step-connector {
   background-image: repeating-linear-gradient(to right, #cbd5e1 0 4px, transparent 4px 8px);
   background-size: 8px 2px;
@@ -125,6 +150,11 @@
 
   .service-step-connector,
   .service-step-connector::after {
+    animation: none;
+  }
+
+  .home-gear-bob,
+  .home-gear-spin {
     animation: none;
   }
 }
