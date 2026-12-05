@@ -135,7 +135,7 @@ export function AppHeader() {
 
         {/* RIGHT ACTIONS */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher className="hidden sm:inline-flex" />
+          <LanguageSwitcher className={`hidden sm:inline-flex ${isAuthenticated ? '' : 'order-last'}`} />
           {isAuthenticated ? (
             <div className="flex items-center gap-1.5 sm:gap-3">
               {/* Role badge */}
