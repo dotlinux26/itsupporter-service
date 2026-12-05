@@ -65,6 +65,7 @@ export function AppHeader() {
   const {
     scrollRef: navScrollRef,
     setScrollRef: setNavScrollRef,
+    hasOverflow: navHasOverflow,
     isDragging: navDragging,
     ...navScrollHandlers
   } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
@@ -104,7 +105,11 @@ export function AppHeader() {
           <div
             ref={setNavScrollRef}
             className={`no-scrollbar max-w-full touch-pan-x overscroll-contain overflow-x-auto overflow-y-hidden ${
-              navDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
+              navHasOverflow
+                ? navDragging
+                  ? 'cursor-grabbing select-none'
+                  : 'cursor-grab active:cursor-grabbing'
+                : ''
             }`}
             {...navScrollHandlers}
           >

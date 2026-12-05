@@ -14,6 +14,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
   const {
     scrollRef: carouselRef,
     setScrollRef: setCarouselRef,
+    hasOverflow: carouselHasOverflow,
     isDragging: carouselDragging,
     ...carouselDragHandlers
   } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
@@ -47,7 +48,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
       </div>
 
       <div className="mx-auto w-full max-w-full">
-        {packages.length > 1 && (
+        {carouselHasOverflow && (
           <div className="mb-4 flex justify-end gap-2">
             <button
               type="button"
@@ -70,13 +71,17 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
 
         <div
           ref={setCarouselRef}
-          className={`no-scrollbar flex w-fit max-w-full snap-x snap-mandatory touch-pan-x overscroll-contain gap-6 overflow-x-auto scroll-smooth pb-3 ${
-            carouselDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
+          className={`no-scrollbar flex w-fit max-w-full touch-pan-x overscroll-contain gap-6 overflow-x-auto pb-3 ${
+            carouselHasOverflow
+              ? carouselDragging
+                ? 'cursor-grabbing select-none'
+                : 'cursor-grab active:cursor-grabbing'
+              : ''
           }`}
           {...carouselDragHandlers}
         >
           {packages.map((pkg) => (
-            <div key={pkg.id} className="w-[calc(100vw-3rem)] max-w-[390px] shrink-0 snap-start">
+            <div key={pkg.id} className="w-[calc(100vw-3rem)] max-w-[390px] shrink-0">
               <ServicePackageCard
                 pkg={pkg}
                 bookingLabel={t('packages.bookThisPackage')}

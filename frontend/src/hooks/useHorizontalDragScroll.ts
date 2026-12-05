@@ -8,6 +8,7 @@ export function useHorizontalDragScroll<T extends HTMLElement>(options: { preven
     scrollRef.current = element;
     setScrollElement(element);
   }, []);
+  const [hasOverflow, setHasOverflow] = useState(false);
   const preventPageScrollAtEdges = options.preventPageScrollAtEdges ?? false;
   const pointerDragRef = useRef<{
     pointerId: number;
@@ -19,7 +20,11 @@ export function useHorizontalDragScroll<T extends HTMLElement>(options: { preven
   const [isDragging, setIsDragging] = useState(false);
 
   const onPointerDown = (event: PointerEvent<T>) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (
+      event.pointerType !== 'mouse' ||
+      event.button !== 0 ||
+      event.currentTarget.scrollWidth <= event.currentTarget.clientWidth
+    ) return;
     pointerDragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -63,7 +68,26 @@ export function useHorizontalDragScroll<T extends HTMLElement>(options: { preven
 
   useEffect(() => {
     const element = scrollElement;
-    if (!element) return;
+    if (!element) {
+      setHasOverflow(false);
+      return;
+    }
+
+    const updateOverflow = () => {
+      setHasOverflow(element.scrollWidth > element.clientWidth + 1);
+    };
+    const resizeObserver = new ResizeObserver(updateOverflow);
+    const observeChildren = () => {
+      Array.from(element.children).forEach((child) => resizeObserver.observe(child));
+    };
+    resizeObserver.observe(element);
+    observeChildren();
+    const mutationObserver = new MutationObserver(() => {
+      observeChildren();
+      updateOverflow();
+    });
+    mutationObserver.observe(element, { childList: true });
+    updateOverflow();
 
     const handleWheel = (event: WheelEvent) => {
       const maxScrollLeft = element.scrollWidth - element.clientWidth;
@@ -78,12 +102,17 @@ export function useHorizontalDragScroll<T extends HTMLElement>(options: { preven
     };
 
     element.addEventListener('wheel', handleWheel, { passive: false });
-    return () => element.removeEventListener('wheel', handleWheel);
+    return () => {
+      element.removeEventListener('wheel', handleWheel);
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
   }, [preventPageScrollAtEdges, scrollElement]);
 
   return {
     scrollRef,
     setScrollRef,
+    hasOverflow,
     isDragging,
     onPointerDown,
     onPointerMove,

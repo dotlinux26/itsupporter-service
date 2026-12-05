@@ -61,6 +61,7 @@ export function ProfilePage() {
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const {
     setScrollRef: setProfileTabsRef,
+    hasOverflow: profileTabsHaveOverflow,
     isDragging: profileTabsDragging,
     ...profileTabsScrollHandlers
   } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
@@ -349,7 +350,11 @@ export function ProfilePage() {
       <div
         ref={setProfileTabsRef}
         className={`no-scrollbar -mx-4 flex touch-pan-x overscroll-contain gap-1 overflow-x-auto border-b border-border px-4 scroll-smooth sm:mx-0 sm:gap-2 sm:px-0 ${
-          profileTabsDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
+          profileTabsHaveOverflow
+            ? profileTabsDragging
+              ? 'cursor-grabbing select-none'
+              : 'cursor-grab active:cursor-grabbing'
+            : ''
         }`}
         {...profileTabsScrollHandlers}
       >

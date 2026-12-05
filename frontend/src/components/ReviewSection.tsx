@@ -28,6 +28,7 @@ export function ReviewSection() {
   const {
     scrollRef: reviewsRef,
     setScrollRef: setReviewsRef,
+    hasOverflow: reviewsHaveOverflow,
     isDragging: reviewsDragging,
     ...reviewsDragHandlers
   } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
@@ -80,7 +81,7 @@ export function ReviewSection() {
             {t('home.reviewsSubtitle')}
           </p>
         </div>
-        {!loading && reviews.length > 1 && (
+        {!loading && reviewsHaveOverflow && (
           <div className="flex shrink-0 gap-2">
             <button
               type="button"
@@ -117,13 +118,17 @@ export function ReviewSection() {
         <>
           <div
             ref={setReviewsRef}
-            className={`no-scrollbar flex snap-x snap-mandatory touch-pan-x overscroll-contain gap-6 overflow-x-auto scroll-smooth pb-3 ${
-              reviewsDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
+            className={`no-scrollbar flex touch-pan-x overscroll-contain gap-6 overflow-x-auto pb-3 ${
+              reviewsHaveOverflow
+                ? reviewsDragging
+                  ? 'cursor-grabbing select-none'
+                  : 'cursor-grab active:cursor-grabbing'
+                : ''
             }`}
             {...reviewsDragHandlers}
           >
             {reviews.map((review) => (
-              <div key={review.id} className="card flex w-[calc(100vw-3rem)] max-w-[440px] shrink-0 snap-start flex-col justify-between border border-border p-5 transition-shadow hover:shadow-md">
+              <div key={review.id} className="card flex w-[calc(100vw-3rem)] max-w-[440px] shrink-0 flex-col justify-between border border-border p-5 transition-shadow hover:shadow-md">
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2.5">
