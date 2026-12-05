@@ -75,15 +75,22 @@ export function ServicesPage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-wrap justify-center gap-8">
+        <div className="grid auto-rows-fr grid-cols-1 justify-center gap-8 min-[850px]:grid-cols-2">
           {[1, 2].map((i) => (
-            <div key={i} className="h-[500px] w-full max-w-[390px] animate-pulse rounded-2xl bg-slate-100" />
+            <div key={i} className="h-[500px] w-full max-w-[390px] justify-self-center animate-pulse rounded-2xl bg-slate-100" />
           ))}
         </div>
       ) : (
-        <div className="flex flex-wrap justify-center gap-8">
-          {packages.map((pkg) => (
-            <div key={pkg.id} className="w-full max-w-[390px]">
+        <div className="grid auto-rows-fr grid-cols-1 justify-center gap-8 min-[850px]:grid-cols-2">
+          {packages.map((pkg, index) => (
+            <div
+              key={pkg.id}
+              className={`h-full w-full max-w-[390px] justify-self-center ${
+                packages.length % 2 === 1 && index === packages.length - 1
+                  ? 'min-[850px]:col-span-2'
+                  : ''
+              }`}
+            >
               <ServicePackageCard
                 pkg={pkg}
                 bookingLabel={t('home.bookNow')}
