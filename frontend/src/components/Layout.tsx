@@ -24,7 +24,6 @@ export function AppHeader() {
       return [
         { path: '/', label: t('nav.home') || 'Trang chủ' },
         { path: '/services', label: t('nav.services') || 'Gói dịch vụ' },
-        { path: '/minqr', label: t('nav.miniQr') || 'QR Playground' },
         { path: '/about', label: t('nav.about') || 'Về chúng tôi' },
         { path: '/terms', label: t('nav.terms') || 'Quy định' },
       ];
