@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { managerApi } from '../../api/client';
+import { PackageCoverCropper } from '../../components/PackageCoverCropper';
 import {
   Package,
   Plus,
@@ -32,6 +33,9 @@ export function ManagerPackages() {
   const [featuresEn, setFeaturesEn] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageSourceFile, setImageSourceFile] = useState<File | null>(null);
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
+  const [imageCropOpen, setImageCropOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -84,6 +88,9 @@ export function ManagerPackages() {
     setFeaturesEn('');
     setImageUrl('');
     setImageFile(null);
+    setImageSourceFile(null);
+    setPendingImageFile(null);
+    setImageCropOpen(false);
     if (imageInputRef.current) imageInputRef.current.value = '';
     setIsActive(true);
     setModalOpen(true);
@@ -101,6 +108,9 @@ export function ManagerPackages() {
     setFeaturesEn(pkg.features_en || pkg.features || '');
     setImageUrl(pkg.image || '');
     setImageFile(null);
+    setImageSourceFile(null);
+    setPendingImageFile(null);
+    setImageCropOpen(false);
     if (imageInputRef.current) imageInputRef.current.value = '';
     setIsActive(!!pkg.is_active);
     setModalOpen(true);
@@ -386,13 +396,28 @@ export function ManagerPackages() {
                   {isEn ? 'Package cover image' : 'Ảnh bìa gói dịch vụ'}
                 </label>
                 {imagePreview ? (
-                  <div className="relative mb-2 h-36 overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                  <div className="relative mb-2 aspect-[2/1] overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
                     <img src={imagePreview} alt="" className="h-full w-full object-cover" />
+                    {imageSourceFile && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPendingImageFile(imageSourceFile);
+                          setImageCropOpen(true);
+                        }}
+                        className="absolute left-2 top-2 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-white"
+                      >
+                        {isEn ? 'Adjust crop' : 'Căn chỉnh'}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
                         setImageUrl('');
                         setImageFile(null);
+                        setImageSourceFile(null);
+                        setPendingImageFile(null);
+                        setImageCropOpen(false);
                         if (imageInputRef.current) imageInputRef.current.value = '';
                       }}
                       className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-rose-600 shadow-sm hover:bg-white"
@@ -414,12 +439,18 @@ export function ManagerPackages() {
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     if (file) {
-                      setImageUrl('');
-                      setImageFile(file);
+                      setPendingImageFile(file);
+                      setImageCropOpen(true);
                     }
+                    event.currentTarget.value = '';
                   }}
                   className="input text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:font-semibold file:text-primary"
                 />
+                <p className="mt-1.5 text-[11px] text-gray-500">
+                  {isEn
+                    ? 'Display frame: 2:1 · Recommended image: 1600 × 800 px or larger.'
+                    : 'Khung hiển thị: 2:1 · Khuyến nghị ảnh từ 1600 × 800 px trở lên.'}
+                </p>
               </div>
 
               <div>
@@ -494,6 +525,23 @@ export function ManagerPackages() {
             </form>
           </div>
         </div>
+      )}
+      {modalOpen && imageCropOpen && pendingImageFile && (
+        <PackageCoverCropper
+          file={pendingImageFile}
+          isEn={Boolean(isEn)}
+          onCancel={() => {
+            setPendingImageFile(null);
+            setImageCropOpen(false);
+          }}
+          onApply={(croppedFile) => {
+            setImageFile(croppedFile);
+            setImageSourceFile(pendingImageFile);
+            setImageUrl('');
+            setPendingImageFile(null);
+            setImageCropOpen(false);
+          }}
+        />
       )}
     </div>
   );

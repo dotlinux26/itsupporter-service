@@ -44,7 +44,7 @@ export function ServicePackageCard({
 
   return (
     <article className={`group relative flex h-[500px] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md ${dragEnabled ? 'cursor-ew-resize active:cursor-grabbing' : ''}`}>
-      <div className="relative block h-40 shrink-0 overflow-hidden bg-gradient-to-br from-orange-50 to-slate-100">
+      <div className="relative block aspect-[2/1] w-full shrink-0 overflow-hidden bg-gradient-to-br from-orange-50 to-slate-100">
         {pkg.image ? (
           <img
             src={pkg.image}

@@ -98,7 +98,7 @@ export function ServicePackageDetailPage() {
       </Link>
 
       <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="relative h-56 overflow-hidden bg-gradient-to-br from-orange-50 to-slate-100 sm:h-80">
+        <div className="relative aspect-[2/1] overflow-hidden bg-gradient-to-br from-orange-50 to-slate-100">
           {pkg.image ? (
             <img src={pkg.image} alt={packageName} className="h-full w-full object-cover" />
           ) : (
