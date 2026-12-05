@@ -1,7 +1,7 @@
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Avatar } from './Avatar';
 import { publicApi } from '../api/client';
 import { ExternalLink, Ticket, Package, User, LogOut } from 'lucide-react';
@@ -11,11 +11,11 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { BasicInfoModal } from './modals/BasicInfoModal';
 import { TechnicianBankModal } from './modals/TechnicianBankModal';
 import { RecoveryPromptModal } from './modals/RecoveryPromptModal';
+import { useHorizontalDragScroll } from '../hooks/useHorizontalDragScroll';
 
 export function AppHeader() {
   const { t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [navDragging, setNavDragging] = useState(false);
   const { isAuthenticated, logout, user } = useAuth();
 
   // Role-based navigation links
@@ -62,69 +62,17 @@ export function AppHeader() {
 
   const isCustomer = !user?.role || user?.role === 'GUEST';
   const location = useLocation();
-  const navScrollRef = useRef<HTMLDivElement>(null);
-  const pointerDragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startScrollLeft: number;
-    moved: boolean;
-  } | null>(null);
-  const suppressNavClickRef = useRef(false);
+  const {
+    scrollRef: navScrollRef,
+    isDragging: navDragging,
+    ...navScrollHandlers
+  } = useHorizontalDragScroll<HTMLDivElement>();
 
   useEffect(() => {
     navScrollRef.current
       ?.querySelector<HTMLElement>('[aria-current="page"]')
       ?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
   }, [location.pathname, navItems]);
-
-  const handleNavPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    pointerDragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startScrollLeft: event.currentTarget.scrollLeft,
-      moved: false,
-    };
-  };
-
-  const handleNavPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = pointerDragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-
-    const distance = event.clientX - drag.startX;
-    if (Math.abs(distance) > 4) {
-      if (!drag.moved) setNavDragging(true);
-      drag.moved = true;
-      event.currentTarget.scrollLeft = drag.startScrollLeft - distance;
-    }
-  };
-
-  const finishNavPointerDrag = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = pointerDragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-
-    setNavDragging(false);
-    if (drag.moved) {
-      suppressNavClickRef.current = true;
-      window.setTimeout(() => {
-        suppressNavClickRef.current = false;
-      }, 0);
-    }
-    pointerDragRef.current = null;
-  };
-
-  const handleNavWheel = (event: React.WheelEvent<HTMLDivElement>) => {
-    const element = event.currentTarget;
-    const maxScrollLeft = element.scrollWidth - element.clientWidth;
-    if (maxScrollLeft <= 0) return;
-
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    const nextScrollLeft = Math.min(maxScrollLeft, Math.max(0, element.scrollLeft + delta));
-    if (nextScrollLeft !== element.scrollLeft) {
-      event.preventDefault();
-      element.scrollLeft = nextScrollLeft;
-    }
-  };
 
   return (
     <header className="border-b border-border bg-white sticky top-0 z-40">
@@ -157,18 +105,7 @@ export function AppHeader() {
             className={`no-scrollbar max-w-full touch-pan-x overflow-x-auto overflow-y-hidden ${
               navDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
             }`}
-            onWheel={handleNavWheel}
-            onPointerDown={handleNavPointerDown}
-            onPointerMove={handleNavPointerMove}
-            onPointerUp={finishNavPointerDrag}
-            onPointerLeave={finishNavPointerDrag}
-            onPointerCancel={finishNavPointerDrag}
-            onClickCapture={(event) => {
-              if (!suppressNavClickRef.current) return;
-              event.preventDefault();
-              event.stopPropagation();
-              suppressNavClickRef.current = false;
-            }}
+            {...navScrollHandlers}
           >
             <ul className="flex w-max items-center gap-4 whitespace-nowrap lg:gap-6">
               {navItems.map((item) => (

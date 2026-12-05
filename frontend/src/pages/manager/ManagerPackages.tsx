@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { managerApi } from '../../api/client';
 import {
@@ -9,6 +9,7 @@ import {
   AlertCircle,
   X,
   Layers,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 export function ManagerPackages() {
@@ -29,14 +30,29 @@ export function ManagerPackages() {
   const [durationMinutes, setDurationMinutes] = useState<number | ''>(60);
   const [features, setFeatures] = useState('');
   const [featuresEn, setFeaturesEn] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
     loadPackages();
   }, []);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview(imageUrl);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile, imageUrl]);
 
   const loadPackages = async () => {
     setLoading(true);
@@ -66,6 +82,9 @@ export function ManagerPackages() {
     setDurationMinutes(60);
     setFeatures('');
     setFeaturesEn('');
+    setImageUrl('');
+    setImageFile(null);
+    if (imageInputRef.current) imageInputRef.current.value = '';
     setIsActive(true);
     setModalOpen(true);
   };
@@ -80,6 +99,9 @@ export function ManagerPackages() {
     setDurationMinutes(pkg.duration_minutes || 60);
     setFeatures(pkg.features || '');
     setFeaturesEn(pkg.features_en || pkg.features || '');
+    setImageUrl(pkg.image || '');
+    setImageFile(null);
+    if (imageInputRef.current) imageInputRef.current.value = '';
     setIsActive(!!pkg.is_active);
     setModalOpen(true);
   };
@@ -90,6 +112,16 @@ export function ManagerPackages() {
 
     setSaving(true);
     try {
+      let image = imageUrl || null;
+      if (imageFile) {
+        const uploadResponse = await managerApi.uploadPackageImage(imageFile);
+        const uploadedImage = uploadResponse.data?.data?.image;
+        if (typeof uploadedImage !== 'string' || !uploadedImage) {
+          throw new Error(isEn ? 'Image upload did not return a URL.' : 'Tải ảnh lên không trả về đường dẫn.');
+        }
+        image = uploadedImage;
+      }
+
       if (editingPkg) {
         await managerApi.updatePackage(editingPkg.id, {
           name: name.trim(),
@@ -100,6 +132,7 @@ export function ManagerPackages() {
           duration_minutes: Number(durationMinutes) || 60,
           features: features.trim(),
           features_en: featuresEn.trim() || features.trim(),
+          image,
           is_active: isActive ? 1 : 0,
         });
         showFeedback('success', isEn ? `Updated package "${name}".` : `Đã cập nhật gói "${name}".`);
@@ -113,6 +146,7 @@ export function ManagerPackages() {
           duration_minutes: Number(durationMinutes) || 60,
           features: features.trim(),
           features_en: featuresEn.trim() || features.trim(),
+          image,
           is_active: isActive ? 1 : 0,
         });
         showFeedback('success', isEn ? `Created new service package.` : `Đã tạo gói dịch vụ mới.`);
@@ -277,7 +311,7 @@ export function ManagerPackages() {
       {/* CREATE / EDIT PACKAGE MODAL */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 max-w-lg w-full overflow-hidden">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50">
               <div className="flex items-center gap-2">
                 <Layers className="w-5 h-5 text-primary" />
@@ -293,7 +327,7 @@ export function ManagerPackages() {
               </button>
             </div>
 
-            <form onSubmit={handleSavePackage} className="p-6 space-y-4">
+            <form onSubmit={handleSavePackage} className="max-h-[calc(90vh-4.5rem)] space-y-4 overflow-y-auto p-6">
               <div>
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                   {t('manager.pkgName')} <span className="text-red-500">*</span>
@@ -345,6 +379,47 @@ export function ManagerPackages() {
                     className="input text-sm"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-700">
+                  {isEn ? 'Package cover image' : 'Ảnh bìa gói dịch vụ'}
+                </label>
+                {imagePreview ? (
+                  <div className="relative mb-2 h-36 overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                    <img src={imagePreview} alt="" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageUrl('');
+                        setImageFile(null);
+                        if (imageInputRef.current) imageInputRef.current.value = '';
+                      }}
+                      className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-rose-600 shadow-sm hover:bg-white"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      {isEn ? 'Remove image' : 'Xóa ảnh'}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mb-2 flex h-28 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50 text-gray-400">
+                    <ImageIcon className="h-8 w-8" aria-hidden="true" />
+                  </div>
+                )}
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  disabled={saving}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      setImageUrl('');
+                      setImageFile(file);
+                    }
+                  }}
+                  className="input text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:font-semibold file:text-primary"
+                />
               </div>
 
               <div>

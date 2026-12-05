@@ -36,6 +36,7 @@ const resources = {
         pressEscToClose: 'Nhấn phím ESC hoặc click vào vùng bên ngoài để đóng',
         selectLanguage: 'Chọn ngôn ngữ',
         scrollToTop: 'Cuộn lên đầu trang',
+        scrollToBottom: 'Cuộn xuống cuối trang',
         days: {
           1: 'Thứ Hai',
           2: 'Thứ Ba',
@@ -1218,6 +1219,7 @@ const resources = {
         pressEscToClose: 'Press ESC or click outside to close',
         selectLanguage: 'Select language',
         scrollToTop: 'Scroll to top',
+        scrollToBottom: 'Scroll to bottom',
         days: {
           1: 'Monday',
           2: 'Tuesday',

@@ -279,6 +279,13 @@ export const managerApi = {
     api.patch(`/manager/technician-posts/${id}/visibility`, { is_hidden }),
   deleteTechnicianPost: (id: number) => api.delete(`/manager/technician-posts/${id}`),
   packages: () => api.get('/manager/packages'),
+  uploadPackageImage: (file: File) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    return api.post('/manager/packages/upload-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
   createPackage: (data: {
     name: string;
     name_en?: string;
@@ -288,6 +295,7 @@ export const managerApi = {
     duration_minutes?: number;
     features?: string;
     features_en?: string;
+    image?: string | null;
     is_active?: boolean | number;
   }) => api.post('/manager/packages', data),
   updatePackage: (id: number, data: Partial<{
@@ -299,6 +307,7 @@ export const managerApi = {
     duration_minutes: number;
     features: string;
     features_en: string;
+    image: string | null;
     is_active: boolean | number;
   }>) => api.patch(`/manager/packages/${id}`, data),
   deletePackage: (id: number) => api.delete(`/manager/packages/${id}`),

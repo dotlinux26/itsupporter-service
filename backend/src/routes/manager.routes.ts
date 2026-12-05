@@ -18,6 +18,7 @@ import { writeAuditLog, queryAuditLogs } from '../services/auditService.js';
 import logger from '../utils/logger.js';
 import { telegramRateLimiter } from '../middleware/rateLimit.js';
 import config from '../config/index.js';
+import { imageUpload, publicFilePath } from '../utils/upload.js';
 
 const router = Router();
 
@@ -440,6 +441,14 @@ router.delete('/technician-posts/:id', authenticate, requireRole('MANAGER', 'ADM
   } catch (error) { next(error); }
 });
 
+// Manager: Upload package cover image
+router.post('/packages/upload-image', authenticate, requireRole('MANAGER', 'ADMIN'), imageUpload.single('image'), (req, res, next) => {
+  try {
+    if (!req.file) throw new AppError('VALIDATION_ERROR', 'Vui lòng chọn ảnh cần tải lên.', 400);
+    res.status(201).json({ data: { image: publicFilePath(req.file.filename) } });
+  } catch (err) { next(err); }
+});
+
 // Manager: GET /packages
 router.get('/packages', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
   try {
@@ -842,20 +851,21 @@ router.patch('/orders/:id/status', authenticate, requireRole('MANAGER', 'ADMIN')
 // Manager: POST /packages (create new package)
 router.post('/packages', authenticate, requireRole('MANAGER', 'ADMIN'), (req, res, next) => {
   try {
-    const { name, name_en, description, description_en, price, duration_minutes, features, features_en, is_active } = req.body;
+    const { name, name_en, description, description_en, price, duration_minutes, features, features_en, image, is_active } = req.body;
     if (!name || price == null) {
       throw new AppError('VALIDATION_ERROR', 'Vui lòng điền đầy đủ tên gói và giá.', 400);
     }
     const db = getDb();
     const result = db.prepare(`
-      INSERT INTO service_packages (name, name_en, description, description_en, price, duration_minutes, features, features_en, is_active, display_order)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 99)
+      INSERT INTO service_packages (name, name_en, description, description_en, price, image, duration_minutes, features, features_en, is_active, display_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 99)
     `).run(
       String(name).trim(),
       name_en ? String(name_en).trim() : String(name).trim(),
       description ? String(description).trim() : '',
       description_en ? String(description_en).trim() : (description ? String(description).trim() : ''),
       Number(price),
+      image ? String(image).trim() : null,
       Number(duration_minutes) || 60,
       features ? String(features).trim() : '',
       features_en ? String(features_en).trim() : (features ? String(features).trim() : ''),
@@ -882,13 +892,16 @@ router.patch('/packages/:id', authenticate, requireRole('MANAGER', 'ADMIN'), (re
     const duration_minutes = req.body.duration_minutes !== undefined ? Number(req.body.duration_minutes) : current.duration_minutes;
     const features = req.body.features !== undefined ? String(req.body.features).trim() : current.features;
     const features_en = req.body.features_en !== undefined ? String(req.body.features_en).trim() : (current.features_en || current.features);
+    const image = req.body.image !== undefined
+      ? (req.body.image ? String(req.body.image).trim() : null)
+      : current.image;
     const is_active = req.body.is_active !== undefined ? (req.body.is_active ? 1 : 0) : current.is_active;
 
     db.prepare(`
       UPDATE service_packages 
-      SET name = ?, name_en = ?, description = ?, description_en = ?, price = ?, duration_minutes = ?, features = ?, features_en = ?, is_active = ?
+      SET name = ?, name_en = ?, description = ?, description_en = ?, price = ?, image = ?, duration_minutes = ?, features = ?, features_en = ?, is_active = ?
       WHERE id = ?
-    `).run(name, name_en, description, description_en, price, duration_minutes, features, features_en, is_active, id);
+    `).run(name, name_en, description, description_en, price, image, duration_minutes, features, features_en, is_active, id);
 
     const updated = db.prepare('SELECT * FROM service_packages WHERE id = ?').get(id);
     res.json({ data: updated, message: 'Cập nhật gói dịch vụ thành công.' });

@@ -10,6 +10,7 @@ import { getSafeReturnPath } from './utils/authRedirect';
 // Public pages
 import { HomePage } from './pages/public/HomePage';
 import { ServicesPage } from './pages/public/ServicesPage';
+import { ServicePackageDetailPage } from './pages/public/ServicePackageDetailPage';
 import { AboutPage } from './pages/public/AboutPage';
 import { TermsPage } from './pages/public/TermsPage';
 import { PrivacyPage } from './pages/public/PrivacyPage';
@@ -133,6 +134,7 @@ function AppRoutes() {
         <Route path="/" element={<MainLayout />}>
         <Route index element={<HomePage />} />
         <Route path="services" element={<ServicesPage />} />
+        <Route path="services/:packageId" element={<ServicePackageDetailPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="terms" element={<TermsPage />} />
         <Route path="privacy" element={<PrivacyPage />} />

@@ -36,6 +36,7 @@ import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { TwoFactorModal } from '../../components/modals/TwoFactorModal';
 import { RecoveryPromptModal } from '../../components/modals/RecoveryPromptModal';
 import { AuthenticatorGuideModal } from '../../components/modals/AuthenticatorGuideModal';
+import { useHorizontalDragScroll } from '../../hooks/useHorizontalDragScroll';
 
 type Tab = 'profile' | 'technician_profile' | 'password' | 'security';
 
@@ -58,6 +59,11 @@ export function ProfilePage() {
   const { user, refreshUser } = useAuth();
   const [tab, setTab] = useState<Tab>('profile');
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const {
+    scrollRef: profileTabsRef,
+    isDragging: profileTabsDragging,
+    ...profileTabsScrollHandlers
+  } = useHorizontalDragScroll<HTMLDivElement>();
 
   // --- Profile form state ---
   const [name, setName] = useState('');
@@ -340,10 +346,17 @@ export function ProfilePage() {
       </div>
 
       {/* TABS NAVIGATION */}
-      <div className="flex border-b border-border gap-1 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div
+        ref={profileTabsRef}
+        className={`no-scrollbar -mx-4 flex touch-pan-x gap-1 overflow-x-auto border-b border-border px-4 scroll-smooth sm:mx-0 sm:gap-2 sm:px-0 ${
+          profileTabsDragging ? 'cursor-grabbing select-none' : 'cursor-grab active:cursor-grabbing'
+        }`}
+        {...profileTabsScrollHandlers}
+      >
         {tabs.map((tItem) => (
           <button
             key={tItem.key}
+            data-profile-tab={tItem.key}
             onClick={() => {
               setTab(tItem.key);
               setProfileError('');
