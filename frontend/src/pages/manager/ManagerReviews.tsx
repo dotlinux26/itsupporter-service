@@ -179,7 +179,7 @@ export function ManagerReviews() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[1200px] whitespace-nowrap text-left border-collapse">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/80 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                   <th className="py-3 px-4">{t('orders.orderCode')}</th>
@@ -220,7 +220,7 @@ export function ManagerReviews() {
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-gray-700 max-w-sm">
-                      <p className="line-clamp-2">{review.content || (isEn ? 'No message left by customer.' : 'Khách hàng không để lại lời nhắn.')}</p>
+                      <p className="line-clamp-2 whitespace-normal">{review.content || (isEn ? 'No message left by customer.' : 'Khách hàng không để lại lời nhắn.')}</p>
                     </td>
                     <td className="py-3.5 px-4 text-gray-400 text-[11px]">
                       {review.created_at

@@ -165,7 +165,10 @@ export function OrderTimeline({
               <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-xs border ${config.badgeColor}`}>
                 <IconComp className="w-4 h-4" />
               </div>
-              <div className={`flex-1 ${!isLast ? 'border-l-2 border-slate-200 pb-4' : 'pb-1'} pl-4 -ml-7 mt-8`}>
+              {!isLast && (
+                <span className="absolute left-[15px] top-8 bottom-0 w-0.5 bg-slate-200" aria-hidden="true" />
+              )}
+              <div className={`min-w-0 flex-1 ${!isLast ? 'pb-4' : 'pb-1'} pl-[18px] -ml-7 mt-8`}>
                 <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-slate-900 text-sm">
@@ -205,7 +208,8 @@ export function OrderTimeline({
             <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 shadow-xs border border-blue-200">
               <FileText className="w-4 h-4" />
             </div>
-            <div className="flex-1 pb-4 border-l-2 border-slate-200 pl-4 -ml-7 mt-8">
+            <span className="absolute left-[15px] top-8 bottom-0 w-0.5 bg-slate-200" aria-hidden="true" />
+            <div className="min-w-0 flex-1 pb-4 pl-[18px] -ml-7 mt-8">
               <div className="flex flex-wrap items-center justify-between gap-1 mb-0.5">
                 <span className="font-semibold text-slate-900 text-sm">{t('timeline.orderCreatedTitle')}</span>
                 <span className="text-xs text-slate-500 font-mono">{formatVietnamTime(createdAt)}</span>
@@ -219,7 +223,8 @@ export function OrderTimeline({
               <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center shrink-0">
                 <CalendarCheck className="w-4 h-4" />
               </div>
-              <div className="flex-1 pb-4 border-l-2 border-slate-200 pl-4 -ml-7 mt-8">
+              <span className="absolute left-[15px] top-8 bottom-0 w-0.5 bg-slate-200" aria-hidden="true" />
+              <div className="min-w-0 flex-1 pb-4 pl-[18px] -ml-7 mt-8">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-900 text-sm">{t('timeline.techAssignedTitle')}</span>
                   <span className="text-xs text-slate-400 font-medium">{t('timeline.noted')}</span>
@@ -234,7 +239,10 @@ export function OrderTimeline({
               <div className="w-8 h-8 rounded-full bg-orange-100 text-orange-700 border border-orange-200 flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
-              <div className={`flex-1 ${orderStatus !== 'IN_PROGRESS' ? 'border-l-2 border-slate-200 pb-4' : 'pb-1'} pl-4 -ml-7 mt-8`}>
+              {orderStatus !== 'IN_PROGRESS' && (
+                <span className="absolute left-[15px] top-8 bottom-0 w-0.5 bg-slate-200" aria-hidden="true" />
+              )}
+              <div className={`min-w-0 flex-1 ${orderStatus !== 'IN_PROGRESS' ? 'pb-4' : 'pb-1'} pl-[18px] -ml-7 mt-8`}>
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-900 text-sm">{t('timeline.workStartedTitle')}</span>
                   <span className="text-xs text-slate-500 font-mono">{formatVietnamTime(startedAt)}</span>
@@ -249,7 +257,7 @@ export function OrderTimeline({
               <div className={`w-8 h-8 rounded-full ${orderStatus === 'COMPLETED' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200'} border flex items-center justify-center shrink-0`}>
                 {orderStatus === 'COMPLETED' ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
               </div>
-              <div className="flex-1 pb-1 pl-4 -ml-7 mt-8">
+              <div className="min-w-0 flex-1 pb-1 pl-[18px] -ml-7 mt-8">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-slate-900 text-sm">
                     {orderStatus === 'COMPLETED' ? t('timeline.completedTitle') : t('timeline.completedUnpaidTitle')}
