@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { publicApi } from '../../api/client';
@@ -130,6 +131,16 @@ export function TechnicianPublicProfilePage() {
   const [postsPageDirection, setPostsPageDirection] = useState<'next' | 'previous'>('next');
   const [photoWallPaused, setPhotoWallPaused] = useState(false);
   const photoWallPausedBeforeModal = useRef(false);
+  const photoWallDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startPage: number;
+    wasPaused: boolean;
+    isDragging: boolean;
+  } | null>(null);
+  const suppressPhotoWallClickRef = useRef(false);
+  const [photoWallDragging, setPhotoWallDragging] = useState(false);
   const [postImageIndices, setPostImageIndices] = useState<Record<number, number>>({});
 
   const cleanAlias = alias ? alias.replace(/[./]+$/, '').trim() : '';
@@ -181,6 +192,80 @@ export function TechnicianPublicProfilePage() {
     setPostsPageDirection(nextPage > postsPage ? 'next' : 'previous');
     setPhotoWallPaused(true);
     setPostsPage(nextPage);
+  };
+
+  const handlePhotoWallPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (
+      postsPageCount < 2 ||
+      event.pointerType !== 'mouse' ||
+      event.button !== 0 ||
+      (event.target instanceof Element && event.target.closest('button, a, input, textarea, select, [role="button"]'))
+    ) return;
+
+    photoWallDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startPage: postsPage,
+      wasPaused: photoWallPaused,
+      isDragging: false,
+    };
+  };
+
+  const handlePhotoWallPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = photoWallDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (!drag.isDragging) {
+      if (Math.abs(deltaX) < 8 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+      drag.isDragging = true;
+      setPhotoWallDragging(true);
+      setPhotoWallPaused(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+
+    event.preventDefault();
+  };
+
+  const finishPhotoWallDrag = (
+    event: ReactPointerEvent<HTMLDivElement>,
+    shouldChangePage: boolean,
+  ) => {
+    const drag = photoWallDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    photoWallDragRef.current = null;
+
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    const nextPage = drag.startPage + (deltaX < 0 ? 1 : -1);
+    const shouldNavigate =
+      shouldChangePage &&
+      Math.abs(deltaX) >= 56 &&
+      Math.abs(deltaX) > Math.abs(deltaY) * 1.25 &&
+      nextPage >= 0 &&
+      nextPage < postsPageCount;
+    if (!drag.isDragging && !shouldNavigate) return;
+
+    setPhotoWallDragging(false);
+    suppressPhotoWallClickRef.current = true;
+    window.setTimeout(() => {
+      suppressPhotoWallClickRef.current = false;
+    }, 0);
+
+    if (shouldNavigate) {
+      changePostsPage(nextPage);
+    } else {
+      setPhotoWallPaused(drag.wasPaused);
+    }
+  };
+
+  const handlePhotoWallPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = photoWallDragRef.current;
+    if (drag && drag.pointerId === event.pointerId && !drag.isDragging) {
+      photoWallDragRef.current = null;
+    }
   };
 
   const handlePhotoModalChange = (isOpen: boolean) => {
@@ -510,8 +595,28 @@ export function TechnicianPublicProfilePage() {
             <div
               key={postsPage}
               className={`photo-wall-viewport photo-wall-viewport-count-${visiblePosts.length} ${
+                postsPageCount > 1
+                  ? photoWallDragging
+                    ? 'cursor-grabbing select-none'
+                    : 'cursor-grab'
+                  : ''
+              } ${
                 postsPageDirection === 'next' ? 'photo-gallery-page-next' : 'photo-gallery-page-previous'
               }`}
+              onPointerDown={handlePhotoWallPointerDown}
+              onPointerMove={handlePhotoWallPointerMove}
+              onPointerUp={(event) => finishPhotoWallDrag(event, true)}
+              onPointerCancel={(event) => finishPhotoWallDrag(event, false)}
+              onPointerLeave={handlePhotoWallPointerLeave}
+              onClickCapture={(event) => {
+                if (!suppressPhotoWallClickRef.current) return;
+                event.preventDefault();
+                event.stopPropagation();
+                suppressPhotoWallClickRef.current = false;
+              }}
+              onDragStartCapture={(event) => {
+                if (postsPageCount > 1) event.preventDefault();
+              }}
             >
               <div
                 className={`photo-wall-track ${photoWallPaused ? 'photo-wall-track-paused' : ''}`}
