@@ -64,7 +64,7 @@ export function ServicesPage() {
   }, []);
 
   return (
-    <section className="border-t border-slate-200 bg-white py-16 md:py-24">
+    <section className="border-t border-slate-200 bg-white pb-16 pt-8 md:pb-24 md:pt-12">
       <div className="container">
         <ServicePackages packages={packages} loading={loading} />
       </div>
