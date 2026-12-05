@@ -11,6 +11,48 @@
   display: none;
 }
 
+.service-step-connector {
+  background-image: repeating-linear-gradient(to right, #cbd5e1 0 4px, transparent 4px 8px);
+  background-size: 8px 2px;
+  animation: service-step-dash-flow 700ms linear infinite;
+}
+
+.service-step-connector::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #f97316;
+  box-shadow: 0 0 6px rgb(249 115 22 / 45%);
+  animation: service-step-dot-flow 1.2s ease-in-out infinite;
+}
+
+@keyframes service-step-dash-flow {
+  to {
+    background-position: 8px 0;
+  }
+}
+
+@keyframes service-step-dot-flow {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scale(0.7);
+  }
+
+  15%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(18px) scale(0.7);
+  }
+}
+
 @keyframes technician-text-glow {
   0%, 100% {
     text-shadow: 0 0 0 currentColor;
@@ -79,6 +121,11 @@
   }
 
   .technician-typewriter-caret {
+    animation: none;
+  }
+
+  .service-step-connector,
+  .service-step-connector::after {
     animation: none;
   }
 }

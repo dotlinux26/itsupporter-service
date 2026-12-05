@@ -289,57 +289,76 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs relative">
-              <span className="text-lg font-black text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200/80 absolute top-5 right-5">
-                01
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center mb-4">
-                <Clock className="w-5 h-5" />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="relative">
+              <div className="relative z-10 h-full bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs">
+                <span className="text-lg font-black text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-200/80 absolute top-5 right-5">
+                  01
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center mb-4">
+                  <Clock className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step1Title')}</h3>
+                <p className="text-xs text-slate-500 leading-relaxed text-justify">
+                  {t('home.step1Desc')}
+                </p>
               </div>
-              <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step1Title')}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed text-justify">
-                {t('home.step1Desc')}
-              </p>
+              <span className="service-step-connector absolute -right-6 top-[42px] z-20 hidden h-0.5 w-6 lg:block" aria-hidden="true" />
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs relative">
-              <span className="text-lg font-black text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200/80 absolute top-5 right-5">
-                02
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-4">
-                <ShieldCheck className="w-5 h-5" />
+            <div className="relative">
+              <div className="relative z-10 h-full bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs">
+                <span className="text-lg font-black text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200/80 absolute top-5 right-5">
+                  02
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-4">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step2Title')}</h3>
+                <p className="text-xs text-slate-500 leading-relaxed text-justify">
+                  {t('home.step2Desc', { address: workshopAddress })}
+                </p>
               </div>
-              <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step2Title')}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed text-justify">
-                {t('home.step2Desc', { address: workshopAddress })}
-              </p>
+              <span
+                className="service-step-connector absolute -right-6 top-[42px] z-20 hidden h-0.5 w-6 lg:block"
+                style={{ animationDelay: '180ms' }}
+                aria-hidden="true"
+              />
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs relative">
-              <span className="text-lg font-black text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80 absolute top-5 right-5">
-                03
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
-                <Cpu className="w-5 h-5" />
+            <div className="relative">
+              <div className="relative z-10 h-full bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs">
+                <span className="text-lg font-black text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80 absolute top-5 right-5">
+                  03
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+                  <Cpu className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step3Title')}</h3>
+                <p className="text-xs text-slate-500 leading-relaxed text-justify">
+                  {t('home.step3Desc')}
+                </p>
               </div>
-              <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step3Title')}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed text-justify">
-                {t('home.step3Desc')}
-              </p>
+              <span
+                className="service-step-connector absolute -right-6 top-[42px] z-20 hidden h-0.5 w-6 lg:block"
+                style={{ animationDelay: '360ms' }}
+                aria-hidden="true"
+              />
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs relative">
-              <span className="text-lg font-black text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/80 absolute top-5 right-5">
-                04
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
-                <Gift className="w-5 h-5" />
+            <div className="relative">
+              <div className="relative z-10 h-full bg-white p-6 rounded-2xl border border-slate-200/90 shadow-2xs">
+                <span className="text-lg font-black text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/80 absolute top-5 right-5">
+                  04
+                </span>
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                  <Gift className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step4Title')}</h3>
+                <p className="text-xs text-slate-500 leading-relaxed text-justify">
+                  {t('home.step4Desc')}
+                </p>
               </div>
-              <h3 className="font-bold text-slate-900 text-base mb-1">{t('home.step4Title')}</h3>
-              <p className="text-xs text-slate-500 leading-relaxed text-justify">
-                {t('home.step4Desc')}
-              </p>
             </div>
           </div>
         </div>
