@@ -26,7 +26,6 @@
   height: 6px;
   border-radius: 9999px;
   background-color: #f97316;
-  box-shadow: 0 0 6px rgb(249 115 22 / 45%);
   animation: service-step-dot-flow 1.2s ease-in-out infinite;
 }
 
