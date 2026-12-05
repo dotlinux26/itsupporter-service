@@ -20,21 +20,22 @@ import { useSEO } from '../../hooks/useSEO';
 const HOME_GEAR_ROWS = Array.from({ length: 8 }, (_, index) => index);
 const HOME_GEAR_COLUMNS = Array.from({ length: 32 }, (_, index) => index);
 
-function HomeGearStrip({ row }: { row: number }) {
+function HomeGearStrip({ column }: { column: number }) {
   return (
-    <div className="home-gear-strip h-full w-1/2 shrink-0">
-      {HOME_GEAR_COLUMNS.map((column) => {
-        const visibilityClass =
-          column >= 20 ? 'hidden xl:block' : column >= 12 ? 'hidden sm:block' : 'block';
+    <div
+      className="home-gear-strip h-1/2 w-full shrink-0"
+      style={{ gridTemplateRows: `repeat(${HOME_GEAR_ROWS.length}, minmax(0, 1fr))` }}
+    >
+      {HOME_GEAR_ROWS.map((row) => {
         const alternate = (row + column) % 2 === 1;
         return (
           <img
-            key={column}
+            key={row}
             src="/cog-orange.svg"
             alt=""
             draggable={false}
             loading="lazy"
-            className={`home-gear-spin h-4 w-4 sm:h-5 sm:w-5 ${visibilityClass}`}
+            className="home-gear-spin h-4 w-4 sm:h-5 sm:w-5"
             style={{
               animationDelay: `-${((column + row * 3) % 8) * 1.5}s`,
               animationDirection: alternate ? 'reverse' : 'normal',
@@ -52,24 +53,25 @@ function HomeGearPattern() {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.12]"
       aria-hidden="true"
     >
-      <div
-        className="grid h-full"
-        style={{ gridTemplateRows: `repeat(${HOME_GEAR_ROWS.length}, minmax(0, 1fr))` }}
-      >
-        {HOME_GEAR_ROWS.map((row) => (
-          <div key={row} className="home-gear-row">
-            <div
-              className="home-gear-track flex h-full w-[200%]"
-              style={{
-                animationDelay: `-${row * 4}s`,
-                animationDirection: row % 2 === 1 ? 'reverse' : 'normal',
-              }}
-            >
-              <HomeGearStrip row={row} />
-              <HomeGearStrip row={row} />
+      <div className="home-gear-grid grid h-full">
+        {HOME_GEAR_COLUMNS.map((column) => {
+          const visibilityClass =
+            column >= 20 ? 'hidden xl:block' : column >= 12 ? 'hidden sm:block' : 'block';
+          return (
+            <div key={column} className={`home-gear-column ${visibilityClass}`}>
+              <div
+                className="home-gear-track flex h-[200%] w-full flex-col"
+                style={{
+                  animationDelay: `-${(column * 32) / HOME_GEAR_COLUMNS.length}s`,
+                  animationDirection: column % 2 === 1 ? 'reverse' : 'normal',
+                }}
+              >
+                <HomeGearStrip column={column} />
+                <HomeGearStrip column={column} />
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
