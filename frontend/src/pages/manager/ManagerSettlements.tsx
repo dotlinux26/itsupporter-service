@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { vi, enUS } from 'date-fns/locale';
+import { ZoomableImage } from '../../components/ImageModal';
 
 export function ManagerSettlements() {
   const { t, i18n } = useTranslation();
@@ -423,10 +424,13 @@ export function ManagerSettlements() {
                 </label>
                 {paymentModalItem.bank_qr_path ? (
                   <div className="p-3 bg-white border border-gray-200 rounded-2xl flex flex-col items-center justify-center space-y-2">
-                    <img
+                    <ZoomableImage
                       src={paymentModalItem.bank_qr_path}
-                      alt="Bank QR"
+                      alt={isEn ? 'Bank QR code' : 'Mã QR thanh toán ngân hàng'}
                       className="max-h-56 w-auto rounded-xl object-contain shadow-xs border border-gray-100"
+                      containerClassName="max-w-full"
+                      title={isEn ? 'Bank QR code' : 'Mã QR thanh toán ngân hàng'}
+                      caption={isEn ? 'Scan with banking app to transfer' : 'Quét bằng app ngân hàng để chuyển tiền'}
                     />
                     <span className="text-[11px] text-gray-400">
                       {isEn ? 'Scan with banking app to transfer' : 'Quét bằng app ngân hàng để chuyển tiền'}
