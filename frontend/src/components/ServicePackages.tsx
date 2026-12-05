@@ -52,7 +52,7 @@ export function ServicePackages({
 
   return (
     <div>
-      <div className="mx-auto mb-8 max-w-2xl text-center">
+      <div className="mx-auto mb-8 max-w-3xl text-center">
         <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
           {t('home.selectPackage')}
         </h2>
