@@ -12,12 +12,12 @@
 }
 
 .home-gear-track {
-  animation: home-gear-marquee 52s linear infinite;
+  animation: home-gear-marquee 32s linear infinite;
   will-change: transform;
 }
 
 .home-gear-spin {
-  animation: home-gear-spin 30s linear infinite;
+  animation: home-gear-spin 12s linear infinite;
 }
 
 @keyframes home-gear-marquee {

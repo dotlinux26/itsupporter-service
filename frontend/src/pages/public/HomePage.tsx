@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
-const HOME_GEAR_CELLS = Array.from({ length: 64 }, (_, index) => index);
+const HOME_GEAR_CELLS = Array.from({ length: 128 }, (_, index) => index);
 
 function HomeGearPattern() {
   return (
@@ -29,7 +29,7 @@ function HomeGearPattern() {
         {[0, 1].map((copy) => (
           <div
             key={copy}
-            className="grid h-full w-1/2 shrink-0 auto-rows-fr grid-cols-6 place-items-center sm:grid-cols-10 xl:grid-cols-16"
+            className="grid h-full w-1/2 shrink-0 auto-rows-fr grid-cols-12 place-items-center sm:grid-cols-20 xl:grid-cols-32"
           >
             {HOME_GEAR_CELLS.map((index) => {
               const alternate = index % 2 === 1;
