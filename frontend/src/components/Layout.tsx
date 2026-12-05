@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useState, useEffect, useMemo } from 'react';
 import { Avatar } from './Avatar';
 import { publicApi } from '../api/client';
-import { ArrowRight, ExternalLink, Ticket, Package, User, LogOut } from 'lucide-react';
+import { ExternalLink, Ticket, Package, User, LogOut } from 'lucide-react';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { NotificationBell } from './NotificationBell';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -198,7 +198,6 @@ export function AppHeader() {
                 to="/login"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3 py-2 font-semibold text-white shadow-sm transition hover:bg-orange-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
               >
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 {t('nav.login')}
               </NavLink>
             </div>
