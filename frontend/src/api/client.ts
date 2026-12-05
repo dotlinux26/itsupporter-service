@@ -12,22 +12,25 @@ const api = axios.create({
   timeout: 30000,
 });
 
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (token: string) => void;
-  reject: (error: Error) => void;
-}> = [];
+let refreshPromise: Promise<void> | null = null;
 
-const processQueue = (error: Error | null, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token!);
-    }
-  });
-  failedQueue = [];
-};
+function refreshSession(): Promise<void> {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
+      .then(() => undefined)
+      .catch((refreshError: unknown) => {
+        if (axios.isAxiosError(refreshError) && refreshError.response?.status === 401) {
+          window.dispatchEvent(new Event('auth:session-expired'));
+        }
+        throw refreshError;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
 
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
@@ -39,51 +42,34 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<ApiError>) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
+    const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
     const requestUrl = originalRequest?.url || '';
-    const isAuthEndpoint =
-      requestUrl.includes('/auth/me') ||
-      requestUrl.includes('/auth/refresh') ||
-      requestUrl.includes('/auth/login') ||
-      requestUrl.includes('/auth/register');
+    const publicAuthEndpoints = [
+      '/auth/login',
+      '/auth/register',
+      '/auth/refresh',
+      '/auth/forgot-password/totp',
+    ];
+    const isPublicAuthEndpoint = publicAuthEndpoints.some(
+      (endpoint) => requestUrl === endpoint || requestUrl.startsWith(`${endpoint}/`)
+    );
 
-    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            if (originalRequest.headers) {
-              originalRequest.headers.Authorization = `Bearer ${token}`;
-            }
-            return api(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true });
-        const token = response.data.data?.accessToken;
-        if (token) {
-          processQueue(null, token);
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-          }
-          return api(originalRequest);
-        }
-        throw new Error('No token in refresh response');
-      } catch (refreshError) {
-        processQueue(refreshError as Error, null);
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
+    if (
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry ||
+      isPublicAuthEndpoint
+    ) {
+      return Promise.reject(error);
     }
 
-    return Promise.reject(error);
+    originalRequest._retry = true;
+    try {
+      await refreshSession();
+      return api(originalRequest);
+    } catch (refreshError) {
+      return Promise.reject(refreshError);
+    }
   }
 );
 

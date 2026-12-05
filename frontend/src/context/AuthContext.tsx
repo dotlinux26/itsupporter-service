@@ -35,6 +35,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshUser();
   }, [refreshUser]);
 
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      setUser(null);
+      setLoading(false);
+    };
+    window.addEventListener('auth:session-expired', handleExpiredSession);
+    return () => window.removeEventListener('auth:session-expired', handleExpiredSession);
+  }, []);
+
   const login = async (email: string, password: string, rememberMe?: boolean): Promise<any> => {
     const response = await authApi.login(email, password, rememberMe);
     const resData = response.data.data;
