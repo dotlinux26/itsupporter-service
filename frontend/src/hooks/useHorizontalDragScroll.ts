@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { MouseEvent, PointerEvent, WheelEvent } from 'react';
 
-export function useHorizontalDragScroll<T extends HTMLElement>() {
+export function useHorizontalDragScroll<T extends HTMLElement>(options: { preventPageScrollAtEdges?: boolean } = {}) {
   const scrollRef = useRef<T>(null);
   const pointerDragRef = useRef<{
     pointerId: number;
@@ -55,7 +55,7 @@ export function useHorizontalDragScroll<T extends HTMLElement>() {
 
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     const nextScrollLeft = Math.min(maxScrollLeft, Math.max(0, element.scrollLeft + delta));
-    if (nextScrollLeft !== element.scrollLeft) {
+    if (nextScrollLeft !== element.scrollLeft || options.preventPageScrollAtEdges) {
       event.preventDefault();
       element.scrollLeft = nextScrollLeft;
     }
