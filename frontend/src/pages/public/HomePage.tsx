@@ -22,7 +22,7 @@ const HOME_GEAR_COLUMNS = Array.from({ length: 32 }, (_, index) => index);
 
 function HomeGearStrip({ row }: { row: number }) {
   return (
-    <div className="grid h-full w-1/2 shrink-0 grid-cols-12 place-items-center sm:grid-cols-20 xl:grid-cols-32">
+    <div className="home-gear-strip h-full w-1/2 shrink-0">
       {HOME_GEAR_COLUMNS.map((column) => {
         const visibilityClass =
           column >= 20 ? 'hidden xl:block' : column >= 12 ? 'hidden sm:block' : 'block';

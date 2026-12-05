@@ -16,6 +16,24 @@
   overflow: hidden;
 }
 
+.home-gear-strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  place-items: center;
+}
+
+@media (min-width: 640px) {
+  .home-gear-strip {
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-gear-strip {
+    grid-template-columns: repeat(32, minmax(0, 1fr));
+  }
+}
+
 .home-gear-track {
   animation: home-gear-marquee 32s linear infinite;
   will-change: transform;
