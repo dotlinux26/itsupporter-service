@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { VietQrParseResult } from 'minqr';
+import type { VietQrParseResult } from '@dotlinux26/minqr';
 import { adminApi } from '../../api/client';
 import { ZoomableImage } from '../../components/ImageModal';
 import { TurnstileWidget } from '../../components/TurnstileWidget';

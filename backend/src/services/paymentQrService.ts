@@ -1,4 +1,4 @@
-import { buildVietQrPayload, generateVietQrDataUrl, MinqrError } from 'minqr';
+import { buildVietQrPayload, generateVietQrDataUrl, MinqrError } from '@dotlinux26/minqr';
 import { getSystemSettings } from './settingsService.js';
 import { AppError } from '../utils/AppError.js';
 

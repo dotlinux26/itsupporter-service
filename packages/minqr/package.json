@@ -1,5 +1,5 @@
 {
-  "name": "minqr",
+  "name": "@dotlinux26/minqr",
   "version": "0.1.0",
   "description": "VietQR payload generation, parsing, and QR image decoding",
   "homepage": "https://itsupporter.io.vn/minqr",

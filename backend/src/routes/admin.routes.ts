@@ -10,7 +10,7 @@ import { testTelegramConnection, detectTelegramChatId } from '../services/telegr
 import { paymentQrImportRateLimiter, paymentQrTestRateLimiter, telegramRateLimiter } from '../middleware/rateLimit.js';
 import { generatePaymentQrDataUrl, normalizePaymentQrConfig } from '../services/paymentQrService.js';
 import { verifyTurnstile } from '../services/turnstileService.js';
-import { decodeQrImage, MinqrError } from 'minqr';
+import { decodeQrImage, MinqrError } from '@dotlinux26/minqr';
 
 const router = Router();
 

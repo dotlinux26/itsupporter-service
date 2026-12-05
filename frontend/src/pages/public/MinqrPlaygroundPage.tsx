@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { VietQrConfig, VietQrParseResult } from 'minqr/browser';
-import { generateVietQrDataUrl } from 'minqr/browser';
+import type { VietQrConfig, VietQrParseResult } from '@dotlinux26/minqr/browser';
+import { generateVietQrDataUrl } from '@dotlinux26/minqr/browser';
 import { AlertCircle, CheckCircle2, Download, Loader2, QrCode, ShieldCheck, Upload } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
@@ -62,7 +62,7 @@ export function MinqrPlaygroundPage() {
     setDecoding(true);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const { decodeQrImage } = await import('minqr/browser/decode');
+      const { decodeQrImage } = await import('@dotlinux26/minqr/browser/decode');
       setDecodedQr(await decodeQrImage(bytes));
     } catch (decodeError) {
       console.error('Failed to decode a QR image in the playground:', decodeError);

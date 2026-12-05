@@ -7,6 +7,12 @@ bank fields it recognizes; it does not guess unsupported formats.
 
 [Try the interactive browser playground](https://itsupporter.io.vn/minqr).
 
+## Install
+
+```sh
+npm install @dotlinux26/minqr
+```
+
 ## Node.js API
 
 ```js
@@ -15,7 +21,7 @@ import {
   decodeQrImage,
   generateVietQrDataUrl,
   parseVietQrPayload,
-} from 'minqr';
+} from '@dotlinux26/minqr';
 import { readFile } from 'node:fs/promises';
 
 const config = {
@@ -38,17 +44,17 @@ encoded image as a `Uint8Array` (including Node.js `Buffer`) and is limited to
 ## Browser API
 
 ```js
-import { decodeQrImage, generateVietQrDataUrl } from 'minqr/browser';
+import { decodeQrImage, generateVietQrDataUrl } from '@dotlinux26/minqr/browser';
 
 const result = await decodeQrImage(new Uint8Array(await imageFile.arrayBuffer()));
 const qrImage = await generateVietQrDataUrl(config, 10000, 'MINQR DEMO');
 ```
 
-For on-demand decoding, import `decodeQrImage` from `minqr/browser/decode`.
+For on-demand decoding, import `decodeQrImage` from `@dotlinux26/minqr/browser/decode`.
 
 The browser entry does not depend on Node.js APIs. ZXing's reader WASM is
 downloaded from the CDN configured by `zxing-wasm` on first use; the selected
-image bytes themselves stay in the browser and are not uploaded by `minqr`.
+image bytes themselves stay in the browser and are not uploaded by `@dotlinux26/minqr`.
 `decodeQrImage` has the same 5 MiB limit in both runtimes.
 
 The image decoder supports QR Code symbols. `parseVietQrPayload` can also be

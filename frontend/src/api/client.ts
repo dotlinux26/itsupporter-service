@@ -1,5 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import type { VietQrParseResult } from 'minqr';
+import type { VietQrParseResult } from '@dotlinux26/minqr';
 import type { ApiError } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
