@@ -52,7 +52,10 @@ function HomeGearPattern() {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.12]"
       aria-hidden="true"
     >
-      <div className="grid h-full grid-rows-4">
+      <div
+        className="grid h-full"
+        style={{ gridTemplateRows: `repeat(${HOME_GEAR_ROWS.length}, minmax(0, 1fr))` }}
+      >
         {HOME_GEAR_ROWS.map((row) => (
           <div key={row} className="home-gear-row">
             <div

@@ -146,29 +146,31 @@ export function TechnicianGrid({ technicians, loading }: TechnicianGridProps) {
                 </div>
 
                 {/* Name & Role */}
-                <h4
-                  className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow, tech.display_name_typing)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
-                  style={{
-                    color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation),
-                    ...technicianTextCustomizationStyle({
-                      fontFamily: tech.display_name_font_family,
-                      outlineColor: tech.display_name_outline_color,
-                      outlineWidth: tech.display_name_outline_width,
-                      brightness: tech.display_name_brightness,
-                      glowBlur: tech.display_name_glow_blur,
-                    }),
-                  }}
-                >
-                  {tech.display_name_typing ? <TechnicianTypewriterText text={tech.name} /> : tech.name}
-                </h4>
-                <GenerationBadge name={tech.generation_tag_name} />
-                <p className="text-slate-500 text-xs mt-1 flex items-center gap-1 font-medium">
-                  <Wrench className="w-3.5 h-3.5 text-orange-500" /> {t('home.techRoleBadge')}
-                </p>
-                <p className="text-emerald-700 text-xs mt-1 flex items-center gap-1 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  {t('home.techCompletedOrders')}: {tech.completed_orders_count ?? 0}
-                </p>
+                <div className="flex flex-col items-center gap-1">
+                  <h4
+                    className={`font-bold text-base transition-colors ${technicianNameStyleClass(tech.display_name_style, tech.display_name_color, tech.display_name_animation, tech.display_name_soft_shadow, tech.display_name_typing)} ${technicianTextCustomizationClass(tech.display_name_soft_shadow, tech.display_name_animation)}`}
+                    style={{
+                      color: technicianNameInlineColor(tech.display_name_style, tech.display_name_color, tech.display_name_animation),
+                      ...technicianTextCustomizationStyle({
+                        fontFamily: tech.display_name_font_family,
+                        outlineColor: tech.display_name_outline_color,
+                        outlineWidth: tech.display_name_outline_width,
+                        brightness: tech.display_name_brightness,
+                        glowBlur: tech.display_name_glow_blur,
+                      }),
+                    }}
+                  >
+                    {tech.display_name_typing ? <TechnicianTypewriterText text={tech.name} /> : tech.name}
+                  </h4>
+                  <GenerationBadge name={tech.generation_tag_name} />
+                  <p className="text-slate-500 text-xs flex items-center gap-1 font-medium">
+                    <Wrench className="w-3.5 h-3.5 text-orange-500" /> {t('home.techRoleBadge')}
+                  </p>
+                  <p className="text-emerald-700 text-xs flex items-center gap-1 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    {t('home.techCompletedOrders')}: {tech.completed_orders_count ?? 0}
+                  </p>
+                </div>
 
                 {/* Short Bio snippet */}
                 {tech.bio ? (
