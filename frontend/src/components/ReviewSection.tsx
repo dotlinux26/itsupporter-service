@@ -31,7 +31,7 @@ export function ReviewSection() {
     hasOverflow: reviewsHaveOverflow,
     isDragging: reviewsDragging,
     ...reviewsDragHandlers
-  } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
+  } = useHorizontalDragScroll<HTMLDivElement>();
 
   const scrollReviews = (direction: -1 | 1) => {
     const container = reviewsRef.current;
@@ -122,7 +122,7 @@ export function ReviewSection() {
               reviewsHaveOverflow
                 ? reviewsDragging
                   ? 'cursor-grabbing select-none'
-                  : 'cursor-grab active:cursor-grabbing'
+                  : 'cursor-ew-resize'
                 : ''
             }`}
             {...reviewsDragHandlers}

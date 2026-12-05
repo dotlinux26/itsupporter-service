@@ -9,6 +9,7 @@ interface ServicePackageCardProps {
   pkg: ServicePackage;
   bookingLabel: string;
   inclusiveLabel: string;
+  dragEnabled?: boolean;
 }
 
 export function getServicePackageFeatures(features?: string | string[] | null): string[] {
@@ -25,7 +26,12 @@ export function getServicePackageFeatures(features?: string | string[] | null): 
   return features.split('\n').map((feature) => feature.trim()).filter(Boolean);
 }
 
-export function ServicePackageCard({ pkg, bookingLabel, inclusiveLabel }: ServicePackageCardProps) {
+export function ServicePackageCard({
+  pkg,
+  bookingLabel,
+  inclusiveLabel,
+  dragEnabled = false,
+}: ServicePackageCardProps) {
   const { i18n, t } = useTranslation();
   const { isAuthenticated } = useAuth();
   const isEn = i18n.language?.startsWith('en');
@@ -37,7 +43,7 @@ export function ServicePackageCard({ pkg, bookingLabel, inclusiveLabel }: Servic
     : `/login?redirect=/booking&packageId=${pkg.id}`;
 
   return (
-    <article className="group relative flex h-[500px] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className={`group relative flex h-[500px] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md ${dragEnabled ? 'cursor-ew-resize active:cursor-grabbing' : ''}`}>
       <div className="relative block h-40 shrink-0 overflow-hidden bg-gradient-to-br from-orange-50 to-slate-100">
         {pkg.image ? (
           <img
@@ -102,7 +108,7 @@ export function ServicePackageCard({ pkg, bookingLabel, inclusiveLabel }: Servic
       </footer>
       <Link
         to={`/services/${pkg.id}`}
-        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500"
+        className={`absolute inset-0 z-10 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500 ${dragEnabled ? 'cursor-ew-resize active:cursor-grabbing' : ''}`}
         aria-label={isEn ? `View ${packageName} details` : `Xem chi tiết ${packageName}`}
       />
     </article>

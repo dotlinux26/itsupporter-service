@@ -17,7 +17,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
     hasOverflow: carouselHasOverflow,
     isDragging: carouselDragging,
     ...carouselDragHandlers
-  } = useHorizontalDragScroll<HTMLDivElement>({ preventPageScrollAtEdges: true });
+  } = useHorizontalDragScroll<HTMLDivElement>();
 
   const scrollPackages = (direction: -1 | 1) => {
     const carousel = carouselRef.current;
@@ -78,7 +78,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
             carouselHasOverflow
               ? carouselDragging
                 ? 'cursor-grabbing select-none'
-                : 'cursor-grab active:cursor-grabbing'
+                : 'cursor-ew-resize'
               : ''
           }`}
           {...carouselDragHandlers}
@@ -92,6 +92,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
                 pkg={pkg}
                 bookingLabel={t('packages.bookThisPackage')}
                 inclusiveLabel={t('packages.allInclusive')}
+                dragEnabled={carouselHasOverflow}
               />
             </div>
           ))}
