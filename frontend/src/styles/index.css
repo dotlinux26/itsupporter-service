@@ -521,3 +521,217 @@ img {
   .badge-unpaid { background-color: #fef3c7; color: #92400e; }
   .badge-paid { background-color: #d1fae5; color: #065f46; }
 }
+
+.order-invoice-print {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body > *:not(.order-invoice-print) {
+    display: none !important;
+  }
+
+  .order-invoice-print,
+  .order-invoice-print * {
+    visibility: visible !important;
+  }
+
+  .order-invoice-print {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #1f2937 !important;
+    font: 11pt/1.5 Arial, sans-serif !important;
+  }
+
+  .invoice-print-header,
+  .invoice-print-meta,
+  .invoice-print-parties {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .invoice-print-header {
+    align-items: flex-start;
+    padding-bottom: 18px;
+    border-bottom: 2px solid #ea580c;
+  }
+
+  .invoice-print-brand {
+    margin: 0 0 3px;
+    color: #c2410c;
+    font-size: 15pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .invoice-print-header p,
+  .invoice-print-footer p {
+    margin: 0;
+  }
+
+  .invoice-print-code {
+    text-align: right;
+  }
+
+  .invoice-print-code span,
+  .invoice-print-meta span {
+    display: block;
+    color: #6b7280;
+    font-size: 8pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .invoice-print-code strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 13pt;
+  }
+
+  .invoice-print-title {
+    margin: 26px 0 20px;
+    text-align: center;
+  }
+
+  .invoice-print-title h1 {
+    margin: 0;
+    font-size: 19pt;
+    letter-spacing: 0.08em;
+  }
+
+  .invoice-print-title p {
+    margin: 4px 0 0;
+    color: #6b7280;
+  }
+
+  .invoice-print-meta {
+    padding: 12px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #f9fafb !important;
+  }
+
+  .invoice-print-meta strong {
+    display: block;
+    margin-top: 3px;
+  }
+
+  .invoice-print-parties {
+    margin: 22px 0;
+  }
+
+  .invoice-print-parties > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .invoice-print-parties h2,
+  .invoice-print-notes h2 {
+    margin: 0 0 8px;
+    color: #6b7280;
+    font-size: 8pt;
+    letter-spacing: 0.08em;
+  }
+
+  .invoice-print-parties p,
+  .invoice-print-notes p {
+    margin: 3px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .invoice-print-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .invoice-print-table th,
+  .invoice-print-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+  }
+
+  .invoice-print-table th:last-child,
+  .invoice-print-table td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .invoice-print-table th {
+    border-top: 1px solid #e5e7eb;
+    background: #f9fafb !important;
+    color: #4b5563;
+    font-size: 8pt;
+    text-transform: uppercase;
+  }
+
+  .invoice-print-total td {
+    border-top: 2px solid #9ca3af;
+    border-bottom: 0;
+    color: #111827;
+    font-size: 12pt;
+    font-weight: 700;
+  }
+
+  .invoice-print-payment {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+  }
+
+  .invoice-print-notes {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .invoice-print-footer {
+    margin-top: 34px;
+    text-align: center;
+  }
+
+  .invoice-print-footer p + p {
+    margin-top: 4px;
+    color: #6b7280;
+    font-size: 8pt;
+  }
+
+  .invoice-print-footer > div {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 32px;
+    color: #4b5563;
+    font-size: 9pt;
+  }
+
+  .invoice-print-header,
+  .invoice-print-meta,
+  .invoice-print-parties,
+  .invoice-print-payment,
+  .invoice-print-notes,
+  .invoice-print-footer {
+    break-inside: avoid;
+  }
+}

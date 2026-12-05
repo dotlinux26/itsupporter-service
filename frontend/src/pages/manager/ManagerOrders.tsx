@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { managerApi, publicApi, orderApi } from '../../api/client';
 import { Avatar } from '../../components/Avatar';
@@ -25,7 +26,8 @@ import {
   Mail,
   MapPin,
   Tag,
-  ExternalLink,
+  Eye,
+  Printer,
 } from 'lucide-react';
 
 export function ManagerOrders() {
@@ -187,6 +189,9 @@ export function ManagerOrders() {
         try {
           await managerApi.updateOrderStatus(order.id, nextStatus, undefined, confirmText);
           setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status: nextStatus } : o)));
+          setSelectedOrderDetail((prev: any) => (
+            prev?.id === order.id ? { ...prev, status: nextStatus } : prev
+          ));
           showFeedback('success', t('orders.statusUpdated', 'Đã cập nhật trạng thái đơn hàng.'));
           setDoubleCheckConfig(null);
         } catch (err: any) {
@@ -212,6 +217,9 @@ export function ManagerOrders() {
       await managerApi.updateOrderPayment(order.id, note.trim());
       showFeedback('success', isEn ? 'Payment marked as received.' : 'Đã xác nhận đơn hàng thu tiền.');
       await loadOrders();
+      if (selectedOrderDetail?.id === order.id) {
+        await openOrderDetail(order.id);
+      }
     } catch (err: any) {
       showFeedback('error', err.response?.data?.message || (isEn ? 'Failed to confirm payment.' : 'Không thể xác nhận thanh toán.'));
     }
@@ -262,6 +270,7 @@ export function ManagerOrders() {
           );
           setAssignModalOrder(null);
           setDoubleCheckConfig(null);
+          await openOrderDetail(assignModalOrder.id);
         } catch (err: any) {
           showFeedback('error', err.response?.data?.message || t('manager.assignFail', 'Phân công kỹ thuật viên thất bại.'));
         } finally {
@@ -485,8 +494,7 @@ export function ManagerOrders() {
                   <th className="py-3 px-4">{t('orders.servicePackage')}</th>
                   <th className="py-3 px-4">{t('orders.scheduledTime')}</th>
                   <th className="py-3 px-4">{t('orders.status')}</th>
-                  <th className="py-3 px-4">{t('orders.payment')}</th>
-                  <th className="py-3 px-4 text-right">{isEn ? 'Assignment / Action' : 'Phân công / Thao tác'}</th>
+                  <th className="py-3 px-4 text-right">{isEn ? 'Details' : 'Chi tiết'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 text-xs">
@@ -494,15 +502,7 @@ export function ManagerOrders() {
                   <tr key={order.id} className="hover:bg-orange-50/20 transition-colors">
                     {/* Code */}
                     <td className="py-3.5 px-4 font-mono font-bold">
-                      <button
-                        type="button"
-                        onClick={() => openOrderDetail(order.id)}
-                        className="text-primary hover:underline hover:text-primary-hover inline-flex items-center gap-1 group font-mono font-bold"
-                        title={isEn ? 'View invoice & full details' : 'Xem hóa đơn & chi tiết đơn hàng'}
-                      >
-                        <span>{order.code}</span>
-                        <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </button>
+                      <span className="text-orange-600">{order.code}</span>
                     </td>
 
                     {/* Customer */}
@@ -515,20 +515,14 @@ export function ManagerOrders() {
 
                     {/* Technician */}
                     <td className="py-3.5 px-4">
-                      {order.technician_name ? (
-                        <span className="font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 inline-flex items-center gap-1">
-                          <Wrench className="w-3 h-3 text-amber-600" />
-                          {order.technician_name}
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => openAssignModal(order)}
-                          className="text-xs text-orange-600 hover:text-orange-700 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200 font-semibold"
-                        >
-                          + {t('manager.assignTech')}
-                        </button>
-                      )}
+                      <span className={`inline-flex max-w-48 items-center gap-1.5 truncate ${
+                        order.technician_name ? 'font-medium text-gray-700' : 'text-gray-400'
+                      }`}>
+                        <Wrench className={`h-3.5 w-3.5 shrink-0 ${
+                          order.technician_name ? 'text-amber-600' : 'text-gray-300'
+                        }`} aria-hidden="true" />
+                        {order.technician_name || (isEn ? 'Unassigned' : 'Chưa phân công')}
+                      </span>
                     </td>
 
                     {/* Package */}
@@ -547,81 +541,45 @@ export function ManagerOrders() {
                       <span className="text-[11px] text-gray-400 block">{order.scheduled_start}</span>
                     </td>
 
-                    {/* Status dropdown */}
+                    {/* Status summary */}
                     <td className="py-3.5 px-4">
-                      <select
-                        value={order.status}
-                        onChange={(e) => handleStatusChangeRequest(order, e.target.value)}
-                        className={`text-[11px] font-semibold px-2 py-1 rounded-lg border appearance-none cursor-pointer transition ${
-                          order.status === 'COMPLETED_UNPAID'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
-                            : order.status === 'COMPLETED'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : order.status === 'IN_PROGRESS'
-                            ? 'bg-blue-50 text-blue-700 border-blue-200'
-                            : order.status === 'CONFIRMED'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : order.status === 'CANCELLED'
-                            ? 'bg-rose-50 text-rose-700 border-rose-200'
-                            : 'bg-yellow-50 text-yellow-700 border-yellow-200'
-                        }`}
-                        disabled={order.status === 'COMPLETED_UNPAID'}
-                      >
-                        <option value="PENDING">{t('status.pending')}</option>
-                        <option value="CONFIRMED">{t('status.confirmed')}</option>
-                        <option value="IN_PROGRESS">{t('status.in_progress')}</option>
-                        <option value="COMPLETED_UNPAID" disabled>{t('status.completed_unpaid')}</option>
-                        <option value="COMPLETED">{t('status.completed')}</option>
-                        <option value="CANCELLED">{t('status.cancelled')}</option>
-                      </select>
-                    </td>
-
-                    {/* Payment status */}
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
-                          order.payment_status === 'PAID'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : 'bg-gray-100 text-gray-600 border-gray-200'
-                        }`}
-                      >
-                        {order.payment_status === 'PAID' && <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />}
-                        {order.payment_status === 'PAID' ? (isEn ? 'Paid' : 'Đã thu') : (isEn ? 'Unpaid' : 'Chưa thu')}
-                      </span>
-                      {order.payment_status === 'UNPAID' && ['COMPLETED', 'COMPLETED_UNPAID'].includes(order.status) && (
-                        <button
-                          type="button"
-                          onClick={() => handleConfirmPayment(order)}
-                          className="mt-1 block text-[10px] font-semibold text-emerald-700 hover:text-emerald-800 underline"
+                      <div className="space-y-1">
+                        <span
+                          className={`inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-semibold border ${
+                            order.status === 'COMPLETED_UNPAID'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : order.status === 'COMPLETED'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : order.status === 'IN_PROGRESS'
+                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              : order.status === 'CONFIRMED'
+                              ? 'bg-amber-50 text-amber-700 border-amber-200'
+                              : order.status === 'CANCELLED'
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-yellow-50 text-yellow-700 border-yellow-200'
+                          }`}
                         >
-                          {order.status === 'COMPLETED_UNPAID'
-                            ? (isEn ? 'Receive & finalize' : 'Thu tiền & hoàn tất')
-                            : (isEn ? 'Confirm received' : 'Xác nhận đã thu')}
-                        </button>
-                      )}
-                    </td>
-
-                    {/* Actions */}
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openOrderDetail(order.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition shadow-sm"
-                          title={isEn ? 'View invoice & full details' : 'Xem chi tiết & hóa đơn'}
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>{isEn ? 'Invoice' : 'Hóa đơn'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openAssignModal(order)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition"
-                        >
-                          <UserCheck className="w-3.5 h-3.5" />
-                          <span>{order.technician_id ? t('manager.reassignTech') : t('manager.assignTech')}</span>
-                        </button>
+                          {t(`status.${String(order.status).toLowerCase()}`, { defaultValue: order.status })}
+                        </span>
+                        <span className={`block text-[10px] font-medium ${
+                          order.payment_status === 'PAID' ? 'text-emerald-700' : 'text-gray-500'
+                        }`}>
+                          {order.payment_status === 'PAID' ? (isEn ? 'Paid' : 'Đã thu') : (isEn ? 'Unpaid' : 'Chưa thu')}
+                        </span>
                       </div>
+                    </td>
+
+                    {/* Details */}
+                    <td className="py-3.5 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => openOrderDetail(order.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                        aria-label={isEn ? `View details for order ${order.code}` : `Xem chi tiết đơn ${order.code}`}
+                      >
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        {isEn ? 'Details' : 'Chi tiết'}
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -784,7 +742,7 @@ export function ManagerOrders() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-bold text-gray-900 text-base">
-                      {isEn ? 'Order Invoice & Full Details' : 'Hóa đơn & Chi tiết toàn bộ đơn hàng'}
+                      {isEn ? 'Order details' : 'Chi tiết đơn hàng'}
                     </h3>
                     {selectedOrderDetail && (
                       <span className="font-mono text-xs font-bold text-primary bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md">
@@ -793,7 +751,7 @@ export function ManagerOrders() {
                     )}
                   </div>
                   <p className="text-xs text-gray-500">
-                    IT Supporter • {isEn ? 'Full Transparency Service Invoice' : 'Chứng từ minh bạch dịch vụ'}
+                    {isEn ? 'Order information and management actions' : 'Thông tin và thao tác quản lý đơn'}
                   </p>
                 </div>
               </div>
@@ -822,40 +780,67 @@ export function ManagerOrders() {
                 <>
                   {/* Status Banner */}
                   <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-gray-50 rounded-xl border border-gray-200">
-                    <div>
-                      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider block">
-                        {isEn ? 'Status & Payment' : 'Trạng thái & Thanh toán'}
-                      </span>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                    <div className="flex flex-wrap items-center gap-4">
+                      <div className="space-y-1">
+                        <label htmlFor="order-detail-status" className="block text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                          {isEn ? 'Order status' : 'Trạng thái đơn'}
+                        </label>
+                        <select
+                          id="order-detail-status"
+                          value={selectedOrderDetail.status}
+                          onChange={(event) => handleStatusChangeRequest(selectedOrderDetail, event.target.value)}
+                          disabled={selectedOrderDetail.status === 'COMPLETED_UNPAID'}
+                          className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-70 ${
                             selectedOrderDetail.status === 'COMPLETED_UNPAID'
-                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              ? 'border-amber-200 bg-amber-50 text-amber-800'
                               : selectedOrderDetail.status === 'COMPLETED'
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                               : selectedOrderDetail.status === 'IN_PROGRESS'
-                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              ? 'border-blue-200 bg-blue-50 text-blue-700'
                               : selectedOrderDetail.status === 'CONFIRMED'
-                              ? 'bg-amber-50 text-amber-700 border-amber-200'
+                              ? 'border-amber-200 bg-amber-50 text-amber-700'
                               : selectedOrderDetail.status === 'CANCELLED'
-                              ? 'bg-rose-50 text-rose-700 border-rose-200'
-                              : 'bg-yellow-50 text-yellow-700 border-yellow-200'
+                              ? 'border-rose-200 bg-rose-50 text-rose-700'
+                              : 'border-yellow-200 bg-yellow-50 text-yellow-700'
                           }`}
                         >
-                          {t(`status.${String(selectedOrderDetail.status).toLowerCase()}`, { defaultValue: selectedOrderDetail.status })}
+                          <option value="PENDING">{t('status.pending')}</option>
+                          <option value="CONFIRMED">{t('status.confirmed')}</option>
+                          <option value="IN_PROGRESS">{t('status.in_progress')}</option>
+                          <option value="COMPLETED_UNPAID" disabled>{t('status.completed_unpaid')}</option>
+                          <option value="COMPLETED">{t('status.completed')}</option>
+                          <option value="CANCELLED">{t('status.cancelled')}</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <span className="block text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                          {isEn ? 'Payment' : 'Thanh toán'}
                         </span>
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-                            selectedOrderDetail.payment_status === 'PAID'
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                              : 'bg-gray-100 text-gray-700 border-gray-200'
-                          }`}
-                        >
-                          {selectedOrderDetail.payment_status === 'PAID' && <CheckCircle2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />}
-                          {selectedOrderDetail.payment_status === 'PAID'
-                            ? (isEn ? 'Paid' : 'Đã thanh toán')
-                            : (isEn ? 'Unpaid' : 'Chưa thu tiền')}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${
+                              selectedOrderDetail.payment_status === 'PAID'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-gray-100 text-gray-700 border-gray-200'
+                            }`}
+                          >
+                            {selectedOrderDetail.payment_status === 'PAID' && <CheckCircle2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />}
+                            {selectedOrderDetail.payment_status === 'PAID'
+                              ? (isEn ? 'Paid' : 'Đã thanh toán')
+                              : (isEn ? 'Unpaid' : 'Chưa thu tiền')}
+                          </span>
+                          {selectedOrderDetail.payment_status === 'UNPAID' && ['COMPLETED', 'COMPLETED_UNPAID'].includes(selectedOrderDetail.status) && (
+                            <button
+                              type="button"
+                              onClick={() => handleConfirmPayment(selectedOrderDetail)}
+                              className="text-xs font-semibold text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-800"
+                            >
+                              {selectedOrderDetail.status === 'COMPLETED_UNPAID'
+                                ? (isEn ? 'Receive & finalize' : 'Thu tiền & hoàn tất')
+                                : (isEn ? 'Confirm received' : 'Xác nhận đã thu')}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
 
@@ -987,9 +972,21 @@ export function ManagerOrders() {
 
                     {/* Technician Info */}
                     <div className="p-4 border border-gray-200 rounded-xl bg-gray-50/50 space-y-2">
-                      <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">
-                        {isEn ? 'Assigned Technician' : 'Kỹ thuật viên phụ trách'}
-                      </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                          {isEn ? 'Assigned Technician' : 'Kỹ thuật viên phụ trách'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => openAssignModal(selectedOrderDetail)}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-orange-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-orange-700 transition hover:bg-orange-50"
+                        >
+                          <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                          {selectedOrderDetail.technician_id
+                            ? (isEn ? 'Change' : 'Đổi KTV')
+                            : (isEn ? 'Assign' : 'Phân công')}
+                        </button>
+                      </div>
                       {selectedOrderDetail.technician_name ? (
                         <div>
                           <div className="flex items-center gap-2 mb-2">
@@ -1050,15 +1047,16 @@ export function ManagerOrders() {
             {/* Modal Footer */}
             <div className="flex items-center justify-between px-6 py-3.5 border-t border-gray-100 bg-gray-50/50">
               <span className="text-[11px] text-gray-400">
-                IT Supporter Service Management v2.0
+                {isEn ? 'Service order record' : 'Phiếu thông tin dịch vụ'}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 rounded-xl transition shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
                 >
-                  {isEn ? 'Print / Export' : 'In / Lưu chứng từ'}
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isEn ? 'Print service record' : 'In phiếu dịch vụ'}
                 </button>
                 <button
                   type="button"
@@ -1074,6 +1072,137 @@ export function ManagerOrders() {
             </div>
           </div>
         </div>
+      )}
+
+      {selectedOrderDetail && createPortal(
+        <article className="order-invoice-print" aria-label={isEn ? 'Printable service order' : 'Phiếu dịch vụ để in'}>
+          <header className="invoice-print-header">
+            <div>
+              <p className="invoice-print-brand">IT SUPPORTER</p>
+              <p>{isEn ? 'Technical support services' : 'Dịch vụ hỗ trợ kỹ thuật'}</p>
+            </div>
+            <div className="invoice-print-code">
+              <span>{isEn ? 'ORDER CODE' : 'MÃ ĐƠN HÀNG'}</span>
+              <strong>{selectedOrderDetail.code}</strong>
+            </div>
+          </header>
+
+          <section className="invoice-print-title">
+            <h1>{isEn ? 'SERVICE ORDER' : 'PHIẾU DỊCH VỤ'}</h1>
+            <p>{isEn ? 'Service and payment summary' : 'Thông tin dịch vụ và thanh toán'}</p>
+          </section>
+
+          <section className="invoice-print-meta">
+            <div>
+              <span>{isEn ? 'Issued' : 'Ngày lập'}</span>
+              <strong>{new Date().toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}</strong>
+            </div>
+            <div>
+              <span>{isEn ? 'Appointment' : 'Lịch hẹn'}</span>
+              <strong>
+                {new Date(selectedOrderDetail.scheduled_date).toLocaleDateString(isEn ? 'en-US' : 'vi-VN')}
+                {selectedOrderDetail.scheduled_start ? ` · ${selectedOrderDetail.scheduled_start}` : ''}
+              </strong>
+            </div>
+            <div>
+              <span>{isEn ? 'Order status' : 'Trạng thái đơn'}</span>
+              <strong>{t(`status.${String(selectedOrderDetail.status).toLowerCase()}`, { defaultValue: selectedOrderDetail.status })}</strong>
+            </div>
+          </section>
+
+          <section className="invoice-print-parties">
+            <div>
+              <h2>{isEn ? 'CUSTOMER' : 'KHÁCH HÀNG'}</h2>
+              <strong>{selectedOrderDetail.customer_name}</strong>
+              {selectedOrderDetail.customer_phone && <p>{selectedOrderDetail.customer_phone}</p>}
+              {selectedOrderDetail.customer_email && <p>{selectedOrderDetail.customer_email}</p>}
+              {selectedOrderDetail.location && <p>{selectedOrderDetail.location}</p>}
+            </div>
+            <div>
+              <h2>{isEn ? 'TECHNICIAN' : 'KỸ THUẬT VIÊN'}</h2>
+              <strong>{selectedOrderDetail.technician_name || (isEn ? 'Not assigned' : 'Chưa phân công')}</strong>
+              {selectedOrderDetail.technician_phone && <p>{selectedOrderDetail.technician_phone}</p>}
+            </div>
+          </section>
+
+          <table className="invoice-print-table">
+            <thead>
+              <tr>
+                <th>{isEn ? 'Description' : 'Nội dung'}</th>
+                <th>{isEn ? 'Amount' : 'Thành tiền'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{selectedOrderDetail.package_name}</td>
+                <td>
+                  {(selectedOrderDetail.package_price ?? selectedOrderDetail.price ?? 0).toLocaleString(isEn ? 'en-US' : 'vi-VN')}
+                  {' '}{isEn ? 'VND' : 'đ'}
+                </td>
+              </tr>
+              {Number(selectedOrderDetail.discount_amount) > 0 && (
+                <tr>
+                  <td>
+                    {isEn ? 'Discount' : 'Giảm giá'}
+                    {selectedOrderDetail.voucher_code ? ` (${selectedOrderDetail.voucher_code})` : ''}
+                  </td>
+                  <td>
+                    -{Number(selectedOrderDetail.discount_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN')}
+                    {' '}{isEn ? 'VND' : 'đ'}
+                  </td>
+                </tr>
+              )}
+              {Number(selectedOrderDetail.penalty_amount) > 0 && (
+                <tr>
+                  <td>{isEn ? 'Additional fee' : 'Phụ phí phát sinh'}</td>
+                  <td>
+                    +{Number(selectedOrderDetail.penalty_amount).toLocaleString(isEn ? 'en-US' : 'vi-VN')}
+                    {' '}{isEn ? 'VND' : 'đ'}
+                  </td>
+                </tr>
+              )}
+              <tr className="invoice-print-total">
+                <td>{isEn ? 'TOTAL' : 'TỔNG CỘNG'}</td>
+                <td>
+                  {(selectedOrderDetail.final_amount ?? selectedOrderDetail.price ?? 0).toLocaleString(isEn ? 'en-US' : 'vi-VN')}
+                  {' '}{isEn ? 'VND' : 'đ'}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <section className="invoice-print-payment">
+            <span>{isEn ? 'Payment status' : 'Trạng thái thanh toán'}</span>
+            <strong>
+              {selectedOrderDetail.payment_status === 'PAID'
+                ? (isEn ? 'PAID' : 'ĐÃ THANH TOÁN')
+                : (isEn ? 'UNPAID' : 'CHƯA THANH TOÁN')}
+              {selectedOrderDetail.payment_method ? ` · ${selectedOrderDetail.payment_method}` : ''}
+            </strong>
+          </section>
+
+          {(selectedOrderDetail.note || selectedOrderDetail.completion_notes) && (
+            <section className="invoice-print-notes">
+              <h2>{isEn ? 'NOTES' : 'GHI CHÚ'}</h2>
+              {selectedOrderDetail.note && <p>{selectedOrderDetail.note}</p>}
+              {selectedOrderDetail.completion_notes && <p>{selectedOrderDetail.completion_notes}</p>}
+            </section>
+          )}
+
+          <footer className="invoice-print-footer">
+            <p>{isEn ? 'Thank you for choosing IT Supporter.' : 'Cảm ơn Quý khách đã tin tưởng IT Supporter.'}</p>
+            <p>
+              {isEn
+                ? 'This service record is not a VAT tax invoice.'
+                : 'Phiếu dịch vụ này không thay thế hóa đơn giá trị gia tăng.'}
+            </p>
+            <div>
+              <span>{isEn ? 'Customer signature' : 'Khách hàng xác nhận'}</span>
+              <span>{isEn ? 'Service provider' : 'Đại diện dịch vụ'}</span>
+            </div>
+          </footer>
+        </article>,
+        document.body,
       )}
 
       {/* DOUBLE CHECK CONFIRMATION MODAL */}
