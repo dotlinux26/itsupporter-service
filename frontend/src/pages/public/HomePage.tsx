@@ -17,37 +17,54 @@ import {
 } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 
-const HOME_GEAR_CELLS = Array.from({ length: 128 }, (_, index) => index);
+const HOME_GEAR_ROWS = Array.from({ length: 4 }, (_, index) => index);
+const HOME_GEAR_COLUMNS = Array.from({ length: 32 }, (_, index) => index);
+
+function HomeGearStrip({ row }: { row: number }) {
+  return (
+    <div className="grid h-full w-1/2 shrink-0 grid-cols-12 place-items-center sm:grid-cols-20 xl:grid-cols-32">
+      {HOME_GEAR_COLUMNS.map((column) => {
+        const visibilityClass =
+          column >= 20 ? 'hidden xl:block' : column >= 12 ? 'hidden sm:block' : 'block';
+        const alternate = (row + column) % 2 === 1;
+        return (
+          <img
+            key={column}
+            src="/cog-orange.svg"
+            alt=""
+            draggable={false}
+            loading="lazy"
+            className={`home-gear-spin h-4 w-4 sm:h-5 sm:w-5 ${visibilityClass}`}
+            style={{
+              animationDelay: `-${((column + row * 3) % 8) * 1.5}s`,
+              animationDirection: alternate ? 'reverse' : 'normal',
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
 
 function HomeGearPattern() {
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.06]"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-[0.12]"
       aria-hidden="true"
     >
-      <div className="home-gear-track flex h-full w-[200%]">
-        {[0, 1].map((copy) => (
-          <div
-            key={copy}
-            className="grid h-full w-1/2 shrink-0 auto-rows-fr grid-cols-12 place-items-center sm:grid-cols-20 xl:grid-cols-32"
-          >
-            {HOME_GEAR_CELLS.map((index) => {
-              const alternate = index % 2 === 1;
-              return (
-                <img
-                  key={index}
-                  src="/cog-orange.svg"
-                  alt=""
-                  draggable={false}
-                  loading="lazy"
-                  className="home-gear-spin h-4 w-4 sm:h-5 sm:w-5"
-                  style={{
-                    animationDelay: `-${(index % 8) * 1.5}s`,
-                    animationDirection: alternate ? 'reverse' : 'normal',
-                  }}
-                />
-              );
-            })}
+      <div className="grid h-full grid-rows-4">
+        {HOME_GEAR_ROWS.map((row) => (
+          <div key={row} className="home-gear-row">
+            <div
+              className="home-gear-track flex h-full w-[200%]"
+              style={{
+                animationDelay: `-${row * 6}s`,
+                animationDirection: row % 2 === 1 ? 'reverse' : 'normal',
+              }}
+            >
+              <HomeGearStrip row={row} />
+              <HomeGearStrip row={row} />
+            </div>
           </div>
         ))}
       </div>

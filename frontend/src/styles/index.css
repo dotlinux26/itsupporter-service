@@ -11,13 +11,18 @@
   display: none;
 }
 
+.home-gear-row {
+  min-width: 0;
+  overflow: hidden;
+}
+
 .home-gear-track {
   animation: home-gear-marquee 32s linear infinite;
   will-change: transform;
 }
 
 .home-gear-spin {
-  animation: home-gear-spin 12s linear infinite;
+  animation: home-gear-spin 8s linear infinite;
 }
 
 @keyframes home-gear-marquee {
