@@ -120,6 +120,26 @@ export const telegramRateLimiter = rateLimit({
   },
 });
 
+export const paymentQrTestRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const user = (req as any).user;
+    return user?.id ? `payment_qr_test_admin_${user.id}` : `payment_qr_test_ip_${req.ip || 'unknown'}`;
+  },
+  message: (_req: Request, res: Response) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'RATE_LIMITED',
+        message: 'Bạn đã thử tạo QR quá nhiều lần. Vui lòng chờ 1 phút rồi thử lại.',
+      },
+    });
+  },
+});
+
 /**
  * Rate limit gắt gao cho form Cứu trợ tài khoản Helpdesk (1 IP không quá 2 lần trong 1 giờ)
  */

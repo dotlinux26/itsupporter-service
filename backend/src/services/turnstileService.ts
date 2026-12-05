@@ -6,14 +6,15 @@ export async function verifyTurnstile(
   token?: string | null,
   clientIp?: string,
   expectedAction = 'booking',
-  requireAction = false
+  requireAction = false,
+  force = false
 ): Promise<{ success: boolean; error?: string }> {
   const settings = getSystemSettings();
   const enabled = settings.turnstileEnabled ?? config.turnstile.enabled;
   const secret = settings.turnstileSecret || config.turnstile.secret;
 
   // Nếu Turnstile bị tắt hoặc chưa cấu hình secret -> tự động bypass
-  if (!enabled || !secret) {
+  if ((!enabled && !force) || !secret) {
     return { success: true };
   }
 

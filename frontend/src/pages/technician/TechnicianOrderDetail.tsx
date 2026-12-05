@@ -852,10 +852,10 @@ export function TechnicianOrderDetail() {
         </div>
 
         <div className="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-gray-300">
-          {bankQrUrl ? (
+          {order.payment_qr_data_url || bankQrUrl ? (
             <div className="inline-block p-4 bg-white rounded-xl shadow-sm border border-border">
               <ZoomableImage
-                src={bankQrUrl}
+                src={order.payment_qr_data_url || bankQrUrl}
                 alt="QR"
                 className="w-56 h-56 mx-auto object-contain rounded-lg transition-transform"
                 title={t('technician.detail.transferQrTitle')}

@@ -38,6 +38,9 @@ export interface SystemSettings {
   turnstileEnabled: boolean;
   turnstileSiteKey: string;
   turnstileSecret: string;
+  paymentBankBin: string;
+  paymentAccountNumber: string;
+  paymentAccountName: string;
   telegramEnabled: boolean;
   telegramBotToken: string;
   telegramChatId: string;
@@ -108,6 +111,9 @@ export function getSystemSettings(): SystemSettings {
     turnstileEnabled: getVal('turnstile_enabled', String(config.turnstile.enabled)) === 'true',
     turnstileSiteKey: getVal('turnstile_site_key', config.turnstile.siteKey),
     turnstileSecret: getVal('turnstile_secret', config.turnstile.secret),
+    paymentBankBin: getVal('payment_bank_bin', ''),
+    paymentAccountNumber: getVal('payment_account_number', ''),
+    paymentAccountName: getVal('payment_account_name', ''),
     telegramEnabled: getVal('telegram_enabled', String(config.telegram.enabled)) === 'true',
     telegramBotToken: getVal('telegram_bot_token', config.telegram.botToken),
     telegramChatId: getVal('telegram_chat_id', config.telegram.chatId),

@@ -374,7 +374,7 @@ export function OrderDetailPage() {
       </div>
 
       {/* Payment QR Section if available and not PAID */}
-      {order.payment_qr_path && order.payment_status !== 'PAID' && (
+      {(order.payment_qr_data_url || order.payment_qr_path) && order.payment_status !== 'PAID' && (
         <div className="card p-4 sm:p-6 mb-4 sm:mb-6">
           <div className="flex items-center gap-2 mb-4">
             <QrCode className="w-5 h-5 text-orange-600" />
@@ -383,7 +383,7 @@ export function OrderDetailPage() {
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="flex flex-col items-center">
               <ZoomableImage
-                src={order.payment_qr_path}
+                src={order.payment_qr_data_url || order.payment_qr_path}
                 alt="QR"
                 className="w-48 h-48 object-contain rounded-xl border border-slate-200 shadow-xs bg-white p-2"
                 title={t('orders.bankPaymentQR')}

@@ -6,6 +6,7 @@ import { getDb } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import type { OrderRow } from '../models/index.js';
 import { getRunBalance } from '../services/financeService.js';
+import { getOrderPaymentQr } from '../services/paymentQrService.js';
 import { findOrderById } from '../repositories/orderRepository.js';
 
 const router = Router();
@@ -197,7 +198,7 @@ router.get('/orders', authenticate, requireRole('TECHNICIAN'), (req, res, next) 
 });
 
 // Technician: GET /orders/:id/detail
-router.get('/orders/:id', authenticate, requireRole('TECHNICIAN', 'MANAGER', 'ADMIN'), (req, res, next) => {
+router.get('/orders/:id', authenticate, requireRole('TECHNICIAN', 'MANAGER', 'ADMIN'), async (req, res, next) => {
   try {
     const user = getAuthUser(req)!;
     const id = Number(req.params.id);
@@ -206,7 +207,10 @@ router.get('/orders/:id', authenticate, requireRole('TECHNICIAN', 'MANAGER', 'AD
     if (order.technician_id && order.technician_id !== user.id && !['MANAGER', 'ADMIN'].includes(user.role)) {
       throw new AppError('FORBIDDEN', 'Bạn không được phân công đơn này.', 403);
     }
-    res.json({ data: order });
+    const paymentQr = order.payment_status !== 'PAID' && Number(order.final_amount) > 0
+      ? await getOrderPaymentQr(order.code, Number(order.final_amount))
+      : null;
+    res.json({ data: { ...order, payment_qr_data_url: paymentQr } });
   } catch (err) { next(err); }
 });
 

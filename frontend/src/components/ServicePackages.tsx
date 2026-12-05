@@ -29,8 +29,11 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
   if (loading) {
     return (
       <div className="mx-auto flex w-full max-w-full gap-6 overflow-hidden">
-        {[1, 2].map((i) => (
-          <div key={i} className="h-[500px] w-full max-w-[390px] shrink-0 animate-pulse rounded-2xl bg-slate-100" />
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="h-[500px] w-full max-w-[390px] shrink-0 animate-pulse rounded-2xl bg-slate-100 sm:w-[calc(50%_-_0.75rem)] xl:w-[calc(33.333333%_-_1rem)]"
+          />
         ))}
       </div>
     );
@@ -71,7 +74,7 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
 
         <div
           ref={setCarouselRef}
-          className={`no-scrollbar flex w-fit max-w-full touch-pan-x overscroll-contain gap-6 overflow-x-auto pb-3 ${
+          className={`no-scrollbar flex w-full max-w-full touch-pan-x overscroll-contain gap-6 overflow-x-auto pb-3 ${
             carouselHasOverflow
               ? carouselDragging
                 ? 'cursor-grabbing select-none'
@@ -81,7 +84,10 @@ export function ServicePackages({ packages, loading }: ServicePackagesProps) {
           {...carouselDragHandlers}
         >
           {packages.map((pkg) => (
-            <div key={pkg.id} className="w-[calc(100vw-3rem)] max-w-[390px] shrink-0">
+            <div
+              key={pkg.id}
+              className="w-full max-w-[390px] shrink-0 sm:w-[calc(50%_-_0.75rem)] xl:w-[calc(33.333333%_-_1rem)]"
+            >
               <ServicePackageCard
                 pkg={pkg}
                 bookingLabel={t('packages.bookThisPackage')}

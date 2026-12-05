@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import type { Request } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -18,6 +19,25 @@ import { accountRecoveryRateLimiter } from '../middleware/rateLimit.js';
 import { verifyTurnstile } from '../services/turnstileService.js';
 
 const router = Router();
+
+function getPublicPagination(req: Request): { limit: number; offset: number } {
+  const parseInteger = (value: unknown, fallback: number, min: number, max: number, name: string) => {
+    if (value === undefined) return fallback;
+    if (typeof value !== 'string' || !/^\d+$/.test(value)) {
+      throw new AppError('VALIDATION_ERROR', `Tham số ${name} không hợp lệ.`, 400);
+    }
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) {
+      throw new AppError('VALIDATION_ERROR', `Tham số ${name} phải từ ${min} đến ${max}.`, 400);
+    }
+    return parsed;
+  };
+
+  return {
+    limit: parseInteger(req.query.limit, 10, 1, 50, 'limit'),
+    offset: parseInteger(req.query.offset, 0, 0, 100000, 'offset'),
+  };
+}
 
 
 // GET /api/public/info - Thông tin đội IT Supporter HaUI & địa chỉ phòng làm việc tiếp nhận máy
@@ -379,8 +399,7 @@ router.get('/technicians/profile/:aliasOrId', (req, res, next) => {
 router.get('/orders', (req, res, next) => {
   try {
     const db = getDb();
-    const limit = Math.min(Number(req.query.limit) || 10, 50);
-    const offset = Math.max(Number(req.query.offset) || 0, 0);
+    const { limit, offset } = getPublicPagination(req);
 
     const query = `
       SELECT o.id, o.code, o.scheduled_date, o.scheduled_start, o.status, o.location,
@@ -430,8 +449,7 @@ router.get('/orders', (req, res, next) => {
 // GET /api/public/reviews?limit=10&offset=0 - Đánh giá từ khách hàng (10 đơn mới nhất, bấm tải thêm)
 router.get('/reviews', (req, res, next) => {
   try {
-    const limit = Math.min(Number(req.query.limit) || 10, 50);
-    const offset = Math.max(Number(req.query.offset) || 0, 0);
+    const { limit, offset } = getPublicPagination(req);
 
     const reviews = getPublicRecentReviews(limit, offset);
     const total = (getDb().prepare('SELECT COUNT(*) AS c FROM reviews').get() as { c: number }).c;

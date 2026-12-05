@@ -7,7 +7,9 @@ import { AppError } from '../utils/AppError.js';
 import { imageUpload } from '../utils/upload.js';
 import { getSystemSettings } from '../services/settingsService.js';
 import { testTelegramConnection, detectTelegramChatId } from '../services/telegramService.js';
-import { telegramRateLimiter } from '../middleware/rateLimit.js';
+import { paymentQrTestRateLimiter, telegramRateLimiter } from '../middleware/rateLimit.js';
+import { generatePaymentQrDataUrl, normalizePaymentQrConfig } from '../services/paymentQrService.js';
+import { verifyTurnstile } from '../services/turnstileService.js';
 
 const router = Router();
 
@@ -267,6 +269,12 @@ router.patch('/settings', authenticate, requireRole('ADMIN'), (req, res, next) =
       turnstileSiteKey: 'turnstile_site_key',
       turnstile_secret: 'turnstile_secret',
       turnstileSecret: 'turnstile_secret',
+      payment_bank_bin: 'payment_bank_bin',
+      paymentBankBin: 'payment_bank_bin',
+      payment_account_number: 'payment_account_number',
+      paymentAccountNumber: 'payment_account_number',
+      payment_account_name: 'payment_account_name',
+      paymentAccountName: 'payment_account_name',
       telegram_enabled: 'telegram_enabled',
       telegramEnabled: 'telegram_enabled',
       telegram_bot_token: 'telegram_bot_token',
@@ -295,6 +303,16 @@ router.patch('/settings', authenticate, requireRole('ADMIN'), (req, res, next) =
       totpGuideVideoUrl: 'totp_guide_video_url',
     };
 
+    const currentSettings = getSystemSettings();
+    const paymentConfig = {
+      bankBin: String(req.body.paymentBankBin ?? req.body.payment_bank_bin ?? currentSettings.paymentBankBin).trim(),
+      accountNumber: String(req.body.paymentAccountNumber ?? req.body.payment_account_number ?? currentSettings.paymentAccountNumber).trim(),
+      accountName: String(req.body.paymentAccountName ?? req.body.payment_account_name ?? currentSettings.paymentAccountName).trim(),
+    };
+    if (paymentConfig.bankBin || paymentConfig.accountNumber || paymentConfig.accountName) {
+      normalizePaymentQrConfig(paymentConfig);
+    }
+
     const updatedKeys: string[] = [];
     for (const [key, value] of Object.entries(req.body)) {
       const canonical = keyMap[key];
@@ -314,6 +332,43 @@ router.patch('/settings', authenticate, requireRole('ADMIN'), (req, res, next) =
       metadata: { updated_keys: updatedKeys },
     });
     res.json({ data: getSystemSettings() });
+  } catch (err) { next(err); }
+});
+
+// Admin-only local QR preview; Turnstile is required whenever a secret is configured.
+router.post('/qr/test', authenticate, requireRole('ADMIN'), paymentQrTestRateLimiter, async (req, res, next) => {
+  try {
+    const verification = await verifyTurnstile(
+      req.body.turnstileToken,
+      req.ip,
+      'payment_qr_test',
+      true,
+      true
+    );
+    if (!verification.success) {
+      throw new AppError('VALIDATION_ERROR', verification.error || 'Xác thực Turnstile không thành công.', 400);
+    }
+
+    const config = normalizePaymentQrConfig({
+      bankBin: String(req.body.bankBin ?? ''),
+      accountNumber: String(req.body.accountNumber ?? ''),
+      accountName: String(req.body.accountName ?? ''),
+    });
+    const amount = Number(req.body.amount);
+    const transferContent = String(req.body.transferContent ?? '');
+    const qrDataUrl = await generatePaymentQrDataUrl(config, amount, transferContent);
+
+    const admin = getAuthUser(req);
+    writeAuditLog({
+      actorId: admin?.id,
+      actorEmail: admin?.email,
+      action: 'ADMIN_TEST_PAYMENT_QR',
+      targetType: 'SYSTEM_SETTINGS',
+      targetId: 'PAYMENT_QR',
+      ip: req.ip,
+      metadata: { amount },
+    });
+    res.json({ data: { qrDataUrl } });
   } catch (err) { next(err); }
 });
 

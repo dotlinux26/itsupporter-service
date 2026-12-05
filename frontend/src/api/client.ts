@@ -406,6 +406,14 @@ export const adminApi = {
     get: () => api.get('/admin/qr'),
     getActive: () => api.get('/admin/qr/active'),
     delete: (id: number) => api.delete(`/admin/qr/${id}`),
+    test: (data: {
+      bankBin: string;
+      accountNumber: string;
+      accountName: string;
+      amount: number;
+      transferContent: string;
+      turnstileToken?: string;
+    }) => api.post('/admin/qr/test', data),
   },
 };
 

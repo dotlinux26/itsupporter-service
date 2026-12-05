@@ -9,6 +9,7 @@ import { bookOrder } from '../services/bookingService.js';
 import { sendOrderNotification } from '../services/notificationService.js';
 import { getSystemSettings } from '../services/settingsService.js';
 import { verifyTurnstile } from '../services/turnstileService.js';
+import { getOrderPaymentQr } from '../services/paymentQrService.js';
 import {
   acceptBookingInvitation,
   createBookingInvitation,
@@ -193,7 +194,7 @@ function ensureAssignedTechnician(order: OrderRow, user: { id: number; role: str
   }
 }
 
-export function getOrderDetailHandler(req: Request, res: Response, next: NextFunction): void {
+export async function getOrderDetailHandler(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const user = getAuthUser(req);
     if (!user) {
@@ -218,7 +219,10 @@ export function getOrderDetailHandler(req: Request, res: Response, next: NextFun
       next(new AppError('FORBIDDEN', 'Bạn không được phân công đơn này.', 403));
       return;
     }
-    res.json({ data: order });
+    const paymentQr = order.payment_status !== 'PAID' && Number(order.final_amount) > 0
+      ? await getOrderPaymentQr(order.code, Number(order.final_amount))
+      : null;
+    res.json({ data: { ...order, payment_qr_data_url: paymentQr } });
   } catch (err) {
     next(err);
   }
