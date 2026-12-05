@@ -22,7 +22,7 @@
 }
 
 .home-gear-spin {
-  animation: home-gear-spin 8s linear infinite;
+  animation: home-gear-spin 4s linear infinite;
 }
 
 @keyframes home-gear-marquee {
