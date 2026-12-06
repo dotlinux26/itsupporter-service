@@ -51,7 +51,8 @@
 .auth-shell-access .auth-form > :not(.auth-access-form) { flex-shrink: 0; }
 .auth-access-form { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 12px; }
 .auth-access-form > :not(.auth-fields-scroll) { flex-shrink: 0; }
-.auth-fields-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 4px; }
+.auth-fields-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; -ms-overflow-style: none; padding: 4px; }
+.auth-fields-scroll::-webkit-scrollbar { display: none; }
 
 @media (forced-colors: active) {
   .auth-form input[type="checkbox"] { appearance: auto; }
