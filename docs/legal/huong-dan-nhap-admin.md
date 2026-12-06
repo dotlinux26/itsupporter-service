@@ -1,12 +1,17 @@
 # Nhập điều khoản và quyền riêng tư vào admin
 
-Hai bản nội dung đi kèm được soạn cho website IT Supporter HaUI, đối chiếu mã nguồn ngày 07/12/2026. Mỗi file là một khối Markdown có thể sao chép vào ô tương ứng; hướng dẫn và nguồn đối chiếu nằm riêng ở đây. Chúng chưa được ghi vào cấu hình đang chạy. Nhãn ngày trong bản nội dung là ngày cập nhật bản soạn, không tự khẳng định đó là ngày chính sách đã có hiệu lực.
+Bốn bản nội dung VI/EN đi kèm được soạn cho website IT Supporter HaUI, đối chiếu mã nguồn và chính sách chủ dịch vụ cung cấp ngày 07/12/2026. Mỗi file là một khối Markdown có thể sao chép vào ô tương ứng; hướng dẫn và nguồn đối chiếu nằm riêng ở đây. Chúng chưa được ghi vào cấu hình đang chạy. Nhãn ngày trong bản nội dung là ngày cập nhật bản soạn, không tự khẳng định đó là ngày chính sách đã có hiệu lực.
 
 ## Nội dung cần nhập
 
-- Sao chép `dieu-khoan-dich-vu.vi.md` vào ô **Điều khoản dịch vụ tiếng Việt**, khóa `terms_markdown`.
-- Sao chép `quyen-rieng-tu-va-bao-mat.vi.md` vào ô **Quyền riêng tư tiếng Việt**, khóa `privacy_markdown`.
-- Không dán hướng dẫn này vào trang công khai. Các ô tiếng Anh cần nội dung tương ứng; hiện API có thể trả nội dung tiếng Việt khi bản tiếng Anh trống. Nếu đã có bản tiếng Anh cũ thì cần cập nhật đồng thời, tránh hai ngôn ngữ nói khác nhau.
+| Tab trong admin | Ngôn ngữ | File cần sao chép | Khóa cấu hình |
+| --- | --- | --- | --- |
+| Điều khoản & Cam kết | VI | `dieu-khoan-dich-vu.vi.md` | `terms_markdown` |
+| Điều khoản & Cam kết | EN | `dieu-khoan-dich-vu.en.md` | `terms_markdown_en` |
+| Quyền riêng tư | VI | `quyen-rieng-tu-va-bao-mat.vi.md` | `privacy_markdown` |
+| Quyền riêng tư | EN | `quyen-rieng-tu-va-bao-mat.en.md` | `privacy_markdown_en` |
+
+Sao chép toàn bộ nội dung file vào đúng tab và ngôn ngữ, sau đó lưu trong admin. Mỗi file là một bản liền mạch; không dán hướng dẫn này vào trang công khai. Cập nhật cả VI và EN để tránh hai ngôn ngữ hiển thị chính sách khác nhau. Các file trong repo không tự thay nội dung đã lưu trong database.
 
 ## Điền và xác nhận trước khi công bố
 
@@ -17,15 +22,14 @@ Hai bản nội dung đi kèm được soạn cho website IT Supporter HaUI, đ�
 
 Kiểm tra email, hotline, địa chỉ, giờ tiếp nhận và người trực xử lý yêu cầu dữ liệu. Thống nhất cách xác minh chủ tài khoản, phản hồi yêu cầu xem/chỉnh sửa/xóa dữ liệu, rút đồng ý và giải thích khi hồ sơ đối soát còn cần thiết.
 
-## Những điểm khác bản cũ cần chốt
+## Chính sách và cấu hình hệ thống
 
-1. **Chậm trễ:** nội dung terms mặc định cũ nói miễn phí từ 30 phút, nhưng `settingsService.ts` có mặc định `freeServiceAfterMinutes = 45`. Giá trị trong cấu hình đang chạy có thể khác. Bản mới không tự ấn định mốc; chốt một chính sách rồi đồng bộ giao diện, cấu hình, nội dung và cách đối soát. Cơ chế tính hiện tại giảm theo `order.price`; không tự hiểu mọi phụ phí đều thành 0.
-2. **Hủy và đổi lịch:** chưa thấy đủ căn cứ trong luồng đã đọc để công bố phí hủy 15% hoặc một cam kết tự đổi lịch trước 2 giờ. Bản mới yêu cầu thông báo, thỏa thuận và xác nhận; chỉ thêm mức phí khi quy trình thực tế và căn cứ áp dụng đã được chốt.
-3. **Địa điểm:** dịch vụ hiện hướng khách mang máy đến phòng làm việc; bỏ nội dung khiến người đọc hiểu là đến tận nhà hoặc có “phí dịch chuyển”.
-4. **Bảo hành:** có cài đặt bật/tắt và nội dung theo cấu hình; không tự hứa mọi gói đều được bảo hành 30 ngày.
-5. **Telegram:** khi bật, thông báo đơn chứa tên, số điện thoại, lịch và ghi chú; cứu trợ chứa thông tin liên hệ và lý do. Nội dung “tuyệt đối không chia sẻ” sẽ không phản ánh hoạt động này.
-6. **Công khai:** `/api/public/orders` có địa điểm, lịch, mã đơn và tên che một phần; tên một từ còn có thể hiện nguyên. Hồ sơ kỹ thuật viên và đánh giá có nội dung công khai. Che tên không phải ẩn danh hoàn toàn. Cần cân nhắc giảm bớt trường công khai hoặc cung cấp lựa chọn phù hợp, không dùng chính sách để hợp thức hóa việc lộ dữ liệu không cần thiết.
-7. **Xóa tài khoản:** tính năng đóng/xóa tài khoản không mặc nhiên xóa mọi bản ghi liên quan. Kiểm tra hành vi cuối cùng của triển khai, phạm vi dữ liệu được gỡ, hồ sơ đối soát, phiên đăng nhập cũ, đơn đang mở và nội dung công khai. Bản sao lưu và thông báo Telegram đã gửi cần được xử lý riêng khi có yêu cầu.
+1. **Giờ giấc:** cấu hình anh đã lưu trong database là phạt từ 10 phút, mức 15%, miễn phí từ 30 phút. Database được ưu tiên. Giá trị dự phòng trong backend, phần hiển thị kỹ thuật viên, seed database mới và file môi trường mẫu cũng đã đổi về 30 phút. Seed dùng `INSERT OR IGNORE`, không ghi đè cài đặt đã có; đợt sửa này không sửa database đang chạy.
+2. **Đặt, đổi và hủy lịch:** bản VI/EN đã bổ sung đặt trước 4 giờ đến 30 ngày, đổi trước 2 giờ nếu có lịch trống, hủy trước ít nhất 2 giờ miễn phí và hủy muộn chịu phí điều phối 15% theo chính sách chủ dịch vụ cung cấp. Đợt sửa văn bản không bổ sung cơ chế tự thu phí hủy hoặc tự duyệt đổi lịch trong code.
+3. **Cách tính bồi hoàn:** văn bản nêu giảm 15% tổng giá trị đơn và miễn phí dịch vụ khi trễ từ 30 phút. Code hiện tính khoản phạt theo `order.price`; `extend_fee` vẫn được cộng trong công thức số tiền cuối cùng. Với đơn có phụ phí, bộ phận đối soát cần kiểm tra số tiền theo cam kết; thay mốc dự phòng không tự đổi công thức này.
+4. **Địa điểm:** giữ thông tin tiếp nhận tại phòng làm việc hoặc địa điểm được xác nhận. Dùng tên “phí điều phối” cho khoản hủy muộn, không tự mô tả mọi đơn là có kỹ thuật viên di chuyển đến nhà khách.
+5. **Ưu đãi và kỹ thuật viên:** đã bổ sung Sale Event, Gift Voucher dùng một lần, cộng dồn ưu đãi tri ân theo chương trình, thanh toán VietQR/tiền mặt, đánh giá 1–5 sao có Markdown; cùng ca trực, khấu trừ do trễ, quy trình vệ sinh 9 bước, ESD, keo tản nhiệt, trách nhiệm bảo toàn và xử lý sự cố.
+6. **Bảo mật và xóa tài khoản:** giữ nội dung mới về xác nhận điều khoản, hai luồng TOTP, cứu trợ và xóa tài khoản. Thao tác xóa không tự xóa hết hồ sơ đối soát, bản sao lưu hoặc thông báo Telegram đã gửi. Trách nhiệm bảo vệ dữ liệu được mô tả bằng nghĩa vụ cụ thể, không hứa rằng không thể xảy ra sự cố.
 
 ## Xác nhận khi đăng ký
 

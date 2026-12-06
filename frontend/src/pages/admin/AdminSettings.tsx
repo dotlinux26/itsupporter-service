@@ -22,6 +22,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { MarkdownEditorWithUpload } from '../../components/MarkdownEditorWithUpload';
+import { AdminAuthBackground } from '../../components/AdminAuthBackground';
+import { useQueryClient } from '@tanstack/react-query';
 
 const DEFAULT_ABOUT_MD = `# Về chúng tôi - IT Supporter HaUI
 
@@ -107,12 +109,14 @@ Account, booking, and recovery information is used to authenticate users, coordi
 Cloudflare Turnstile helps prevent bots and spam. Cloudflare processes a verification token and technical browser/IP signals.`;
 
 export function AdminSettings() {
+  const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
   const [settings, setSettings] = useState<any>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [authBackgroundBusy, setAuthBackgroundBusy] = useState(false);
 
   // Markdown editor state
   const [markdownTab, setMarkdownTab] = useState<'about' | 'terms' | 'privacy' | 'totpGuide'>('about');
@@ -141,6 +145,7 @@ export function AdminSettings() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving || authBackgroundBusy) return;
     setSaving(true);
     setSaveSuccess(false);
     try {
@@ -148,6 +153,7 @@ export function AdminSettings() {
       if (res.data?.data) {
         setSettings(res.data.data);
       }
+      await queryClient.invalidateQueries({ queryKey: ['public', 'auth-background'] });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (error) {
@@ -256,6 +262,16 @@ export function AdminSettings() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
+        <AdminAuthBackground
+          value={settings.authBackgroundImage ?? ''}
+          isEn={Boolean(isEn)}
+          disabled={saving}
+          onChange={(value) => {
+            setSettings((previous: any) => ({ ...previous, authBackgroundImage: value }));
+            setSaveSuccess(false);
+          }}
+          onBusyChange={setAuthBackgroundBusy}
+        />
         {/* SECTION 1: CƠ SỞ & TIẾP NHẬN MÁY */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
           <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 text-slate-900 font-bold text-base">
@@ -950,7 +966,7 @@ export function AdminSettings() {
         <div className="flex items-center justify-end gap-4 pt-4 border-t border-slate-200">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || authBackgroundBusy}
             className="inline-flex items-center gap-2 px-6 py-3 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl shadow-md transition disabled:opacity-50 cursor-pointer"
           >
             <Save className="w-4 h-4" />

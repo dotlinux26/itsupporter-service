@@ -102,7 +102,7 @@ export function LoginPage() {
           </div>
         )}
         {step === 'CREDENTIALS' ? (
-          <form className="space-y-5" onSubmit={handleCredentialsSubmit}>
+          <form className="space-y-4" onSubmit={handleCredentialsSubmit}>
             {error && (
               <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
                 {error}
@@ -190,7 +190,7 @@ export function LoginPage() {
           </form>
         ) : (
           /* STEP 2: 2FA VERIFICATION */
-          <form className="space-y-5" onSubmit={handle2FASubmit}>
+          <form className="space-y-4" onSubmit={handle2FASubmit}>
             {error && (
               <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
                 {error}

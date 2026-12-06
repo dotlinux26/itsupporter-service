@@ -1,84 +1,123 @@
-# Điều khoản sử dụng và dịch vụ IT Supporter HaUI
+# Quy định & Cam kết Chất lượng Dịch vụ
 
 **Bản nội dung cập nhật ngày 07/12/2026**
 
-IT Supporter HaUI cung cấp nền tảng đặt lịch, theo dõi và hỗ trợ dịch vụ vệ sinh, bảo dưỡng, kiểm tra và nâng cấp máy tính theo phạm vi từng gói. Điều khoản này giải thích cách sử dụng tài khoản, tiếp nhận thiết bị, xác nhận công việc, thanh toán và giải quyết phản ánh.
+Quy định này nêu quyền lợi, trách nhiệm và tiêu chuẩn thực hiện dịch vụ giữa khách hàng, kỹ thuật viên và Đội IT Supporter HaUI. Dịch vụ gồm vệ sinh, bảo dưỡng, kiểm tra và nâng cấp máy tính theo phạm vi từng gói đã được xác nhận.
 
-Đội IT Supporter HaUI là đầu mối vận hành, tiếp nhận thiết bị và hỗ trợ khách hàng qua các kênh dưới đây.
-
-## Liên hệ và địa điểm tiếp nhận
+Khách hàng đặt lịch trực tuyến rồi mang thiết bị đến phòng tiếp nhận hoặc địa điểm được xác nhận trong đơn. Việc đặt lịch không mặc nhiên bao gồm dịch vụ đến tận nhà.
 
 - Phòng tiếp nhận: Phòng 1603, Tòa A1, Cơ sở 1, Đại học Công nghiệp Hà Nội.
 - Điện thoại: 0337.616.423.
 - Email: it.supporter@fit-haui.edu.vn.
 - Fanpage: [IT Supporter HaUI](https://www.facebook.com/itsupporter.haui/).
 
-Khách hàng đặt lịch trực tuyến rồi mang thiết bị đến địa điểm được xác nhận trong đơn. Việc đặt lịch trên website không mặc nhiên bao gồm dịch vụ đến tận nhà. Khung tiếp nhận thực tế, tình trạng lịch trống và thông báo của đội được hiển thị trên website; vui lòng kiểm tra trước khi đến.
+## 1. Dành cho khách hàng
 
-## Tài khoản và xác nhận điều khoản
+### 1.1. Đặt lịch, đổi lịch và hủy đơn
 
-Bạn cung cấp thông tin chính xác, sử dụng địa chỉ email và số điện thoại mà mình có quyền sử dụng, đồng thời cập nhật khi thông tin liên hệ thay đổi. Số điện thoại có thể bổ sung sau khi tạo tài khoản nhưng cần có trước khi đặt lịch để đội liên hệ về dịch vụ.
+- **Đặt lịch:** Đặt trước tối thiểu **04 giờ** và tối đa **30 ngày** để bộ phận kỹ thuật chuẩn bị trang thiết bị, nhân sự và vật tư. Thời gian hẹn được xác định theo giờ Việt Nam.
+- **Đổi lịch:** Khách hàng được hỗ trợ đổi thời gian hẹn nếu thông báo trước tối thiểu **02 giờ**, tùy khung giờ trống thực tế và xác nhận của kỹ thuật viên hoặc bộ phận điều phối. Gửi yêu cầu không có nghĩa lịch mới đã được chấp thuận.
+- **Hủy đơn:** Miễn phí khi thông báo trước giờ hẹn tối thiểu **02 giờ**. Hủy khi còn dưới **02 giờ** đến giờ hẹn áp dụng **phí điều phối bằng 15% giá trị đơn hàng**. Khoản phí phải được thông báo khi xác nhận đặt lịch và được ghi nhận rõ trên đơn khi áp dụng.
 
-Bạn tự quản lý mật khẩu, thiết bị đăng nhập và mã bảo mật của mình. Không chia sẻ tài khoản, giả danh người khác hoặc sử dụng tài khoản để truy cập thông tin không thuộc quyền của mình. Nếu nghi ngờ tài khoản bị chiếm quyền, hãy đổi mật khẩu khi còn đăng nhập được và liên hệ đội hỗ trợ.
+Vui lòng chọn đúng gói dịch vụ, cung cấp thông tin liên hệ chính xác và mô tả tình trạng máy. Theo dõi trạng thái đơn để biết lịch đã được tiếp nhận hay còn chờ xác nhận. Lịch mời hoặc lịch do đội tiếp nhận riêng chỉ áp dụng ngoại lệ khi đã được xác nhận rõ với khách hàng.
 
-Trước khi đăng ký, hãy mở và xem Điều khoản sử dụng cùng Chính sách quyền riêng tư. Hệ thống chỉ ghi nhận đồng ý khi bạn chủ động xác nhận; việc mở popup, cuộn nội dung hoặc im lặng không tự tạo ra sự đồng ý. Đồng ý sử dụng dịch vụ không đồng nghĩa với đồng ý nhận quảng cáo hoặc cho phép sử dụng dữ liệu vào mục đích không liên quan.
+### 1.2. Cam kết đúng giờ và chính sách bồi hoàn
 
-## Đặt lịch và chuẩn bị thiết bị
+Các mức dưới đây áp dụng khi **kỹ thuật viên đến trễ hoặc chưa sẵn sàng phục vụ so với giờ hẹn đã xác nhận**, không phải khi khách hàng đến trễ.
 
-Với lịch đặt thông thường trên website, bạn cần chọn thời gian trước tối thiểu 4 tiếng, theo giờ Việt Nam. Lịch mời hoặc lịch được đội xác nhận riêng có thể áp dụng thời gian khác theo nội dung đã trao đổi.
+- **Trễ từ 10 đến 29 phút:** Giảm trực tiếp **15% tổng giá trị đơn hàng** cho khách hàng.
+- **Trễ từ 30 phút trở lên:** **Miễn phí 100% chi phí dịch vụ**, tất toán đơn với mức phí **0 VNĐ**. Kỹ thuật viên có trách nhiệm xác nhận vi phạm; bộ phận điều phối và hệ thống phải ghi nhận đúng mức bồi hoàn.
 
-Vui lòng chọn đúng gói dịch vụ, mô tả tình trạng máy, dấu hiệu bất thường, tình trạng bảo hành và yêu cầu cần lưu ý. Một lịch mới tạo có thể đang chờ tiếp nhận; hãy theo dõi trạng thái đơn và trao đổi với đội nếu cần xác nhận người thực hiện hoặc giờ bàn giao.
+Khách hàng có quyền yêu cầu kiểm tra thời điểm tiếp nhận và cách tính. Kỹ thuật viên không được yêu cầu khách thanh toán phần dịch vụ đã được xác nhận miễn phí hoặc thu thêm khoản ngoài đơn để bù phần bồi hoàn.
 
-Trước khi bàn giao, bạn nên sao lưu dữ liệu quan trọng, tháo các phụ kiện không cần thiết và kiểm tra những nội dung riêng tư đang mở trên thiết bị. Thông báo trước nếu thiết bị có dữ liệu nhạy cảm, khóa mã hóa, tem bảo hành hoặc linh kiện từng sửa chữa. Việc khách hàng sao lưu dữ liệu không làm mất trách nhiệm của đội đối với thiệt hại do lỗi thuộc phạm vi trách nhiệm của mình.
+### 1.3. Chính sách ưu đãi và mã giảm giá
 
-## Phạm vi công việc và dữ liệu trên máy
+- **Khuyến mãi chung (Sale Event):** Được hệ thống áp dụng trực tiếp vào ca dịch vụ trong thời gian diễn ra sự kiện, theo gói, mức giảm và điều kiện được công bố của chương trình.
+- **Mã quà tặng (Gift Voucher):** Là mã ưu đãi **sử dụng một lần**, được gửi qua khung chat hoặc email. Mã được phép cộng dồn với ưu đãi tri ân khách hàng thân thiết theo điều kiện của chương trình.
+- **Điều kiện sử dụng:** Khách hàng kiểm tra thời hạn, gói áp dụng và giá trị mã trước khi dùng. Khả năng cộng dồn với ưu đãi tri ân không đồng nghĩa mọi chương trình hoặc mọi mã đều được cộng dồn với nhau.
 
-Kỹ thuật viên kiểm tra ban đầu, trao đổi phạm vi công việc và ghi nhận tình trạng cần lưu ý. Vệ sinh, thay vật tư, nâng cấp, cài đặt hoặc xử lý phần mềm được thực hiện theo gói đã chọn và phần việc hai bên thống nhất. Không mặc nhiên bao gồm khôi phục dữ liệu, sửa chữa bo mạch, thay linh kiện hoặc xử lý mọi lỗi có sẵn.
+### 1.4. Thanh toán, chuẩn bị và đánh giá
 
-Nếu cần thêm vật tư, linh kiện hoặc công việc phát sinh, đội phải thông báo nội dung và chi phí để bạn xác nhận trước khi thực hiện. Khi phát hiện rủi ro vượt phạm vi đã thống nhất, kỹ thuật viên có thể tạm dừng để xin ý kiến.
+- **Thanh toán:** Chuyển khoản qua mã **VietQR** được cung cấp cho đơn hoặc thanh toán tiền mặt ngay sau khi nghiệm thu. Khách hàng kiểm tra số tiền cuối cùng, người nhận và nội dung chuyển khoản trước khi thanh toán.
+- **Chuẩn bị thiết bị và không gian:** Bố trí thiết bị tại khu vực có nguồn điện ổn định và đủ ánh sáng ở địa điểm tiếp nhận đã thống nhất. Thông báo trước các phụ kiện, tình trạng bảo hành hoặc yêu cầu đặc biệt cần lưu ý.
+- **Đánh giá dịch vụ:** Sau khi đơn hoàn tất, khách hàng có thể chấm điểm **từ 1 đến 5 sao** và gửi nhận xét chi tiết có hỗ trợ **Markdown**. Đánh giá cần phản ánh đúng trải nghiệm thực tế và không tiết lộ thông tin riêng tư của mình hoặc của người khác.
 
-Kỹ thuật viên chỉ nên truy cập dữ liệu và chức năng cần thiết cho công việc đã được bạn đồng ý. Không tự ý sao chép, đăng tải hoặc sử dụng tài liệu cá nhân của khách hàng. Khi cần đăng nhập để kiểm tra, ưu tiên bạn tự thao tác hoặc dùng tài khoản kiểm tra tạm thời. Không gửi mật khẩu tài khoản ngân hàng, mã OTP, mã TOTP, mã dự phòng hay khóa khôi phục qua chat, biểu mẫu ghi chú hoặc tin nhắn cho kỹ thuật viên.
+Website không yêu cầu mật khẩu ngân hàng, mã PIN thẻ hoặc OTP ngân hàng để xác nhận thanh toán. Ảnh chụp giao dịch không tự thay thế việc đối soát khoản tiền thực nhận. Khi thanh toán nhầm, trùng hoặc có chênh lệch, hãy cung cấp mã đơn và thông tin giao dịch đã che dữ liệu không cần thiết để đội kiểm tra và thống nhất cách xử lý.
 
-## Giá dịch vụ và thanh toán
+### 1.5. Sao lưu và bàn giao thiết bị
 
-Giá được hiển thị theo gói và thể hiện trong đơn. Khoản giảm giá, voucher, điều chỉnh do chậm trễ và phí phát sinh đã được xác nhận được tính vào số tiền cuối cùng. Hãy kiểm tra số tiền, người nhận và nội dung chuyển khoản trước khi thanh toán.
+Trước khi bàn giao, khách hàng nên sao lưu dữ liệu quan trọng, tháo phụ kiện không cần thiết và đóng các tài liệu riêng tư đang mở. Thông báo trước nếu máy có dữ liệu nhạy cảm, khóa mã hóa, tem bảo hành hoặc linh kiện từng sửa chữa.
 
-Bạn thanh toán theo phương thức đội hỗ trợ, chẳng hạn tiền mặt hoặc chuyển khoản qua mã QR được cung cấp cho đơn. Website không yêu cầu mật khẩu ngân hàng, mã PIN thẻ hay OTP ngân hàng để xác nhận thanh toán. Một ảnh chụp giao dịch chưa tự thay thế việc đối soát tiền nhận được.
+Việc khách hàng sao lưu dữ liệu không làm mất trách nhiệm của đội đối với thiệt hại do lỗi thuộc phạm vi trách nhiệm của mình. Không gửi mật khẩu, mã TOTP, mã dự phòng hoặc khóa khôi phục trong chat, ghi chú đơn hay biểu mẫu hỗ trợ.
 
-Điều kiện của voucher và ưu đãi được công bố theo từng chương trình; không mặc nhiên cộng dồn mọi loại giảm giá. Nếu thanh toán nhầm, trùng hoặc có chênh lệch, vui lòng cung cấp mã đơn và thông tin giao dịch đã che dữ liệu không cần thiết để đội kiểm tra và thống nhất cách hoàn hoặc bù trừ.
+### 1.6. Phạm vi dịch vụ và chi phí phát sinh
 
-## Đổi lịch, hủy lịch và chậm trễ
+Công việc được thực hiện theo gói đã chọn và nội dung hai bên thống nhất. Không mặc nhiên bao gồm khôi phục dữ liệu, sửa chữa bo mạch, thay linh kiện hoặc xử lý mọi lỗi có sẵn.
 
-Khi cần đổi hoặc hủy, hãy liên hệ sớm qua đơn hàng hoặc kênh hỗ trợ. Việc đổi lịch phụ thuộc vào thời gian trống và xác nhận của đội. Không tự coi lịch mới đã được chấp nhận chỉ vì đã gửi tin nhắn.
+Nếu cần thêm vật tư, linh kiện hoặc công việc ngoài gói, đội phải thông báo nội dung và chi phí để khách hàng xác nhận trước khi thực hiện. Khi phát hiện rủi ro vượt phạm vi đã thống nhất, kỹ thuật viên cần tạm dừng để trao đổi phương án.
 
-Phí đã phát sinh chỉ được áp dụng khi có căn cứ và đã được thông báo, thỏa thuận phù hợp; không tự suy ra một khoản phạt hủy từ điều khoản này. Nếu đội không thể tiếp nhận theo lịch, đội cần thông báo và trao đổi phương án đổi lịch hoặc xử lý khoản đã thanh toán.
+## 2. Dành cho kỹ thuật viên
 
-Mốc chậm trễ và mức điều chỉnh giá áp dụng theo chính sách được công bố tại thời điểm xác nhận đơn và thông tin ghi nhận trên đơn. Khách hàng có thể yêu cầu giải thích cách tính khi thông tin hiển thị và thực tế có khác biệt.
+### 2.1. Tiếp nhận đơn và kỷ luật thời gian
 
-## Nghiệm thu và hỗ trợ sau dịch vụ
+- **Tiếp nhận đơn:** Chỉ nhận hoặc xác nhận đơn khi đang trong ca trực, sẵn sàng thực hiện và bảo đảm có mặt đúng khung giờ hẹn.
+- **Có mặt đúng giờ:** Tuân thủ giờ hẹn đã xác nhận. Khi có nguy cơ chậm trễ, phải thông báo sớm cho bộ phận điều phối và khách hàng.
+- **Trễ từ 10 đến 29 phút:** Áp dụng **khấu trừ 15% doanh thu ca dịch vụ** tương ứng với mức giảm cho khách hàng.
+- **Trễ từ 30 phút trở lên:** Chủ động xác nhận vi phạm, thực hiện **dịch vụ miễn phí 100%** cho khách hàng và phối hợp tất toán đơn ở mức **0 VNĐ**. Không chuyển khoản bồi hoàn thành phụ phí hoặc yêu cầu khách trả ngoài hệ thống.
 
-Khi hoàn tất, khách hàng và kỹ thuật viên kiểm tra kết quả trong phạm vi đã thống nhất, ghi nhận tình trạng máy, phần việc hoàn thành và vấn đề còn tồn tại. Nếu có dấu hiệu bất thường, hãy phản ánh sớm bằng mã đơn, mô tả và hình ảnh phù hợp.
+### 2.2. Tiêu chuẩn kỹ thuật và trách nhiệm bảo toàn
 
-Thời hạn và phạm vi hỗ trợ sau dịch vụ chỉ áp dụng khi được công bố cho gói hoặc xác nhận trong đơn. Không mặc nhiên có một thời hạn bảo hành chung cho mọi trường hợp. Lỗi sẵn có, hao mòn và sự cố phát sinh từ nguyên nhân khác cần được kiểm tra để xác định cách xử lý. Điều khoản này không loại trừ trách nhiệm đối với lỗi của bên cung cấp dịch vụ hoặc quyền của khách hàng theo pháp luật.
+- **Quy trình thực hiện:** Tuân thủ **quy trình vệ sinh 9 bước**, áp dụng biện pháp chống tĩnh điện **ESD**, sử dụng dụng cụ phù hợp và **keo tản nhiệt chất lượng cao** theo gói dịch vụ.
+- **Kiểm tra và ghi nhận:** Kiểm tra tình trạng ban đầu, ghi nhận phần việc đã nhận và thông báo các dấu hiệu hư hỏng hoặc rủi ro trước khi thao tác. Không tự ý mở rộng công việc hay thay linh kiện ngoài phần đã được đồng ý.
+- **Bảo toàn dữ liệu và phần cứng:** Chịu trách nhiệm về chất lượng bảo dưỡng và việc bảo toàn dữ liệu, linh kiện trong quá trình thực hiện công việc. Chỉ truy cập dữ liệu và chức năng cần cho việc kiểm tra đã được khách hàng đồng ý; không tự ý sao chép, công khai hoặc sử dụng tài liệu của khách vào mục đích khác.
+- **Xử lý sự cố:** Nếu có hư hỏng, thất lạc hoặc ảnh hưởng dữ liệu do lỗi thực hiện dịch vụ, phải dừng thao tác có thể làm sự cố nghiêm trọng hơn, báo cho khách hàng và quản lý, đồng thời phối hợp khắc phục và bồi hoàn theo trách nhiệm được xác định. Không che giấu sự cố hoặc tự ý xóa dấu vết liên quan.
 
-## Nội dung người dùng và trao đổi hỗ trợ
+Khi cần đăng nhập thiết bị để kiểm tra, ưu tiên khách hàng tự thao tác hoặc sử dụng tài khoản kiểm tra tạm thời. Không yêu cầu khách gửi mật khẩu ngân hàng, OTP, mã TOTP, mã dự phòng hay khóa mã hóa qua tin nhắn.
 
-Bạn có thể gửi ghi chú, chat và đánh giá liên quan đến dịch vụ. Vui lòng phản ánh trung thực, tôn trọng người khác và không đăng thông tin riêng tư, tài liệu bí mật, mã độc, nội dung trái pháp luật hoặc thông tin mà bạn không có quyền công bố.
+### 2.3. Xử lý ưu đãi và thanh toán
 
-Nội dung đánh giá có thể được hiển thị công khai cùng tên hiển thị hoặc tên rút gọn. Danh sách đơn công khai có thể hiển thị mã đơn, lịch, địa điểm tiếp nhận, gói, trạng thái và tên khách đã che một phần. Việc che tên không bảo đảm không thể nhận diện. Chi tiết được giải thích tại [Chính sách quyền riêng tư](/privacy).
+- **Áp dụng mã giảm giá:** Nhập đúng mã Voucher do khách hàng cung cấp. Mã dùng một lần được hệ thống vô hiệu hóa sau khi áp dụng thành công; không dùng lại, tự chuyển nhượng hoặc ghi nhận sai giá trị mã.
+- **Voucher tri ân:** Gửi Voucher tri ân qua khung chat sau khi nghiệm thu, theo chương trình tri ân được đội triển khai.
+- **Quyết toán đơn:** Thu đúng số tiền cuối cùng hiển thị trên đơn. Cung cấp mã VietQR cho khách quét hoặc tiếp nhận tiền mặt; cập nhật trạng thái thanh toán và hoàn tất ngay khi đã xác nhận giao dịch thực tế.
 
-Đội có thể hạn chế nội dung hoặc quyền truy cập khi cần ngăn spam, giả mạo, tấn công hoặc vi phạm quyền của người khác. Bạn có thể liên hệ để được giải thích và đề nghị xem xét lại việc hạn chế.
+Kỹ thuật viên không tự ý thu khoản ngoài đơn hoặc đánh dấu đã thanh toán khi chưa đối soát. Mọi điều chỉnh giá, bồi hoàn, thu thiếu hoặc hoàn tiền cần được ghi nhận và giải thích rõ với khách hàng.
 
-## Bảo mật, khôi phục và xóa tài khoản
+## 3. Nghiệm thu và hỗ trợ sau dịch vụ
 
-Hệ thống hỗ trợ xác thực hai bước và cơ chế khôi phục bằng ứng dụng TOTP hoặc mã dự phòng khi bạn thiết lập. Hãy lưu mã dự phòng ở nơi riêng, an toàn. Mất mã đăng nhập hai bước và mất mã khôi phục mật khẩu là các tình huống khác nhau; làm theo đúng hướng dẫn của từng luồng.
+Khách hàng và kỹ thuật viên kiểm tra kết quả theo phạm vi đã thống nhất, ghi nhận công việc hoàn thành, tình trạng máy và vấn đề còn tồn tại. Nếu có dấu hiệu bất thường, khách hàng nên phản ánh sớm bằng mã đơn, mô tả và hình ảnh phù hợp.
 
-Nếu không còn phương thức khôi phục, bạn có thể gửi yêu cầu cứu trợ. Đội cần xác minh quyền sở hữu trước khi cấp lại quyền truy cập; gửi biểu mẫu không bảo đảm yêu cầu được phê duyệt ngay. Không cung cấp mật khẩu, mã OTP hoặc mã dự phòng trong nội dung yêu cầu.
+Phạm vi và thời hạn bảo hành hoặc hỗ trợ sau dịch vụ áp dụng theo nội dung được công bố cho gói hoặc xác nhận trong đơn. Không mặc nhiên có một thời hạn bảo hành chung cho mọi trường hợp. Lỗi sẵn có, hao mòn hoặc sự cố do nguyên nhân khác cần được kiểm tra để xác định cách xử lý. Nội dung này không loại trừ trách nhiệm của bên cung cấp dịch vụ đối với lỗi của mình hoặc quyền của khách hàng theo pháp luật.
 
-Khách hàng có thể khởi tạo xóa tài khoản tại phần bảo mật, xác nhận cụm từ được yêu cầu, mật khẩu hiện tại và mã xác thực đăng nhập hai bước nếu đang bật. Tính năng tự xóa chưa áp dụng cho tài khoản nhân sự; vui lòng liên hệ quản trị viên để xử lý việc ngừng tài khoản cùng công việc hoặc quyết toán còn liên quan. Đơn đang mở hoặc đơn đã hoàn thành nhưng còn khoản thanh toán cần được xử lý trước. Phạm vi dữ liệu được xóa, ẩn danh hoặc tiếp tục giữ được nêu trong Chính sách quyền riêng tư.
+## 4. Tài khoản, bảo mật và nội dung công khai
 
-## Phản ánh, tranh chấp và cập nhật điều khoản
+### 4.1. Sử dụng tài khoản và xác nhận điều khoản
 
-Gửi phản ánh đến email hoặc hotline ở đầu trang, kèm mã đơn hoặc thông tin đủ để xác minh. Không gửi dữ liệu nhạy cảm vượt quá nhu cầu giải quyết. Đội tiếp nhận, kiểm tra thông tin liên quan và trao đổi phương án xử lý; bạn vẫn có quyền sử dụng các cơ chế bảo vệ quyền lợi và giải quyết tranh chấp theo pháp luật Việt Nam.
+Cung cấp họ tên, email và số điện thoại mà bạn có quyền sử dụng; cập nhật khi thông tin liên hệ thay đổi. Số điện thoại có thể bổ sung sau khi tạo tài khoản nhưng cần có trước khi đặt lịch. Không giả danh người khác, chia sẻ quyền truy cập trái phép hoặc sử dụng tài khoản để xem thông tin không thuộc quyền của mình.
 
-Khi điều khoản thay đổi, phiên bản mới có ngày áp dụng và nội dung được công bố rõ ràng. Thay đổi không tự sửa cam kết của một đơn đã được xác nhận; trường hợp cần thay đổi phải được trao đổi phù hợp. Nếu có mục đích xử lý dữ liệu mới cần sự đồng ý, đội phải cung cấp thông tin và lấy sự đồng ý tương ứng, thay vì chỉ coi việc tiếp tục truy cập là chấp thuận mọi thay đổi.
+Trước khi đăng ký, hãy mở và xem điều khoản cùng [Chính sách quyền riêng tư](/privacy). Hệ thống chỉ ghi nhận đồng ý khi bạn chủ động xác nhận; mở popup, cuộn nội dung hoặc im lặng không tự tạo ra sự đồng ý. Đồng ý sử dụng dịch vụ không đồng nghĩa đồng ý nhận quảng cáo hoặc xử lý dữ liệu cho mục đích không liên quan.
+
+### 4.2. Khôi phục và xóa tài khoản
+
+Hệ thống hỗ trợ xác thực hai bước và khôi phục bằng TOTP hoặc mã dự phòng khi bạn thiết lập. Lưu mã dự phòng tách khỏi thiết bị chính. Mã đăng nhập hai bước và mã khôi phục mật khẩu thuộc hai luồng khác nhau; làm theo đúng hướng dẫn của từng luồng.
+
+Nếu không còn phương thức khôi phục, bạn có thể gửi yêu cầu cứu trợ để đội xác minh quyền sở hữu. Gửi biểu mẫu không bảo đảm yêu cầu được phê duyệt ngay. Không nhập mật khẩu, OTP hoặc mã dự phòng trong nội dung yêu cầu.
+
+Khách hàng có thể khởi tạo xóa tài khoản tại phần bảo mật, nhập chính xác câu xác nhận, mật khẩu hiện tại và mã xác thực đăng nhập hai bước nếu đang bật. Tài khoản nhân sự hoặc từng gắn với công việc, phân công hay quyết toán cần liên hệ quản trị viên. Đơn đang mở hoặc khoản thanh toán chưa hoàn tất cần được xử lý trước khi tự xóa. Phạm vi dữ liệu được gỡ và hồ sơ đối soát còn giữ được giải thích trong Chính sách quyền riêng tư.
+
+### 4.3. Trao đổi, đánh giá và thông tin công khai
+
+Ghi chú, chat và đánh giá phải liên quan đến dịch vụ, trung thực và tôn trọng người khác. Không đăng thông tin riêng tư, tài liệu bí mật, mã độc, nội dung trái pháp luật hoặc thông tin mà bạn không có quyền công bố.
+
+Đánh giá có thể hiển thị công khai cùng tên hiển thị hoặc tên rút gọn. Danh sách đơn công khai có thể hiển thị mã đơn, lịch, địa điểm tiếp nhận, gói, trạng thái và tên khách che một phần. Che tên không bảo đảm không thể nhận diện; chi tiết được nêu trong Chính sách quyền riêng tư.
+
+Đội có thể hạn chế nội dung hoặc truy cập để ngăn spam, giả mạo, tấn công hoặc hành vi xâm phạm quyền của người khác. Người dùng có thể liên hệ để được giải thích và đề nghị xem xét lại.
+
+## 5. Phản ánh và giải quyết tranh chấp
+
+Gửi phản ánh đến email, hotline hoặc fanpage ở đầu trang, kèm mã đơn và thông tin đủ để xác minh. Không gửi dữ liệu nhạy cảm vượt nhu cầu giải quyết. Đội tiếp nhận, kiểm tra thông tin và trao đổi phương án xử lý với khách hàng.
+
+Khách hàng vẫn có quyền sử dụng các cơ chế khiếu nại và giải quyết tranh chấp theo pháp luật Việt Nam. Việc tiếp nhận phản ánh hoặc áp dụng bồi hoàn không được dùng để buộc khách hàng xóa đánh giá trung thực hay từ bỏ quyền hợp pháp.
+
+## 6. Cập nhật quy định
+
+Khi quy định thay đổi, đội công bố phiên bản mới cùng ngày áp dụng. Thay đổi không tự sửa cam kết của đơn đã xác nhận; trường hợp cần thay đổi phải được trao đổi phù hợp. Nếu có mục đích xử lý dữ liệu mới cần sự đồng ý, đội phải cung cấp thông tin và lấy xác nhận tương ứng.

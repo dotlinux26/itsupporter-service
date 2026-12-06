@@ -137,6 +137,8 @@ router.get('/info', (_req, res, next) => {
         totpGuideMarkdown: settings.totpGuideMarkdown,
         totp_guide_video_url: settings.totpGuideVideoUrl,
         totpGuideVideoUrl: settings.totpGuideVideoUrl,
+        auth_background_image: settings.authBackgroundImage,
+        authBackgroundImage: settings.authBackgroundImage,
       },
     });
 

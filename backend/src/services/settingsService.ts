@@ -54,8 +54,14 @@ export interface SystemSettings {
   totpGuideMarkdown: string;
   totpGuideMarkdownEn: string;
   totpGuideVideoUrl: string;
+  authBackgroundImage: string;
 }
 
+// Uploads use safeRandomName: a generated 32-hex basename, with a raster image extension.
+export function isValidAuthBackgroundImage(value: unknown): value is string {
+  return typeof value === 'string' && value === value.trim() &&
+    (value === '' || /^\/uploads\/[a-f0-9]{32}\.(?:png|jpe?g|webp|gif)$/i.test(value));
+}
 
 export function getSystemSettings(): SystemSettings {
   const rows = getDb()
@@ -64,11 +70,12 @@ export function getSystemSettings(): SystemSettings {
   const map = new Map<string, string>(rows.map((r) => [r.key, r.value]));
 
   const getVal = (key: string, fallback: string): string => map.get(key) ?? fallback;
+  const authBackgroundImage = getVal('auth_background_image', '');
 
   return {
     latePenaltyMinutes: Number(getVal('late_penalty_minutes', '10')),
     latePenaltyPercent: Number(getVal('late_penalty_percent', '15')),
-    freeServiceAfterMinutes: Number(getVal('free_service_after_minutes', '45')),
+    freeServiceAfterMinutes: Number(getVal('free_service_after_minutes', '30')),
     workingStart: getVal('working_start', '07:00'),
     workingEnd: getVal('working_end', '19:00'),
     slotDurationMinutes: Number(getVal('slot_duration_minutes', '60')),
@@ -210,6 +217,7 @@ Mã 6 chữ số thay đổi mỗi 30 giây dựa trên đồng hồ thời gian
     ),
     totpGuideMarkdownEn: getVal('totp_guide_markdown_en', ''),
     totpGuideVideoUrl: getVal('totp_guide_video_url', 'https://www.youtube-nocookie.com/embed/n4sM0fK6n8A?autoplay=1'),
+    authBackgroundImage: isValidAuthBackgroundImage(authBackgroundImage) ? authBackgroundImage : '',
   };
 }
 

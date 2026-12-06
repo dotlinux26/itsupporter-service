@@ -70,7 +70,7 @@ export function TechnicianOrderDetail() {
   }>({
     latePenaltyMinutes: 10,
     latePenaltyPercent: 15,
-    freeServiceAfterMinutes: 45,
+    freeServiceAfterMinutes: 30,
   });
 
   // Modal: Late penalty
@@ -138,7 +138,7 @@ export function TechnicianOrderDetail() {
         setSystemSettings({
           latePenaltyMinutes: Number(data.latePenaltyMinutes ?? data.late_penalty_minutes ?? 10),
           latePenaltyPercent: Number(data.latePenaltyPercent ?? data.late_penalty_percent ?? 15),
-          freeServiceAfterMinutes: Number(data.freeServiceAfterMinutes ?? data.free_service_after_minutes ?? 45),
+          freeServiceAfterMinutes: Number(data.freeServiceAfterMinutes ?? data.free_service_after_minutes ?? 30),
         });
       }
     } catch (err) {

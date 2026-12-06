@@ -165,6 +165,7 @@ export interface FinancialTransaction {
 }
 
 export interface SystemSettings {
+  authBackgroundImage?: string;
   latePenaltyMinutes: number;
   latePenaltyPercent: number;
   freeServiceAfterMinutes: number;

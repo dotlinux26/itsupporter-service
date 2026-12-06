@@ -5,7 +5,7 @@ import logger from '../utils/logger.js';
 const DEFAULT_SETTINGS: Array<[string, string, string]> = [
   ['late_penalty_minutes', '10', 'Số phút muộn khiến order bị phạt'],
   ['late_penalty_percent', '15', 'Phần trăm giá trị order bị trừ khi muộn'],
-  ['free_service_after_minutes', '45', 'Số phút muộn tối đa trước khi dịch vụ miễn phí'],
+  ['free_service_after_minutes', '30', 'Số phút muộn tối đa trước khi dịch vụ miễn phí'],
   ['working_start', '07:00', 'Giờ làm việc bắt đầu'],
   ['working_end', '19:00', 'Giờ làm việc kết thúc'],
   ['slot_duration_minutes', '60', 'Thời lượng mỗi slot'],

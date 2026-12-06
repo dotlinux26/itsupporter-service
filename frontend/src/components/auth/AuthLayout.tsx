@@ -1,7 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Laptop, LifeBuoy } from 'lucide-react';
+import { ArrowLeft, LifeBuoy } from 'lucide-react';
+import { publicApi } from '../../api/client';
+import { AuthArtwork } from './AuthArtwork';
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'recovery';
 
@@ -20,20 +23,49 @@ export function AuthLayout({ mode, title, description, children, returnTo }: Aut
   const signIn = isEn ? 'Sign in' : 'Đăng nhập';
   const signUp = isEn ? 'Create account' : 'Đăng ký';
   const back = isEn ? 'Back to home' : 'Về trang chủ';
+  const shellRef = useRef<HTMLDivElement>(null);
+  const formContentRef = useRef<HTMLDivElement>(null);
+  const { data: backgroundImage = '' } = useQuery({
+    queryKey: ['public', 'auth-background'],
+    queryFn: async () => {
+      const response = await publicApi.info();
+      const info = response.data?.data;
+      const image: unknown = info?.authBackgroundImage ?? info?.auth_background_image;
+      return typeof image === 'string' && image === image.trim() && /^\/uploads\/[a-f0-9]{32}\.(?:png|jpe?g|webp|gif)$/i.test(image) ? image : '';
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+  useEffect(() => {
+    // Run after the route's ScrollToTop, once per page; never chase focus or keyboard resizing.
+    const frame = requestAnimationFrame(() => {
+      const shell = shellRef.current;
+      const form = formContentRef.current;
+      if (!shell || !form || form.contains(document.activeElement) && document.activeElement?.matches('input, textarea, select')) return;
+      const headerHeight = document.querySelector('header.sticky')?.getBoundingClientRect().height || 0;
+      const topInset = headerHeight + 12;
+      const availableHeight = Math.max(0, window.innerHeight - topInset - 12);
+      const shellBounds = shell.getBoundingClientRect();
+      const bounds = shellBounds.height <= availableHeight ? shellBounds : form.getBoundingClientRect();
+      const gap = Math.max(0, (availableHeight - bounds.height) / 2);
+      const target = Math.max(0, window.scrollY + bounds.top - topInset - gap);
+      if (Math.abs(target - window.scrollY) > 12) window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mode]);
 
   return (
     <section className="auth-page">
-      <div className="auth-shell">
+      <div ref={shellRef} className="auth-shell">
         <div className="auth-content">
           <Link to={isAccess ? '/' : '/login'} className="auth-back">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {isAccess ? back : signIn}
           </Link>
 
-          <div className="auth-form-content">
+          <div ref={formContentRef} className="auth-form-content">
             <Link to="/" className="auth-brand" aria-label={back}>
-              <img src="/logo_bo3goc.png" alt="" className="h-11 w-11 object-contain" />
-              <span className="text-sm font-extrabold text-slate-900">IT Supporter HaUI</span>
+              <img src="/logo_bo3goc.png" alt="IT Supporter HaUI" className="h-20 w-20 object-contain" />
             </Link>
 
             {isAccess && (
@@ -43,7 +75,7 @@ export function AuthLayout({ mode, title, description, children, returnTo }: Aut
               </nav>
             )}
 
-            <header className="mb-6">
+            <header className="mb-5">
               <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">{title}</h1>
               {description && <p className="mt-2 text-sm leading-6 text-slate-500">{description}</p>}
             </header>
@@ -56,23 +88,7 @@ export function AuthLayout({ mode, title, description, children, returnTo }: Aut
           </Link>
         </div>
 
-        <aside className="auth-story" aria-label="IT Supporter HaUI">
-          <div className="auth-story-pattern" aria-hidden="true" />
-          <img src="/cog-orange.svg" alt="" className="auth-story-cog" aria-hidden="true" />
-          <div className="relative z-10 flex h-full flex-col justify-between gap-10">
-            <div className="pt-4">
-              <h2 className="text-3xl font-bold leading-snug tracking-tight text-white">{isAccess ? (isEn ? 'PC & laptop service' : 'Chăm sóc PC & laptop') : (isEn ? 'Recover account access' : 'Khôi phục tài khoản')}</h2>
-              <p className="mt-4 max-w-xs text-sm leading-7 text-slate-300">{isAccess ? (isEn ? 'Book a visit and follow your service with IT Supporter HaUI.' : 'Đặt lịch và theo dõi dịch vụ của bạn cùng IT Supporter HaUI.') : (isEn ? 'Use your security codes or contact the team for help.' : 'Sử dụng mã bảo mật hoặc liên hệ đội ngũ hỗ trợ.')}</p>
-            </div>
-            <div className="auth-device" aria-hidden="true">
-              <span className="auth-device-orbit" />
-              <span className="auth-device-orbit auth-device-orbit-inner" />
-              <div className="auth-device-icon"><Laptop strokeWidth={1} className="h-28 w-28 text-orange-300" /></div>
-              <img src="/cog-orange.svg" alt="" className="absolute -bottom-3 right-3 h-20 w-20 opacity-60" />
-            </div>
-            <p className="border-t border-white/10 pt-5 text-xs text-slate-400">IT Supporter HaUI · {isEn ? 'Hanoi University of Industry' : 'Đại học Công nghiệp Hà Nội'}</p>
-          </div>
-        </aside>
+        <AuthArtwork imageUrl={backgroundImage} isEn={Boolean(isEn)} isAccess={isAccess} />
       </div>
     </section>
   );

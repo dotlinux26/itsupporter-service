@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 
@@ -7,6 +7,10 @@ interface PackageCoverCropperProps {
   isEn: boolean;
   onCancel: () => void;
   onApply: (file: File) => void;
+  aspectRatio?: readonly [number, number];
+  maxOutputWidth?: number;
+  title?: string;
+  description?: string;
 }
 
 interface CropPosition {
@@ -14,7 +18,7 @@ interface CropPosition {
   y: number;
 }
 
-const COVER_ASPECT_RATIO = 2;
+const COVER_ASPECT_RATIO = [2, 1] as const;
 const MAX_OUTPUT_WIDTH = 1600;
 const MAX_SOURCE_FILE_SIZE = 20 * 1024 * 1024;
 const MAX_SOURCE_PIXELS = 40_000_000;
@@ -28,7 +32,14 @@ export function PackageCoverCropper({
   isEn,
   onCancel,
   onApply,
+  aspectRatio = COVER_ASPECT_RATIO,
+  maxOutputWidth = MAX_OUTPUT_WIDTH,
+  title,
+  description,
 }: PackageCoverCropperProps) {
+  const ratio = aspectRatio[0] / aspectRatio[1];
+  const titleId = useId();
+  const helpId = useId();
   const [sourceUrl, setSourceUrl] = useState('');
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -37,6 +48,7 @@ export function PackageCoverCropper({
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const frameRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -46,6 +58,20 @@ export function PackageCoverCropper({
     overflowX: number;
     overflowY: number;
   } | null>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, []);
 
   useEffect(() => {
     setSourceUrl('');
@@ -63,11 +89,12 @@ export function PackageCoverCropper({
     return () => URL.revokeObjectURL(url);
   }, [file, isEn]);
 
-  const sourceAspectRatio = imageSize ? imageSize.width / imageSize.height : COVER_ASPECT_RATIO;
-  const imageWidthRatio = Math.max(1, sourceAspectRatio / COVER_ASPECT_RATIO) * zoom;
-  const imageHeightRatio = Math.max(1, COVER_ASPECT_RATIO / sourceAspectRatio) * zoom;
+  const sourceAspectRatio = imageSize ? imageSize.width / imageSize.height : ratio;
+  const imageWidthRatio = Math.max(1, sourceAspectRatio / ratio) * zoom;
+  const imageHeightRatio = Math.max(1, ratio / sourceAspectRatio) * zoom;
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!imageSize || processing) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const frame = event.currentTarget;
     dragRef.current = {
@@ -111,17 +138,16 @@ export function PackageCoverCropper({
     setProcessing(true);
     setError('');
     try {
-      const baseCropWidth = Math.min(imageSize.width, imageSize.height * COVER_ASPECT_RATIO);
-      const baseCropHeight = baseCropWidth / COVER_ASPECT_RATIO;
+      const baseCropWidth = Math.min(imageSize.width, imageSize.height * ratio);
+      const baseCropHeight = baseCropWidth / ratio;
       const cropWidth = baseCropWidth / zoom;
       const cropHeight = baseCropHeight / zoom;
       const sourceX = (imageSize.width - cropWidth) * position.x;
       const sourceY = (imageSize.height - cropHeight) * position.y;
-      const outputWidth = Math.max(
-        2,
-        Math.min(MAX_OUTPUT_WIDTH, Math.floor(cropWidth / COVER_ASPECT_RATIO) * COVER_ASPECT_RATIO),
-      );
-      const outputHeight = outputWidth / COVER_ASPECT_RATIO;
+      // Whole ratio units keep exact integer dimensions for both 2:1 and 3:5 crops.
+      const outputScale = Math.max(1, Math.floor(Math.min(maxOutputWidth, cropWidth) / aspectRatio[0]));
+      const outputWidth = outputScale * aspectRatio[0];
+      const outputHeight = outputScale * aspectRatio[1];
       const canvas = document.createElement('canvas');
       canvas.width = outputWidth;
       canvas.height = outputHeight;
@@ -161,27 +187,27 @@ export function PackageCoverCropper({
   };
 
   const cropWidth = imageSize
-    ? Math.min(imageSize.width, imageSize.height * COVER_ASPECT_RATIO) / zoom
+    ? Math.min(imageSize.width, imageSize.height * ratio) / zoom
     : 0;
-  const cropHeight = cropWidth / COVER_ASPECT_RATIO;
+  const cropHeight = cropWidth / ratio;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="package-cover-crop-title"
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+      <dialog
+        ref={dialogRef}
+        onCancel={(event) => { event.preventDefault(); if (!processing) onCancel(); }}
+        aria-labelledby={titleId}
+        aria-describedby={helpId}
+        className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-2xl overflow-y-auto rounded-2xl border-0 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm"
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <div>
-            <h2 id="package-cover-crop-title" className="font-bold text-slate-900">
-              {isEn ? 'Adjust package cover' : 'Căn chỉnh ảnh bìa'}
+            <h2 id={titleId} className="font-bold text-slate-900">
+              {title || (isEn ? 'Adjust package cover' : 'Căn chỉnh ảnh bìa')}
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              {isEn
+            <p id={helpId} className="mt-1 text-xs text-slate-500">
+              {description || (isEn
                 ? '2:1 frame · Recommended image: 1600 × 800 px or larger.'
-                : 'Khung 2:1 · Khuyến nghị ảnh từ 1600 × 800 px trở lên.'}
+                : 'Khung 2:1 · Khuyến nghị ảnh từ 1600 × 800 px trở lên.')}
             </p>
           </div>
           <button
@@ -198,9 +224,20 @@ export function PackageCoverCropper({
         <div className="space-y-4 p-5">
           <div
             ref={frameRef}
-            className={`relative aspect-[2/1] touch-none overflow-hidden rounded-xl bg-slate-950 ${
+            tabIndex={0}
+            role="group"
+            aria-label={isEn ? 'Crop position. Use arrow keys to move the image.' : 'Vị trí cắt ảnh. Dùng các phím mũi tên để di chuyển ảnh.'}
+            style={{ aspectRatio: ratio, maxWidth: ratio < 1 ? 'min(100%, 30dvh)' : undefined }}
+            className={`relative mx-auto w-full touch-none overflow-hidden rounded-xl border border-slate-200 bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
+            onKeyDown={(event) => {
+              if (!imageSize || processing || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+              event.preventDefault();
+              const horizontal = event.key === 'ArrowLeft' ? 0.02 : event.key === 'ArrowRight' ? -0.02 : 0;
+              const vertical = event.key === 'ArrowUp' ? 0.02 : event.key === 'ArrowDown' ? -0.02 : 0;
+              setPosition((current) => ({ x: clamp(current.x + horizontal, 0, 1), y: clamp(current.y + vertical, 0, 1) }));
+            }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={finishPointerDrag}
@@ -280,8 +317,8 @@ export function PackageCoverCropper({
           {imageSize && (
             <p className="text-xs text-slate-500">
               {isEn
-                ? `Current crop: about ${Math.floor(cropWidth)} × ${Math.floor(cropHeight)} px. Drag the image to adjust its position.`
-                : `Vùng cắt hiện tại: khoảng ${Math.floor(cropWidth)} × ${Math.floor(cropHeight)} px. Kéo ảnh để chỉnh vị trí.`}
+                ? `Current crop: about ${Math.floor(cropWidth)} × ${Math.floor(cropHeight)} px. Drag or use the arrow keys to adjust.`
+                : `Vùng cắt hiện tại: khoảng ${Math.floor(cropWidth)} × ${Math.floor(cropHeight)} px. Kéo ảnh hoặc dùng phím mũi tên để căn chỉnh.`}
             </p>
           )}
           {file.type === 'image/gif' && (
@@ -312,7 +349,6 @@ export function PackageCoverCropper({
               : (isEn ? 'Use this image' : 'Dùng ảnh này')}
           </button>
         </div>
-      </div>
-    </div>
+      </dialog>
   );
 }

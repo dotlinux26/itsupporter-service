@@ -5,7 +5,7 @@ import { getAuthUser } from '../middleware/auth.js';
 import { getDb } from '../config/database.js';
 import { AppError } from '../utils/AppError.js';
 import { imageMemoryUpload, imageUpload } from '../utils/upload.js';
-import { getSystemSettings } from '../services/settingsService.js';
+import { getSystemSettings, isValidAuthBackgroundImage } from '../services/settingsService.js';
 import { testTelegramConnection, detectTelegramChatId } from '../services/telegramService.js';
 import { paymentQrImportRateLimiter, paymentQrTestRateLimiter, telegramRateLimiter } from '../middleware/rateLimit.js';
 import { generatePaymentQrDataUrl, normalizePaymentQrConfig } from '../services/paymentQrService.js';
@@ -302,7 +302,20 @@ router.patch('/settings', authenticate, requireRole('ADMIN'), (req, res, next) =
       totpGuideMarkdownEn: 'totp_guide_markdown_en',
       totp_guide_video_url: 'totp_guide_video_url',
       totpGuideVideoUrl: 'totp_guide_video_url',
+      auth_background_image: 'auth_background_image',
+      authBackgroundImage: 'auth_background_image',
     };
+
+    // Validate both aliases before the update loop: an invalid image must not partly save other settings.
+    for (const key of ['authBackgroundImage', 'auth_background_image']) {
+      if (Object.prototype.hasOwnProperty.call(req.body, key) && !isValidAuthBackgroundImage(req.body[key])) {
+        throw new AppError('VALIDATION_ERROR', 'Ảnh nền đăng nhập phải là ảnh đã tải lên hệ thống (PNG, JPG, WEBP, GIF), hoặc để trống để gỡ ảnh.', 400);
+      }
+    }
+    if (req.body.authBackgroundImage !== undefined && req.body.auth_background_image !== undefined &&
+      req.body.authBackgroundImage !== req.body.auth_background_image) {
+      throw new AppError('VALIDATION_ERROR', 'Hai giá trị ảnh nền đăng nhập không trùng nhau.', 400);
+    }
 
     const currentSettings = getSystemSettings();
     const paymentConfig = {

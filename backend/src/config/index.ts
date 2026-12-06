@@ -59,7 +59,7 @@ const config = {
   defaults: {
     latePenaltyMinutes: Number(process.env.LATE_PENALTY_MINUTES ?? 10),
     latePenaltyPercent: Number(process.env.LATE_PENALTY_PERCENT ?? 15),
-    freeServiceAfterMinutes: Number(process.env.FREE_SERVICE_AFTER_MINUTES ?? 45),
+    freeServiceAfterMinutes: Number(process.env.FREE_SERVICE_AFTER_MINUTES ?? 30),
   },
 
   backupDir: resolvePath(process.env.BACKUP_DIR, '../database/backups'),
