@@ -1,48 +1,15 @@
-# IT Supporter HaUI Robots Exclusion File
-
-# Allow Facebook, Meta, Zalo & Social Media Crawlers
-User-agent: facebookexternalhit
-User-agent: facebookexternalhit/1.1
-User-agent: Facebot
-User-agent: meta-externalagent
-User-agent: meta-externalfetcher
-User-agent: Zalo
-User-agent: ZaloPC
-User-agent: Twitterbot
-User-agent: LinkedInBot
-User-agent: TelegramBot
-User-agent: Discordbot
-User-agent: Applebot
-Allow: /
-Allow: /api/public/
-
-# General Search Engine Rules
 User-agent: *
 Allow: /
-Allow: /services
-Allow: /about
-Allow: /terms
-Allow: /booking
-Allow: /public-orders
-Allow: /ktv/
-Allow: /account-recovery
-Allow: /login
-Allow: /register
-Allow: /api/public/
 
-# Disallow private dashboards and sensitive APIs
-Disallow: /admin/
-Disallow: /manager/
-Disallow: /technician/
-Disallow: /orders/
-Disallow: /profile/
-Disallow: /my-vouchers
-Disallow: /api/admin/
-Disallow: /api/manager/
-Disallow: /api/technician/
-Disallow: /api/auth/
-Disallow: /api/orders/
-Disallow: /api/vouchers/
+# Permit public data required to render indexable pages and their share images.
+Disallow: /api/
+Allow: /api/public/info
+Allow: /api/public/packages
+Allow: /api/public/technicians
+Allow: /api/public/reviews
+Allow: /api/public/ktv/*/og-image
+Allow: /api/sitemap.xml
 
-# Sitemap
+# Utility and account pages stay crawlable so crawlers can read their noindex response.
+# Public assets, including /assets/ and /uploads/, remain crawlable.
 Sitemap: https://itsupporter.io.vn/sitemap.xml

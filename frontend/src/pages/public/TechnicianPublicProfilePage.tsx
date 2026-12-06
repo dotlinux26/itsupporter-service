@@ -16,6 +16,7 @@ import {
   technicianTextCustomizationStyle,
 } from '../../utils/technicianNameStyle';
 import { useSEO } from '../../hooks/useSEO';
+import { cleanSeoText, getCanonicalUrl, getSeoImageUrl, SEO_ORIGIN } from '../../utils/seo';
 import {
   Star,
   Check,
@@ -126,6 +127,8 @@ export function TechnicianPublicProfilePage() {
   const [tech, setTech] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [seoLoadedAlias, setSeoLoadedAlias] = useState('');
+  const profileRequestId = useRef(0);
   const [copied, setCopied] = useState(false);
   const [postsPage, setPostsPage] = useState(0);
   const [postsPageDirection, setPostsPageDirection] = useState<'next' | 'previous'>('next');
@@ -151,33 +154,85 @@ export function TechnicianPublicProfilePage() {
     setPhotoWallPaused(false);
     setPostImageIndices({});
     loadProfile();
+    return () => { profileRequestId.current += 1; };
   }, [cleanAlias]);
 
   const loadProfile = async () => {
+    const requestId = ++profileRequestId.current;
     setLoading(true);
     setError('');
     try {
       const res = await publicApi.technicianProfile(cleanAlias);
+      if (requestId !== profileRequestId.current) return;
       setTech(res.data?.data);
     } catch (err: any) {
+      if (requestId !== profileRequestId.current) return;
       setError(
         err.response?.data?.error?.message ||
         (isEn ? 'Technician profile not found or inactive.' : 'Không tìm thấy hồ sơ kỹ thuật viên hoặc tài khoản tạm dừng.')
       );
     } finally {
-      setLoading(false);
+      if (requestId === profileRequestId.current) {
+        setLoading(false);
+        setSeoLoadedAlias(cleanAlias);
+      }
     }
   };
 
-  const ogImageUrl = cleanAlias
-    ? `${window.location.origin}/api/public/ktv/${cleanAlias}/og-image`
-    : '/logo_bo3goc.png';
+  const seoResolved = !loading && seoLoadedAlias === cleanAlias;
+  const seoTech = seoResolved && !error ? tech : null;
+  const seoName = cleanSeoText(seoTech?.name);
+  const seoDescription = cleanSeoText(seoTech?.bio, 160)
+    || (isEn
+      ? 'View the technician profile, service posts and customer reviews at IT Supporter HaUI.'
+      : 'Xem hồ sơ kỹ thuật viên, bài đăng dịch vụ và đánh giá khách hàng tại IT Supporter HaUI.');
+  const seoSlug = encodeURIComponent(String(seoTech?.alias || seoTech?.id || cleanAlias));
+  const canonical = getCanonicalUrl(`/ktv/${seoSlug}`);
+  const ogImageUrl = seoTech
+    ? `${SEO_ORIGIN}/api/public/ktv/${seoSlug}/og-image`
+    : getSeoImageUrl('/logo_bo3goc.png');
 
   useSEO({
-    title: tech ? `${tech.name} | Kỹ thuật viên IT Supporter HaUI` : 'Kỹ thuật viên IT Supporter',
-    description: tech?.bio || 'Hồ sơ kỹ thuật viên dịch vụ bảo dưỡng, sửa chữa máy tính IT Supporter.',
-    canonical: `https://itsupporter.io.vn/ktv/${cleanAlias}`,
+    title: seoTech
+      ? `${seoName} | ${isEn ? 'Technician' : 'Kỹ thuật viên'} IT Supporter HaUI`
+      : `${isEn ? 'Technician profile' : 'Hồ sơ kỹ thuật viên'} | IT Supporter HaUI`,
+    description: seoDescription,
+    canonical,
     ogImage: ogImageUrl,
+    ogImageAlt: seoTech
+      ? `${seoName} | ${isEn ? 'Technician' : 'Kỹ thuật viên'} IT Supporter HaUI`
+      : 'IT Supporter HaUI',
+    ogImageWidth: seoTech ? 1200 : undefined,
+    ogImageHeight: seoTech ? 630 : undefined,
+    ogType: seoTech ? 'profile' : 'website',
+    noIndex: seoResolved && (Boolean(error) || !tech),
+    jsonLd: seoTech ? {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: seoName,
+      description: seoDescription,
+      inLanguage: isEn ? 'en' : 'vi',
+      isPartOf: { '@id': 'https://itsupporter.io.vn/#website' },
+      mainEntity: {
+        '@type': 'Person',
+        '@id': `${canonical}#person`,
+        name: seoName,
+        url: canonical,
+        description: seoDescription,
+        image: seoTech.avatar_url ? getSeoImageUrl(seoTech.avatar_url) : undefined,
+        jobTitle: isEn ? 'Technician' : 'Kỹ thuật viên',
+        affiliation: { '@id': 'https://itsupporter.io.vn/#organization' },
+      },
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: isEn ? 'Home' : 'Trang chủ', item: 'https://itsupporter.io.vn/' },
+          { '@type': 'ListItem', position: 2, name: seoName, item: canonical },
+        ],
+      },
+    } : undefined,
   });
 
   const publicPosts = Array.isArray(tech?.posts) ? tech.posts : [];

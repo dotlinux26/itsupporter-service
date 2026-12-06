@@ -18,26 +18,24 @@ export function AboutPage() {
       '@type': 'AboutPage',
       '@id': 'https://itsupporter.io.vn/about#webpage',
       url: 'https://itsupporter.io.vn/about',
-      name: 'Về chúng tôi - IT Supporter HaUI',
-      isPartOf: {
-        '@type': 'WebSite',
-        '@id': 'https://itsupporter.io.vn/#website',
-        name: 'IT Supporter Service HaUI',
-        url: 'https://itsupporter.io.vn/'
-      },
+      name: t('about.seoTitle'),
+      description: t('about.seoDesc'),
+      inLanguage: isEn ? 'en' : 'vi',
+      about: { '@id': 'https://itsupporter.io.vn/#organization' },
+      isPartOf: { '@id': 'https://itsupporter.io.vn/#website' },
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
           {
             '@type': 'ListItem',
             position: 1,
-            name: 'Trang chủ',
+            name: isEn ? 'Home' : 'Trang chủ',
             item: 'https://itsupporter.io.vn/'
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Về chúng tôi',
+            name: isEn ? 'About us' : 'Về chúng tôi',
             item: 'https://itsupporter.io.vn/about'
           }
         ]

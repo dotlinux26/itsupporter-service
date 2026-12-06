@@ -25,7 +25,13 @@ export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
-  useSEO({ title: isEn ? 'Reset password | IT Supporter' : 'Khôi phục mật khẩu | IT Supporter', canonical: 'https://itsupporter.io.vn/forgot-password' });
+  useSEO({
+    title: isEn ? 'Reset Password | IT Supporter HaUI' : 'Khôi phục mật khẩu | IT Supporter HaUI',
+    description: isEn
+      ? 'Reset your IT Supporter HaUI password using your recovery authenticator or backup code.'
+      : 'Khôi phục mật khẩu IT Supporter HaUI bằng ứng dụng xác thực khôi phục hoặc mã dự phòng.',
+    canonical: 'https://itsupporter.io.vn/forgot-password',
+  });
 
   const [identifier, setIdentifier] = useState('');
   const [code, setCode] = useState('');

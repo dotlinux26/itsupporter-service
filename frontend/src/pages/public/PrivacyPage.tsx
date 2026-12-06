@@ -11,9 +11,26 @@ export function PrivacyPage() {
   const [loading, setLoading] = useState(true);
 
   useSEO({
-    title: `${t('termsPage.dataUseTitle')} | IT Supporter HaUI`,
-    description: t('termsPage.dataUseIntro'),
+    title: t('termsPage.privacySeoTitle'),
+    description: t('termsPage.privacySeoDesc'),
     canonical: 'https://itsupporter.io.vn/privacy',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': 'https://itsupporter.io.vn/privacy#webpage',
+      url: 'https://itsupporter.io.vn/privacy',
+      name: t('termsPage.privacySeoTitle'),
+      description: t('termsPage.privacySeoDesc'),
+      inLanguage: isEn ? 'en' : 'vi',
+      isPartOf: { '@id': 'https://itsupporter.io.vn/#website' },
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: isEn ? 'Home' : 'Trang chủ', item: 'https://itsupporter.io.vn/' },
+          { '@type': 'ListItem', position: 2, name: isEn ? 'Privacy' : 'Quyền riêng tư', item: 'https://itsupporter.io.vn/privacy' },
+        ],
+      },
+    },
   });
 
   useEffect(() => {

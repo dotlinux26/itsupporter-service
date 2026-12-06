@@ -19,7 +19,13 @@ import { useSEO } from '../../hooks/useSEO';
 export const AccountRecoveryPage: React.FC = () => {
   const { i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
-  useSEO({ title: isEn ? 'Account recovery | IT Supporter' : 'Cứu trợ tài khoản | IT Supporter', canonical: 'https://itsupporter.io.vn/account-recovery' });
+  useSEO({
+    title: isEn ? 'Account Recovery Support | IT Supporter HaUI' : 'Cứu trợ tài khoản | IT Supporter HaUI',
+    description: isEn
+      ? 'Request IT Supporter HaUI account assistance if you have lost your authenticator device and backup codes. Ownership verification is required.'
+      : 'Gửi yêu cầu cứu trợ IT Supporter HaUI khi mất thiết bị xác thực và mã dự phòng. Đội hỗ trợ xác minh quyền sở hữu trước khi khôi phục.',
+    canonical: 'https://itsupporter.io.vn/account-recovery',
+  });
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [contactPhone, setContactPhone] = useState('');

@@ -486,7 +486,7 @@ router.post('/community/posts', authenticate, requireRole('TECHNICIAN'), require
       files.forEach((file, index) => {
         insertImage.run(Number(result.lastInsertRowid), `/uploads/${path.basename(file.filename)}`, index);
       });
-      db.prepare('UPDATE technician_profiles SET last_post_at = datetime(\'now\') WHERE user_id = ?').run(user.id);
+      db.prepare('UPDATE technician_profiles SET last_post_at = datetime(\'now\'), updated_at = datetime(\'now\') WHERE user_id = ?').run(user.id);
       return Number(result.lastInsertRowid);
     });
     const postId = createPost();
@@ -626,6 +626,7 @@ router.patch(
           insertImage.run(postId, `/uploads/${path.basename(file.filename)}`, index);
         });
       }
+      db.prepare('UPDATE technician_profiles SET updated_at = datetime(\'now\') WHERE user_id = ?').run(user.id);
       const updatedPost = db.prepare(`
         SELECT id, title, description, effect, title_color, title_animation,
                title_font_family, title_outline_color, title_outline_width,
@@ -682,7 +683,10 @@ router.delete('/community/posts/:postId', authenticate, requireRole('TECHNICIAN'
 
     const images = db.prepare('SELECT image_path FROM technician_post_images WHERE post_id = ?')
       .all(postId) as Array<{ image_path: string }>;
-    db.prepare('DELETE FROM technician_posts WHERE id = ? AND technician_id = ?').run(postId, user.id);
+    db.transaction(() => {
+      db.prepare('DELETE FROM technician_posts WHERE id = ? AND technician_id = ?').run(postId, user.id);
+      db.prepare('UPDATE technician_profiles SET updated_at = datetime(\'now\') WHERE user_id = ?').run(user.id);
+    })();
     for (const image of images) {
       const filePath = path.join(config.uploadDir, path.basename(image.image_path));
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);

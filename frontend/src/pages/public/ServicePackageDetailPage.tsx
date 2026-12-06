@@ -8,6 +8,7 @@ import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { getServicePackageFeatures } from '../../components/ServicePackageCard';
 import type { ServicePackage } from '../../types';
 import { useSEO } from '../../hooks/useSEO';
+import { cleanSeoText, getCanonicalUrl, getSeoImageUrl } from '../../utils/seo';
 
 export function ServicePackageDetailPage() {
   const { packageId } = useParams<{ packageId: string }>();
@@ -17,6 +18,7 @@ export function ServicePackageDetailPage() {
   const [pkg, setPkg] = useState<ServicePackage | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [seoLoadedPackageId, setSeoLoadedPackageId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -37,7 +39,10 @@ export function ServicePackageDetailPage() {
         console.error('Failed to load service package:', error);
         if (active) setLoadError(true);
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setSeoLoadedPackageId(packageId || null);
+        }
       }
     };
 
@@ -52,11 +57,55 @@ export function ServicePackageDetailPage() {
     ? (isEn ? pkg.description_en || pkg.description : pkg.description)
     : '';
 
+  const seoResolved = !loading && seoLoadedPackageId === packageId;
+  const seoPackage = seoResolved && !loadError && pkg?.is_active !== 0 ? pkg : null;
+  const seoName = seoPackage
+    ? cleanSeoText(isEn ? seoPackage.name_en || seoPackage.name : seoPackage.name)
+    : (isEn ? 'Service package' : 'Gói dịch vụ');
+  const seoDescription = cleanSeoText(seoPackage
+    ? (isEn ? seoPackage.description_en || seoPackage.description : seoPackage.description)
+    : '', 160) || t('packages.servicesDesc');
+  const canonical = getCanonicalUrl(`/services/${encodeURIComponent(String(seoPackage?.id ?? packageId ?? ''))}`);
+
   useSEO({
-    title: packageName,
-    description: packageDescription?.replace(/[#*_`]/g, '').slice(0, 160) || t('packages.servicesDesc'),
-    canonical: `https://itsupporter.io.vn/services/${packageId || ''}`,
-    ogImage: pkg?.image || '/logo_bo3goc.png',
+    title: `${seoName} | IT Supporter HaUI`,
+    description: seoDescription,
+    canonical,
+    ogImage: getSeoImageUrl(seoPackage?.image || '/logo_bo3goc.png'),
+    ogImageAlt: seoPackage?.image
+      ? (isEn ? `${seoName} service package at IT Supporter HaUI` : `Gói dịch vụ ${seoName} tại IT Supporter HaUI`)
+      : 'IT Supporter HaUI',
+    noIndex: seoResolved && (loadError || !pkg || pkg.is_active === 0),
+    jsonLd: seoPackage ? {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      '@id': `${canonical}#service`,
+      name: seoName,
+      description: seoDescription,
+      url: canonical,
+      image: seoPackage.image ? getSeoImageUrl(seoPackage.image) : undefined,
+      provider: { '@id': 'https://itsupporter.io.vn/#organization' },
+      offers: Number.isFinite(Number(seoPackage.price)) && Number(seoPackage.price) >= 0 ? {
+        '@type': 'Offer',
+        url: canonical,
+        price: Number(seoPackage.price),
+        priceCurrency: 'VND',
+      } : undefined,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': `${canonical}#webpage`,
+        url: canonical,
+        inLanguage: isEn ? 'en' : 'vi',
+        breadcrumb: {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: isEn ? 'Home' : 'Trang chủ', item: 'https://itsupporter.io.vn/' },
+            { '@type': 'ListItem', position: 2, name: isEn ? 'Services' : 'Dịch vụ', item: 'https://itsupporter.io.vn/services' },
+            { '@type': 'ListItem', position: 3, name: seoName, item: canonical },
+          ],
+        },
+      },
+    } : undefined,
   });
 
   if (loading) {

@@ -413,8 +413,13 @@ router.patch('/technician-posts/:id/visibility', authenticate, requireRole('MANA
   try {
     const id = Number(req.params.id);
     const isHidden = req.body.is_hidden === true || req.body.is_hidden === 1;
-    const result = getDb().prepare('UPDATE technician_posts SET is_hidden = ? WHERE id = ?').run(Number(isHidden), id);
-    if (!result.changes) throw new AppError('NOT_FOUND', 'Không tìm thấy bài đăng.', 404);
+    const db = getDb();
+    db.transaction(() => {
+      const post = db.prepare('SELECT technician_id FROM technician_posts WHERE id = ?').get(id) as { technician_id: number } | undefined;
+      if (!post) throw new AppError('NOT_FOUND', 'Không tìm thấy bài đăng.', 404);
+      db.prepare('UPDATE technician_posts SET is_hidden = ? WHERE id = ?').run(Number(isHidden), id);
+      db.prepare('UPDATE technician_profiles SET updated_at = datetime(\'now\') WHERE user_id = ?').run(post.technician_id);
+    })();
     const actor = getAuthUser(req)!;
     writeAuditLog({
       actorId: actor.id, actorEmail: actor.email, action: isHidden ? 'TECHNICIAN_POST_HIDE' : 'TECHNICIAN_POST_PUBLISH',
@@ -428,10 +433,15 @@ router.delete('/technician-posts/:id', authenticate, requireRole('MANAGER', 'ADM
   try {
     const id = Number(req.params.id);
     const db = getDb();
-    const images = db.prepare('SELECT image_path FROM technician_post_images WHERE post_id = ?')
-      .all(id) as Array<{ image_path: string }>;
-    const result = db.prepare('DELETE FROM technician_posts WHERE id = ?').run(id);
-    if (!result.changes) throw new AppError('NOT_FOUND', 'Không tìm thấy bài đăng.', 404);
+    const images = db.transaction(() => {
+      const post = db.prepare('SELECT technician_id FROM technician_posts WHERE id = ?').get(id) as { technician_id: number } | undefined;
+      if (!post) throw new AppError('NOT_FOUND', 'Không tìm thấy bài đăng.', 404);
+      const postImages = db.prepare('SELECT image_path FROM technician_post_images WHERE post_id = ?')
+        .all(id) as Array<{ image_path: string }>;
+      db.prepare('DELETE FROM technician_posts WHERE id = ?').run(id);
+      db.prepare('UPDATE technician_profiles SET updated_at = datetime(\'now\') WHERE user_id = ?').run(post.technician_id);
+      return postImages;
+    })();
     for (const image of images) {
       const filePath = path.join(config.uploadDir, path.basename(image.image_path));
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);

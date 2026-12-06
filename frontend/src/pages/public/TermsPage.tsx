@@ -20,26 +20,23 @@ export function TermsPage() {
       '@type': 'WebPage',
       '@id': 'https://itsupporter.io.vn/terms#webpage',
       url: 'https://itsupporter.io.vn/terms',
-      name: 'Quy định & Cam kết dịch vụ - IT Supporter HaUI',
-      isPartOf: {
-        '@type': 'WebSite',
-        '@id': 'https://itsupporter.io.vn/#website',
-        name: 'IT Supporter Service HaUI',
-        url: 'https://itsupporter.io.vn/'
-      },
+      name: t('termsPage.seoTitle'),
+      description: t('termsPage.seoDesc'),
+      inLanguage: isEn ? 'en' : 'vi',
+      isPartOf: { '@id': 'https://itsupporter.io.vn/#website' },
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
           {
             '@type': 'ListItem',
             position: 1,
-            name: 'Trang chủ',
+            name: isEn ? 'Home' : 'Trang chủ',
             item: 'https://itsupporter.io.vn/'
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Điều khoản dịch vụ',
+            name: isEn ? 'Service terms' : 'Điều khoản dịch vụ',
             item: 'https://itsupporter.io.vn/terms'
           }
         ]

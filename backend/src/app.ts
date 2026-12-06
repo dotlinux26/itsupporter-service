@@ -21,6 +21,7 @@ import voucherRoutes from './routes/voucher.routes.js';
 import publicRoutes from './routes/public.routes.js';
 import { handleTechnicianPublicHtml } from './controllers/ktvOgController.js';
 import { handleSitemapXml } from './controllers/sitemapController.js';
+import { handleSeoHtml } from './controllers/seoController.js';
 
 const app = express();
 
@@ -60,6 +61,14 @@ app.use(
 
 app.use('/uploads', express.static(config.uploadDir));
 
+// Public JSON remains fetchable for rendering but is not a search-result document.
+app.use('/api', (req, res, next) => {
+  const publicAsset = req.path === '/sitemap.xml' || req.path === '/avatar' ||
+    /^\/public\/(?:ktv\/[^/]+\/og-image(?:\.png)?|technicians\/profile\/[^/]+\/og-image)$/.test(req.path);
+  if (!publicAsset) res.setHeader('X-Robots-Tag', 'noindex');
+  next();
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({ success: true, data: { status: 'ok', time: new Date().toISOString() } });
 });
@@ -93,6 +102,8 @@ app.get(['/ktv/:aliasOrId', '/technicians/profile/:aliasOrId'], handleTechnician
 
 // Phục vụ dynamic XML Sitemap cho Search Engines (Google, Bing, CocCoc, Yandex)
 app.get(['/sitemap.xml', '/sitemap_index.xml', '/api/sitemap.xml'], handleSitemapXml);
+
+app.get('*', handleSeoHtml);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

@@ -2,10 +2,10 @@ import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { MainLayout } from './components/Layout';
 import { useAuth } from './context/AuthContext';
-import { lazy, Suspense, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { lazy, Suspense } from 'react';
 import { ScrollToTop } from './components/ScrollToTop';
 import { getSafeReturnPath } from './utils/authRedirect';
+import { RouteSEO } from './components/RouteSEO';
 
 // Public pages
 import { HomePage } from './pages/public/HomePage';
@@ -135,6 +135,7 @@ function AppRoutes() {
   return (
     <>
       <ScrollToTop />
+      <RouteSEO />
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<MainLayout />}>
@@ -222,14 +223,6 @@ function AppRoutes() {
 }
 
 function App() {
-  const { t } = useTranslation();
-
-  useEffect(() => {
-    if (!document.title) {
-      document.title = t('home.heroTitle') || 'IT Supporter Service';
-    }
-  }, [t]);
-
   return (
     <AuthProvider>
       <AppRoutes />

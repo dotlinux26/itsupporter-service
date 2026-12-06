@@ -1,9 +1,15 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSEO } from '../hooks/useSEO';
 
 export function NotFoundPage() {
   const { t } = useTranslation();
+  useSEO({
+    title: `${t('common.pageNotFound')} | IT Supporter HaUI`,
+    description: t('common.pageNotFoundDesc'),
+    noIndex: true,
+  });
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">

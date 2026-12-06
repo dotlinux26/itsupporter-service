@@ -4,9 +4,13 @@ import { publicApi } from '../../api/client';
 import type { ServicePackage } from '../../types';
 import { useSEO } from '../../hooks/useSEO';
 import { ServicePackages } from '../../components/ServicePackages';
+import { cleanSeoText } from '../../utils/seo';
 
 export function ServicesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+  const [packages, setPackages] = useState<ServicePackage[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useSEO({
     title: t('packages.servicesTitle'),
@@ -15,38 +19,41 @@ export function ServicesPage() {
     canonical: 'https://itsupporter.io.vn/services',
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'ItemPage',
+      '@type': 'CollectionPage',
       '@id': 'https://itsupporter.io.vn/services#webpage',
       url: 'https://itsupporter.io.vn/services',
-      name: 'Dịch vụ bảo dưỡng & vệ sinh máy tính HaUI',
-      isPartOf: {
-        '@type': 'WebSite',
-        '@id': 'https://itsupporter.io.vn/#website',
-        name: 'IT Supporter Service HaUI',
-        url: 'https://itsupporter.io.vn/'
-      },
+      name: t('packages.servicesTitle'),
+      description: t('packages.servicesDesc'),
+      inLanguage: isEn ? 'en' : 'vi',
+      isPartOf: { '@id': 'https://itsupporter.io.vn/#website' },
+      mainEntity: !loading && packages.length > 0 ? {
+        '@type': 'ItemList',
+        itemListElement: packages.map((pkg, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: cleanSeoText(isEn ? pkg.name_en || pkg.name : pkg.name),
+          url: `https://itsupporter.io.vn/services/${encodeURIComponent(String(pkg.id))}`,
+        })),
+      } : undefined,
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
           {
             '@type': 'ListItem',
             position: 1,
-            name: 'Trang chủ',
+            name: isEn ? 'Home' : 'Trang chủ',
             item: 'https://itsupporter.io.vn/'
           },
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Dịch vụ',
+            name: isEn ? 'Services' : 'Dịch vụ',
             item: 'https://itsupporter.io.vn/services'
           }
         ]
       }
     }
   });
-
-  const [packages, setPackages] = useState<ServicePackage[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadPackages = async () => {

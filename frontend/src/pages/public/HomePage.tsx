@@ -16,6 +16,7 @@ import {
   Gift
 } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
+import { cleanSeoText, getSeoImageUrl } from '../../utils/seo';
 
 function HomeGearBackground({ variant = 'hero' }: { variant?: 'hero' | 'packages' }) {
   const isPackages = variant === 'packages';
@@ -62,13 +63,6 @@ export function HomePage() {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
 
-  useSEO({
-    title: t('home.seoTitle'),
-    description: t('home.seoDesc'),
-    keywords: t('home.seoKeywords'),
-    canonical: 'https://itsupporter.io.vn/',
-  });
-
   const location = useLocation();
   const [packages, setPackages] = useState<ServicePackage[]>([]);
   const [packagesHasMore, setPackagesHasMore] = useState(false);
@@ -78,12 +72,14 @@ export function HomePage() {
   const packagesRequestInFlight = useRef(false);
   const [technicians, setTechnicians] = useState<TechnicianBrief[]>([]);
   const [loading, setLoading] = useState(true);
+  const [seoSiteInfoLoaded, setSeoSiteInfoLoaded] = useState(false);
   const [siteInfo, setSiteInfo] = useState<{
     workshop_address: string;
     workshop_address_en?: string;
     team_name: string;
     team_name_en?: string;
     contact_phone: string;
+    email?: string;
     booking_notice: string;
     booking_notice_en?: string;
     warranty_policy_enabled?: boolean | string;
@@ -107,6 +103,39 @@ export function HomePage() {
     warranty_policy_enabled: false,
     warranty_policy_days: '30 Ngày',
     warranty_policy_title: 'Bảo hành hỗ trợ kỹ thuật',
+  });
+
+  useSEO({
+    title: t('home.seoTitle'),
+    description: t('home.seoDesc'),
+    keywords: t('home.seoKeywords'),
+    canonical: 'https://itsupporter.io.vn/',
+    jsonLd: seoSiteInfoLoaded ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        '@id': 'https://itsupporter.io.vn/#organization',
+        name: cleanSeoText(isEn ? siteInfo.team_name_en || siteInfo.team_name : siteInfo.team_name),
+        url: 'https://itsupporter.io.vn/',
+        logo: getSeoImageUrl('/logo_bo3goc.png'),
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: cleanSeoText(isEn ? siteInfo.workshop_address_en || siteInfo.workshop_address : siteInfo.workshop_address),
+        },
+        telephone: siteInfo.contact_phone || undefined,
+        email: siteInfo.email || undefined,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        '@id': 'https://itsupporter.io.vn/#website',
+        url: 'https://itsupporter.io.vn/',
+        name: cleanSeoText(isEn ? siteInfo.team_name_en || siteInfo.team_name : siteInfo.team_name),
+        description: t('home.seoDesc'),
+        inLanguage: isEn ? 'en' : 'vi',
+        publisher: { '@id': 'https://itsupporter.io.vn/#organization' },
+      },
+    ] : undefined,
   });
 
   useEffect(() => {
@@ -133,6 +162,7 @@ export function HomePage() {
         setTechnicians(techsList);
         if (infoRes?.data?.data) {
           const d = infoRes.data.data;
+          setSeoSiteInfoLoaded(true);
           setSiteInfo(prev => ({
             ...prev,
             ...d,

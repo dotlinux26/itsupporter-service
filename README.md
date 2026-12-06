@@ -110,6 +110,26 @@ pm2 startup
   sudo systemctl reload nginx
   ```
 
+### Cập nhật SEO trên server đang chạy
+
+Riêng thay đổi SEO không cần migration. Sau khi pull, chạy `npm run build` ở thư mục gốc và restart tiến trình backend hiện có. Backend đọc `frontend/dist/index.html`, nên cần build cả frontend trước khi restart.
+
+Ghép các khối `location = /`, `location = /index.html`, `location /`, `location @seo`, `location = /sitemap.xml` và `location = /sitemap_index.xml` từ `nginx/itsupporter.conf` vào cấu hình đang dùng. Giữ nguyên domain, chứng chỉ SSL, đường dẫn thư mục và cổng backend thực tế. Chạy `sudo nginx -t` thành công rồi mới reload Nginx. Các trang ứng dụng sẽ nhận HTML có metadata từ backend; ảnh, CSS và JavaScript vẫn được Nginx phục vụ trực tiếp.
+
+- Sitemap chính: `https://itsupporter.io.vn/sitemap.xml`. Sitemap động gồm trang công khai, các gói dịch vụ đang mở và hồ sơ kỹ thuật viên đang hoạt động.
+- `frontend/public/sitemap.xml` chỉ là bản dự phòng gồm 6 trang cố định. Nếu chưa cập nhật Nginx, `https://itsupporter.io.vn/api/sitemap.xml` vẫn cung cấp sitemap động qua proxy API hiện có.
+- URL canonical dùng domain chính thức `https://itsupporter.io.vn`; chuyển ngôn ngữ VI/EN trên cùng URL không tạo URL ngôn ngữ riêng.
+- Trang tài khoản, đơn hàng và quản trị có `noindex`. `robots.txt` cho phép tải dữ liệu công khai và đọc chỉ dẫn này.
+
+Sau triển khai, kiểm tra `/` và một link dịch vụ/hồ sơ kỹ thuật viên trả HTTP 200 cùng canonical tương ứng; link không tồn tại trả 404; `/login` có `X-Robots-Tag: noindex, follow`; `/sitemap.xml` có cả link dịch vụ và kỹ thuật viên đang hoạt động trong database. Nếu dùng cache CDN, làm mới cache HTML, robots và sitemap. Sau đó nạp lại URL sitemap trong Google Search Console.
+
+Kiểm thử SEO không khởi chạy ứng dụng hoặc truy cập database vận hành:
+
+```bash
+# Node.js 22.13+ để chạy kiểm thử SQLite trong bộ nhớ bằng node:sqlite.
+node --import=tsx --test backend/tests/seoHtml.test.ts backend/tests/seoController.test.ts backend/tests/sitemap.test.ts frontend/tests/seo.test.ts
+```
+
 ---
 
 ## Chính sách quan trọng
