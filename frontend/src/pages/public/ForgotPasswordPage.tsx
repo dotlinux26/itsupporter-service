@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   KeyRound,
   Shield,
@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Clock,
   HelpCircle,
-  LifeBuoy,
   Loader2,
   Eye,
   EyeOff,
@@ -43,6 +42,11 @@ export const ForgotPasswordPage: React.FC = () => {
   const [turnstileSiteKey, setTurnstileSiteKey] = useState('0x4AAAAAAFD6cbdGSfQ4qeog');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (errorMsg) fieldsRef.current?.scrollTo({ top: 0 });
+  }, [errorMsg]);
 
   useEffect(() => {
     publicApi.info().then((res) => {
@@ -104,11 +108,14 @@ export const ForgotPasswordPage: React.FC = () => {
     <>
       <AuthLayout
         mode="forgot"
+        fixedHeight
         title={isEn ? 'Reset your password.' : 'Lấy lại quyền truy cập.'}
         description={isEn ? 'Use your recovery authenticator code or a backup code to set a new password.' : 'Dùng mã Authenticator khôi phục hoặc mã dự phòng để đặt mật khẩu mới.'}
       >
           {isSuccess ? (
-            <div className="text-center space-y-4 py-4 animate-fade-in">
+            <div className="auth-access-form">
+              <div className="auth-fields-scroll flex flex-col text-center">
+                <div className="my-auto space-y-4 py-4">
               <div className="mx-auto w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
@@ -118,17 +125,26 @@ export const ForgotPasswordPage: React.FC = () => {
                   {isEn ? 'You can now sign in with your new password.' : 'Bạn có thể đăng nhập ngay bằng mật khẩu mới.'}
                 </p>
               </div>
-              <div className="pt-2">
+                </div>
+              </div>
                 <button
+                  type="button"
                   onClick={() => navigate('/login')}
                   className="btn btn-primary w-full py-3"
                 >
                   {isEn ? 'Sign in now' : 'Đăng nhập ngay'}
                 </button>
-              </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="auth-access-form">
+              <div ref={fieldsRef} className="auth-fields-scroll space-y-4">
+              {/* Error Alert */}
+              {errorMsg && (
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="leading-relaxed">{errorMsg}</div>
+                </div>
+              )}
               {/* Identifier */}
               <div className="space-y-1">
                 <label htmlFor="identifier" className="label">
@@ -245,14 +261,6 @@ export const ForgotPasswordPage: React.FC = () => {
               </div>
               </div>
 
-              {/* Error Alert */}
-              {errorMsg && (
-                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div className="leading-relaxed">{errorMsg}</div>
-                </div>
-              )}
-
               {/* Clock Sync Warning Banner */}
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-start gap-2">
                 <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
@@ -273,11 +281,13 @@ export const ForgotPasswordPage: React.FC = () => {
                 />
               )}
 
+              </div>
+
               {/* Submit button */}
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn btn-primary w-full py-3 flex items-center justify-center gap-2 mt-2"
+                className="btn btn-primary w-full py-3 flex items-center justify-center gap-2"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
                 {isEn ? 'Update password' : 'Xác nhận đổi mật khẩu'}
@@ -285,18 +295,6 @@ export const ForgotPasswordPage: React.FC = () => {
             </form>
           )}
 
-          {/* Helpdesk link */}
-          <div className="mt-5 pt-4 border-t border-gray-100 text-center">
-            <p className="text-xs text-gray-500">
-              {isEn ? 'Lost your authenticator and backup codes?' : 'Mất thiết bị xác thực và mã dự phòng?'}
-            </p>
-            <Link
-              to="/account-recovery"
-              className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary-hover font-semibold mt-1"
-            >
-              <LifeBuoy className="w-3.5 h-3.5" /> {isEn ? 'Request account recovery' : 'Gửi yêu cầu cứu trợ tài khoản'}
-            </Link>
-          </div>
       </AuthLayout>
 
       <AuthenticatorGuideModal

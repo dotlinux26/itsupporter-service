@@ -14,9 +14,10 @@ interface AuthLayoutProps {
   description?: string;
   children: ReactNode;
   returnTo?: string | null;
+  fixedHeight?: boolean;
 }
 
-export function AuthLayout({ mode, title, description, children, returnTo }: AuthLayoutProps) {
+export function AuthLayout({ mode, title, description, children, returnTo, fixedHeight = false }: AuthLayoutProps) {
   const { i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
   const isAccess = mode === 'login' || mode === 'register';
@@ -60,7 +61,7 @@ export function AuthLayout({ mode, title, description, children, returnTo }: Aut
 
   return (
     <section className="auth-page">
-      <div ref={shellRef} className={`auth-shell${isAccess ? ' auth-shell-access' : ''}`}>
+      <div ref={shellRef} className={`auth-shell${isAccess || fixedHeight ? ' auth-shell-access' : ''}`}>
         <div className="auth-content">
           <Link to={isAccess ? '/' : '/login'} className="auth-back">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

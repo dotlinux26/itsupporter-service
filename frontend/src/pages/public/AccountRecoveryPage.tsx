@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Send,
@@ -33,6 +33,11 @@ export const AccountRecoveryPage: React.FC = () => {
   const [turnstileSiteKey, setTurnstileSiteKey] = useState('0x4AAAAAAFD6cbdGSfQ4qeog');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (errorMsg) fieldsRef.current?.scrollTo({ top: 0 });
+  }, [errorMsg]);
 
   useEffect(() => {
     publicApi.info().then((res) => {
@@ -122,11 +127,14 @@ export const AccountRecoveryPage: React.FC = () => {
   return (
     <AuthLayout
       mode="recovery"
+      fixedHeight
       title={isEn ? 'We’re here to help.' : 'Cứu trợ tài khoản.'}
       description={isEn ? 'Lost your authenticator and backup codes? Send a request so the team can verify your account.' : 'Mất thiết bị xác thực và mã dự phòng? Gửi thông tin để đội ngũ hỗ trợ xác minh tài khoản.'}
     >
           {isSuccess ? (
-            <div className="text-center space-y-4 py-6 animate-fade-in">
+            <div className="auth-access-form">
+              <div className="auth-fields-scroll flex flex-col text-center">
+                <div className="my-auto space-y-4 py-4">
               <div className="mx-auto w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
@@ -136,17 +144,25 @@ export const AccountRecoveryPage: React.FC = () => {
                   {isEn ? 'The IT Supporter team will review your request and contact you using the details provided. Access is restored only after ownership is verified.' : 'Đội IT Supporter sẽ kiểm tra và liên hệ theo thông tin bạn cung cấp. Quyền truy cập chỉ được khôi phục sau khi xác minh chủ tài khoản.'}
                 </p>
               </div>
-              <div className="pt-2">
+                </div>
+              </div>
                 <Link
                   to="/"
-                  className="btn btn-primary inline-block py-2.5 px-6 text-xs"
+                  className="btn btn-primary w-full py-3"
                 >
                   {isEn ? 'Back to home' : 'Về trang chủ'}
                 </Link>
-              </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="auth-access-form">
+              <div ref={fieldsRef} className="auth-fields-scroll space-y-4">
+              {/* Error Alert */}
+              {errorMsg && (
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="leading-relaxed">{errorMsg}</div>
+                </div>
+              )}
               {/* Username / Email */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
@@ -261,14 +277,6 @@ export const AccountRecoveryPage: React.FC = () => {
                 <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold underline">{isEn ? 'privacy policy' : 'chính sách quyền riêng tư'}</Link>.
               </p>
 
-              {/* Error Alert */}
-              {errorMsg && (
-                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div className="leading-relaxed">{errorMsg}</div>
-                </div>
-              )}
-
               {turnstileEnabled && (
                 <TurnstileWidget
                   responsive
@@ -282,6 +290,13 @@ export const AccountRecoveryPage: React.FC = () => {
                 />
               )}
 
+              {turnstileEnabled && !turnstileToken && (
+                <p className="text-center text-xs text-text-secondary">
+                  {isEn ? 'Complete the security check above to send your request.' : 'Hoàn thành xác thực phía trên để gửi yêu cầu.'}
+                </p>
+              )}
+              </div>
+
               {/* Submit button */}
               <button
                 type="submit"
@@ -291,11 +306,7 @@ export const AccountRecoveryPage: React.FC = () => {
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 {isEn ? 'Send recovery request' : 'Gửi yêu cầu cứu trợ'}
               </button>
-              {turnstileEnabled && !turnstileToken && (
-                <p className="text-center text-xs text-text-secondary">
-                  {isEn ? 'Complete the security check above to send your request.' : 'Hoàn thành xác thực phía trên để gửi yêu cầu.'}
-                </p>
-              )}
+
             </form>
           )}
     </AuthLayout>
