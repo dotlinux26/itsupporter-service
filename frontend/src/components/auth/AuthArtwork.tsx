@@ -10,6 +10,7 @@ interface AuthArtworkProps {
 
 export function AuthArtwork({ imageUrl = '', isEn, isAccess = true, compact = false, className = '' }: AuthArtworkProps) {
   const [failedImage, setFailedImage] = useState('');
+  const [rotationEpoch] = useState(() => Date.now() / 1000);
   const hasImage = Boolean(imageUrl && imageUrl !== failedImage);
 
   return (
@@ -19,8 +20,8 @@ export function AuthArtwork({ imageUrl = '', isEn, isAccess = true, compact = fa
       )}
       <div className="auth-story-shade" aria-hidden="true" />
       <div className="auth-story-pattern" aria-hidden="true" />
-      <img src="/cog-orange.svg" alt="" className="auth-story-cog" aria-hidden="true" />
-      <img src="/cog-orange.svg" alt="" className="auth-story-cog-small" aria-hidden="true" />
+      <img src="/cog-orange.svg" alt="" className="auth-story-cog motion-safe:animate-[spin_40s_linear_infinite]" style={{ animationDelay: `-${rotationEpoch % 40}s` }} aria-hidden="true" />
+      <img src="/cog-orange.svg" alt="" className="auth-story-cog-small motion-safe:animate-[spin_24s_linear_infinite_reverse]" style={{ animationDelay: `-${rotationEpoch % 24}s` }} aria-hidden="true" />
       <div className="auth-story-copy">
         <div>
           <h2 className="auth-story-title">{isAccess ? (isEn ? 'PC & laptop service' : 'Chăm sóc PC & laptop') : (isEn ? 'Recover account access' : 'Khôi phục tài khoản')}</h2>

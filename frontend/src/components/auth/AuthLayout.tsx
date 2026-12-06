@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, LifeBuoy } from 'lucide-react';
 import { publicApi } from '../../api/client';
@@ -20,6 +20,9 @@ export function AuthLayout({ mode, title, description, children, returnTo }: Aut
   const { i18n } = useTranslation();
   const isEn = i18n.language?.startsWith('en');
   const isAccess = mode === 'login' || mode === 'register';
+  const location = useLocation();
+  const isTabSwitch = isAccess && (location.state as { authTabSwitch?: boolean } | null)?.authTabSwitch === true;
+  const tabState = { ...(returnTo ? { from: returnTo } : {}), authTabSwitch: true };
   const signIn = isEn ? 'Sign in' : 'Đăng nhập';
   const signUp = isEn ? 'Create account' : 'Đăng ký';
   const back = isEn ? 'Back to home' : 'Về trang chủ';
@@ -37,6 +40,7 @@ export function AuthLayout({ mode, title, description, children, returnTo }: Aut
     retry: 1,
   });
   useEffect(() => {
+    if (isTabSwitch) return;
     // Run after the route's ScrollToTop, once per page; never chase focus or keyboard resizing.
     const frame = requestAnimationFrame(() => {
       const shell = shellRef.current;
@@ -52,11 +56,11 @@ export function AuthLayout({ mode, title, description, children, returnTo }: Aut
       if (Math.abs(target - window.scrollY) > 12) window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
     });
     return () => cancelAnimationFrame(frame);
-  }, [mode]);
+  }, [mode, isTabSwitch]);
 
   return (
     <section className="auth-page">
-      <div ref={shellRef} className="auth-shell">
+      <div ref={shellRef} className={`auth-shell${isAccess ? ' auth-shell-access' : ''}`}>
         <div className="auth-content">
           <Link to={isAccess ? '/' : '/login'} className="auth-back">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -70,8 +74,8 @@ export function AuthLayout({ mode, title, description, children, returnTo }: Aut
 
             {isAccess && (
               <nav className="auth-tabs" aria-label={isEn ? 'Account access' : 'Truy cập tài khoản'}>
-                <Link to="/login" state={returnTo ? { from: returnTo } : undefined} aria-current={mode === 'login' ? 'page' : undefined}>{signIn}</Link>
-                <Link to="/register" state={returnTo ? { from: returnTo } : undefined} aria-current={mode === 'register' ? 'page' : undefined}>{signUp}</Link>
+                <Link to="/login" state={tabState} aria-current={mode === 'login' ? 'page' : undefined}>{signIn}</Link>
+                <Link to="/register" state={tabState} aria-current={mode === 'register' ? 'page' : undefined}>{signUp}</Link>
               </nav>
             )}
 

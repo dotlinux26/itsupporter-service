@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -35,6 +35,11 @@ export function RegisterPage() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) fieldsRef.current?.scrollTo({ top: 0 });
+  }, [error]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,7 +87,8 @@ export function RegisterPage() {
       returnTo={returnTo}
       title={t('auth.register')}
     >
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form className="auth-access-form" onSubmit={handleSubmit}>
+          <div ref={fieldsRef} className="auth-fields-scroll space-y-4">
           {error && (
             <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
               {error}
@@ -191,6 +197,7 @@ export function RegisterPage() {
           </div>
 
           <LegalConsent accepted={termsAccepted} onChange={setTermsAccepted} />
+          </div>
 
           <button
             type="submit"

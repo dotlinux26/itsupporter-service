@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -36,6 +36,11 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showGuideModal, setShowGuideModal] = useState(false);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) fieldsRef.current?.scrollTo({ top: 0 });
+  }, [error]);
 
   const getRoleDefaultPath = (role?: string) => {
     switch (role) {
@@ -88,6 +93,18 @@ export function LoginPage() {
     }
   };
 
+  const legalNotice = (
+        <p className="text-center text-xs text-text-secondary leading-relaxed">
+          <Link to="/terms" className="font-medium text-primary hover:underline">
+            {t('auth.termsOfService')}
+          </Link>
+          {' '}{t('auth.and')}{' '}
+          <Link to="/privacy" className="font-medium text-primary hover:underline">
+            {t('auth.privacyPolicy')}
+          </Link>
+        </p>
+  );
+
   return (
     <>
       <AuthLayout
@@ -102,7 +119,8 @@ export function LoginPage() {
           </div>
         )}
         {step === 'CREDENTIALS' ? (
-          <form className="space-y-4" onSubmit={handleCredentialsSubmit}>
+          <form className="auth-access-form" onSubmit={handleCredentialsSubmit}>
+            <div ref={fieldsRef} className="auth-fields-scroll space-y-4">
             {error && (
               <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
                 {error}
@@ -180,6 +198,9 @@ export function LoginPage() {
               </div>
             </div>
 
+              {legalNotice}
+            </div>
+
             <button
               type="submit"
               disabled={loading}
@@ -190,7 +211,8 @@ export function LoginPage() {
           </form>
         ) : (
           /* STEP 2: 2FA VERIFICATION */
-          <form className="space-y-4" onSubmit={handle2FASubmit}>
+          <form className="auth-access-form" onSubmit={handle2FASubmit}>
+            <div ref={fieldsRef} className="auth-fields-scroll space-y-4">
             {error && (
               <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
                 {error}
@@ -234,6 +256,9 @@ export function LoginPage() {
               </p>
             )}
 
+              {legalNotice}
+            </div>
+
             <div className="flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
@@ -266,15 +291,7 @@ export function LoginPage() {
           </form>
         )}
 
-        <p className="mt-5 text-center text-xs text-text-secondary leading-relaxed">
-          <Link to="/terms" className="font-medium text-primary hover:underline">
-            {t('auth.termsOfService')}
-          </Link>
-          {' '}{t('auth.and')}{' '}
-          <Link to="/privacy" className="font-medium text-primary hover:underline">
-            {t('auth.privacyPolicy')}
-          </Link>
-        </p>
+
 
       </AuthLayout>
 

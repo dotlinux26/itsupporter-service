@@ -34,9 +34,29 @@
 .auth-form .label { font-size: 12px; font-weight: 600; color: #334155; }
 .auth-form .btn { min-height: 44px; border-radius: 11px; font-size: 13px; font-weight: 700; }
 .auth-form .btn-primary { box-shadow: 0 5px 14px -6px rgb(255 107 53 / 60%); }
-.auth-form input[type="checkbox"] { accent-color: var(--color-primary); }
+.auth-form input[type="checkbox"] { appearance: none; width: 20px; height: 20px; flex-shrink: 0; border: 1px solid #cbd5e1; border-radius: 5px; background-color: #fff; background-position: center; background-repeat: no-repeat; background-size: 16px 16px; cursor: pointer; }
+.auth-form input[type="checkbox"]:checked { border-color: var(--color-primary); background-color: var(--color-primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.auth-form input[type="checkbox"]:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.auth-form input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .5; }
 .auth-form :is(button, a):focus-visible, .auth-back:focus-visible, .auth-tabs a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .auth-form :is(input, textarea)[aria-invalid="true"] { border-color: #dc2626; }
+
+/* Login and registration keep the same outer box and the same logo/tab anchors. */
+.auth-shell-access { height: clamp(480px, calc(100svh - 104px), 720px); min-height: 0; overflow-anchor: none; }
+.auth-shell-access .auth-content { min-height: 0; gap: 8px; }
+.auth-shell-access .auth-back, .auth-shell-access .auth-help { flex-shrink: 0; }
+.auth-shell-access .auth-form-content { display: flex; min-height: 0; flex: 1; flex-direction: column; margin: 0 auto; padding: 8px 0; }
+.auth-shell-access .auth-brand, .auth-shell-access .auth-tabs, .auth-shell-access .auth-form-content > header { flex-shrink: 0; }
+.auth-shell-access .auth-form { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.auth-shell-access .auth-form > :not(.auth-access-form) { flex-shrink: 0; }
+.auth-access-form { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 12px; }
+.auth-access-form > :not(.auth-fields-scroll) { flex-shrink: 0; }
+.auth-fields-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 4px; }
+
+@media (forced-colors: active) {
+  .auth-form input[type="checkbox"] { appearance: auto; }
+  .auth-form input[type="checkbox"]:checked { background-image: none; }
+}
 
 .auth-story { position: relative; min-width: 0; overflow: hidden; padding: 28px; border-radius: 23px; background: radial-gradient(ellipse at 110% 95%, #763923 0, transparent 55%), linear-gradient(150deg, #162439, #0f172a 70%); }
 .auth-story-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(15 23 42 / 78%), rgb(15 23 42 / 24%) 48%, rgb(15 23 42 / 86%)), radial-gradient(ellipse at 100% 100%, rgb(154 64 29 / 30%), transparent 70%); }
