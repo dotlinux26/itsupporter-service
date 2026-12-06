@@ -109,6 +109,8 @@ export const authApi = {
   },
   changePassword: (currentPassword: string, newPassword: string) =>
     api.post('/auth/change-password', { currentPassword, newPassword }),
+  deleteAccount: (data: { locale: 'vi' | 'en'; confirmation: string; currentPassword: string; twoFactorCode?: string }) =>
+    api.delete('/auth/account', { data }),
   login2FA: (tempToken: string, code: string, rememberMe?: boolean) =>
     api.post('/auth/login/2fa', { tempToken, code, rememberMe }),
   setupRecovery: () => api.get('/auth/recovery/setup'),

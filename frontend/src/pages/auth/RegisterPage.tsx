@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 import { getSafeReturnPath } from '../../utils/authRedirect';
+import { AuthLayout } from '../../components/auth/AuthLayout';
+import { LegalConsent } from '../../components/auth/LegalConsent';
 
 export function RegisterPage() {
   const { t, i18n } = useTranslation();
@@ -22,7 +24,6 @@ export function RegisterPage() {
   const returnTo =
     getSafeReturnPath(searchParams.get('redirect'), searchParams) ||
     getSafeReturnPath((location.state as { from?: unknown } | null)?.from);
-  const loginPath = '/login';
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -54,7 +55,7 @@ export function RegisterPage() {
       return;
     }
 
-    if (phone && !/^(0|\+84)[3|5|7|8|9][0-9]{8}$/.test(phone.replace(/\s+/g, ''))) {
+    if (phone && !/^(0|\+84)[35789][0-9]{8}$/.test(phone.replace(/\s+/g, ''))) {
       setError(isEn ? 'Invalid Vietnamese phone number (10 digits).' : 'Số điện thoại không đúng định dạng (10 chữ số).');
       return;
     }
@@ -76,27 +77,19 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pb-8 pt-8 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center">
-          <Link to="/" className="inline-block mb-6" aria-label={t('auth.backToHome')}>
-            <img src="/logo_bo3goc.png" alt="IT Supporter" className="w-20 h-20 mx-auto" />
-          </Link>
-          <h2 className="text-3xl font-bold text-text">{t('auth.register')}</h2>
-          <Link to="/" className="mt-2 inline-flex items-center gap-1 text-sm text-text-secondary hover:text-primary transition-colors">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            {t('auth.backToHome')}
-          </Link>
-        </div>
-
-        <form className="mt-6 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={handleSubmit}>
+    <AuthLayout
+      mode="register"
+      returnTo={returnTo}
+      title={t('auth.register')}
+    >
+        <form className="space-y-5" onSubmit={handleSubmit}>
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
               {error}
             </div>
           )}
 
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="name" className="label">{t('auth.name')}</label>
               <input
@@ -127,7 +120,7 @@ export function RegisterPage() {
               />
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label htmlFor="phone" className="label">
                 {isEn ? 'Phone number' : 'Số điện thoại liên hệ'}
               </label>
@@ -197,26 +190,7 @@ export function RegisterPage() {
             </div>
           </div>
 
-          <div className="flex items-start gap-2 text-sm text-text-secondary">
-            <input
-              id="termsAccepted"
-              type="checkbox"
-              checked={termsAccepted}
-              onChange={(e) => setTermsAccepted(e.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-primary"
-              required
-            />
-            <label htmlFor="termsAccepted">
-              {t('auth.termsConsentText')}{' '}
-              <Link to="/terms" className="font-medium text-primary hover:underline">
-                {t('auth.termsOfService')}
-              </Link>{' '}
-              {t('auth.privacyNotice')}{' '}
-              <Link to="/privacy" className="font-medium text-primary hover:underline">
-                {t('auth.privacyPolicy')}
-              </Link>
-            </label>
-          </div>
+          <LegalConsent accepted={termsAccepted} onChange={setTermsAccepted} />
 
           <button
             type="submit"
@@ -227,15 +201,6 @@ export function RegisterPage() {
           </button>
         </form>
 
-        <div className="text-center">
-          <p className="text-sm text-text-secondary">
-            {t('auth.haveAccount')}
-            <Link to={loginPath} state={returnTo ? { from: returnTo } : undefined} className="font-medium text-primary hover:underline ml-1">
-              {t('auth.login')}
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

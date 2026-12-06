@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Send,
-  ArrowLeft,
   CheckCircle2,
   AlertTriangle,
   User,
@@ -13,8 +12,14 @@ import {
 } from 'lucide-react';
 import { publicApi } from '../../api/client';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
+import { AuthLayout } from '../../components/auth/AuthLayout';
+import { useTranslation } from 'react-i18next';
+import { useSEO } from '../../hooks/useSEO';
 
 export const AccountRecoveryPage: React.FC = () => {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
+  useSEO({ title: isEn ? 'Account recovery | IT Supporter' : 'Cứu trợ tài khoản | IT Supporter', canonical: 'https://itsupporter.io.vn/account-recovery' });
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
   const [fullName, setFullName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
@@ -64,31 +69,31 @@ export const AccountRecoveryPage: React.FC = () => {
 
     // Security check: no HTML tags and no web links in text fields
     if (containsHtml(usernameOrEmail) || containsHtml(fullName) || containsHtml(contactPhone) || containsHtml(contactEmail) || containsHtml(reason)) {
-      setErrorMsg('Vui lòng chỉ nhập ký tự văn bản thuần túy, không chứa mã HTML.');
+      setErrorMsg(isEn ? 'Use plain text without HTML code.' : 'Vui lòng nhập văn bản thuần túy, không chứa mã HTML.');
       return;
     }
 
     if (containsUrlOrLink(fullName)) {
-      setErrorMsg('Vui lòng không cung cấp đường dẫn liên kết trong trường Họ và tên.');
+      setErrorMsg(isEn ? 'Do not include links in your name.' : 'Vui lòng không nhập đường link trong họ và tên.');
       return;
     }
 
     if (containsUrlOrLink(reason)) {
-      setErrorMsg('Vì lý do an toàn bảo mật, form cứu trợ nghiêm cấm cung cấp đường dẫn liên kết (links/URLs). Vui lòng xóa link trong phần Lý do.');
+      setErrorMsg(isEn ? 'For your security, remove any links from the explanation.' : 'Để bảo đảm an toàn, vui lòng xóa đường link trong phần lý do.');
       return;
     }
 
     if (!usernameOrEmail.trim() || !fullName.trim() || !contactPhone.trim() || !reason.trim()) {
-      setErrorMsg('Vui lòng điền đầy đủ các thông tin bắt buộc.');
+      setErrorMsg(isEn ? 'Complete all required fields.' : 'Vui lòng điền đầy đủ các thông tin bắt buộc.');
       return;
     }
     if (turnstileEnabled && !turnstileToken) {
-      setErrorMsg('Vui lòng hoàn thành xác thực chống bot Cloudflare Turnstile.');
+      setErrorMsg(isEn ? 'Complete the Cloudflare Turnstile security check.' : 'Vui lòng hoàn thành xác thực Cloudflare Turnstile.');
       return;
     }
 
     if (reason.trim().length > 1000) {
-      setErrorMsg('Mô tả lý do không được vượt quá 1000 ký tự.');
+      setErrorMsg(isEn ? 'Keep your explanation within 1,000 characters.' : 'Mô tả lý do không được vượt quá 1000 ký tự.');
       return;
     }
 
@@ -108,45 +113,27 @@ export const AccountRecoveryPage: React.FC = () => {
       setTurnstileResetKey((prev) => prev + 1);
       setTurnstileToken('');
       const msg = err.response?.data?.error?.message || err.response?.data?.message || err.message;
-      setErrorMsg(msg || 'Lỗi khi gửi yêu cầu. Vui lòng thử lại sau.');
+      setErrorMsg(msg || (isEn ? 'Unable to submit your request. Please try again later.' : 'Lỗi khi gửi yêu cầu. Vui lòng thử lại sau.'));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
-      <div className="relative z-10 mx-auto w-full max-w-md">
-        {/* Back Link */}
-        <Link
-          to="/login"
-          className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-primary transition-colors mb-6 group"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" /> Quay lại trang Đăng nhập
-        </Link>
-
-        {/* Title */}
-        <div className="text-center">
-          <Link to="/" className="inline-block mb-5" aria-label="IT Supporter">
-            <img src="/logo_bo3goc.png" alt="IT Supporter" className="w-20 h-20 mx-auto" />
-          </Link>
-          <h2 className="text-3xl font-bold text-text tracking-tight">Trung tâm Cứu trợ Tài khoản</h2>
-          <p className="mt-1 text-xs text-text-secondary">
-            Dành cho người dùng mất thiết bị Authenticator và mất toàn bộ mã dự phòng
-          </p>
-        </div>
-
-        {/* Form Card */}
-        <div className="mt-6 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <AuthLayout
+      mode="recovery"
+      title={isEn ? 'We’re here to help.' : 'Cứu trợ tài khoản.'}
+      description={isEn ? 'Lost your authenticator and backup codes? Send a request so the team can verify your account.' : 'Mất thiết bị xác thực và mã dự phòng? Gửi thông tin để đội ngũ hỗ trợ xác minh tài khoản.'}
+    >
           {isSuccess ? (
             <div className="text-center space-y-4 py-6 animate-fade-in">
               <div className="mx-auto w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-text">Đã gửi yêu cầu thành công!</h3>
+                <h3 className="text-lg font-bold text-text">{isEn ? 'Request received!' : 'Đã nhận yêu cầu cứu trợ!'}</h3>
                 <p className="text-xs text-text-secondary mt-2 leading-relaxed">
-                  Thông tin yêu cầu cứu trợ của bạn đã được chuyển tới Ban Quản trị IT Supporter HaUI qua kênh thông báo bảo mật. Quản trị viên sẽ liên hệ với bạn qua Số điện thoại hoặc phòng làm việc để hỗ trợ cấp lại quyền truy cập.
+                  {isEn ? 'The IT Supporter team will review your request and contact you using the details provided. Access is restored only after ownership is verified.' : 'Đội IT Supporter sẽ kiểm tra và liên hệ theo thông tin bạn cung cấp. Quyền truy cập chỉ được khôi phục sau khi xác minh chủ tài khoản.'}
                 </p>
               </div>
               <div className="pt-2">
@@ -154,16 +141,17 @@ export const AccountRecoveryPage: React.FC = () => {
                   to="/"
                   className="btn btn-primary inline-block py-2.5 px-6 text-xs"
                 >
-                  Quay về Trang chủ
+                  {isEn ? 'Back to home' : 'Về trang chủ'}
                 </Link>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Username / Email */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
                 <label htmlFor="usernameOrEmail" className="label">
-                  Tài khoản hoặc Email cần cứu trợ <span className="text-primary">*</span>:
+                  {isEn ? 'Account or email' : 'Tài khoản cần cứu trợ'} <span className="text-primary">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -172,7 +160,7 @@ export const AccountRecoveryPage: React.FC = () => {
                     autoComplete="username"
                     value={usernameOrEmail}
                     onChange={(e) => setUsernameOrEmail(e.target.value)}
-                    placeholder="email@haui.edu.vn hoặc tên đăng nhập"
+                    placeholder={isEn ? 'Email or username' : 'Email hoặc tên tài khoản'}
                     className="input pl-10"
                     required
                   />
@@ -183,7 +171,7 @@ export const AccountRecoveryPage: React.FC = () => {
               {/* Full Name */}
               <div className="space-y-1">
                 <label htmlFor="fullName" className="label">
-                  Họ và tên chủ tài khoản <span className="text-primary">*</span>:
+                  {isEn ? 'Account holder’s name' : 'Họ tên chủ tài khoản'} <span className="text-primary">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -192,19 +180,20 @@ export const AccountRecoveryPage: React.FC = () => {
                     autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Nguyễn Văn A"
+                    placeholder={isEn ? 'Your full name' : 'Nguyễn Văn A'}
                     className="input pl-10"
                     required
                   />
                   <User className="w-4 h-4 text-text-muted absolute left-3.5 top-3" />
                 </div>
               </div>
+              </div>
 
               {/* Contact Phone & Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label htmlFor="contactPhone" className="label">
-                    Số điện thoại liên hệ <span className="text-primary">*</span>:
+                    {isEn ? 'Contact phone' : 'Điện thoại liên hệ'} <span className="text-primary">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -223,7 +212,7 @@ export const AccountRecoveryPage: React.FC = () => {
 
                 <div className="space-y-1">
                   <label htmlFor="contactEmail" className="label">
-                    Email liên hệ phụ (nếu có):
+                    {isEn ? 'Contact email (optional)' : 'Email liên hệ (nếu có)'}
                   </label>
                   <div className="relative">
                     <input
@@ -232,7 +221,7 @@ export const AccountRecoveryPage: React.FC = () => {
                       autoComplete="email"
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
-                      placeholder="email.phu@gmail.com"
+                      placeholder="email@example.com"
                       className="input pl-10"
                     />
                     <Mail className="w-4 h-4 text-text-muted absolute left-3.5 top-3" />
@@ -244,11 +233,11 @@ export const AccountRecoveryPage: React.FC = () => {
               <div className="space-y-1">
                 <div className="flex flex-col items-start gap-1">
                   <label htmlFor="reason" className="label mb-0">
-                    Mô tả lý do & Hoàn cảnh mất quyền truy cập <span className="text-primary">*</span>:
+                    {isEn ? 'Why did you lose access?' : 'Lý do mất quyền truy cập'} <span className="text-primary">*</span>
                   </label>
                   <div className="flex w-full items-center justify-between gap-2.5">
                     <span className="text-[11px] text-gray-500 flex items-center gap-1">
-                      <Lock className="w-3 h-3" /> Cấm nhập đường link
+                      <Lock className="w-3 h-3" /> {isEn ? 'No links or HTML' : 'Không nhập link hoặc HTML'}
                     </span>
                     <span className={`text-[11px] font-mono ${reason.length >= 1000 ? 'text-red-600 font-bold' : reason.length > 900 ? 'text-amber-600' : 'text-gray-500'}`}>
                       {reason.length}/1000
@@ -257,19 +246,24 @@ export const AccountRecoveryPage: React.FC = () => {
                 </div>
                 <textarea
                   id="reason"
-                  rows={4}
+                  rows={3}
                   maxLength={1000}
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="Ví dụ: Em bị mất điện thoại vào ngày hôm qua, chưa kịp sao lưu file mã dự phòng ra máy tính. Em là sinh viên lớp K16 CNTT..."
+                  placeholder={isEn ? 'Briefly describe what happened and when you lost access.' : 'Mô tả ngắn gọn sự cố và thời điểm bạn mất quyền truy cập.'}
                   className="input resize-none leading-relaxed"
                   required
                 />
               </div>
 
+              <p className="rounded-xl border border-orange-100 bg-orange-50/60 px-3 py-2.5 text-xs leading-6 text-slate-600">
+                {isEn ? 'Do not send passwords, OTPs, backup codes or identity document numbers. See our ' : 'Không gửi mật khẩu, OTP, mã dự phòng hoặc số giấy tờ tùy thân. Xem '}
+                <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold underline">{isEn ? 'privacy policy' : 'chính sách quyền riêng tư'}</Link>.
+              </p>
+
               {/* Error Alert */}
               {errorMsg && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div className="leading-relaxed">{errorMsg}</div>
                 </div>
@@ -277,6 +271,7 @@ export const AccountRecoveryPage: React.FC = () => {
 
               {turnstileEnabled && (
                 <TurnstileWidget
+                  responsive
                   siteKey={turnstileSiteKey}
                   action="booking"
                   theme="light"
@@ -291,20 +286,18 @@ export const AccountRecoveryPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting || (turnstileEnabled && !turnstileToken)}
-                className="btn btn-primary w-full py-3 text-xs uppercase tracking-wider"
+                className="btn btn-primary w-full py-3"
               >
                 {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                Gửi yêu cầu cứu trợ khẩn cấp
+                {isEn ? 'Send recovery request' : 'Gửi yêu cầu cứu trợ'}
               </button>
               {turnstileEnabled && !turnstileToken && (
                 <p className="text-center text-xs text-text-secondary">
-                  Vui lòng hoàn thành xác thực bảo mật phía trên để gửi yêu cầu.
+                  {isEn ? 'Complete the security check above to send your request.' : 'Hoàn thành xác thực phía trên để gửi yêu cầu.'}
                 </p>
               )}
             </form>
           )}
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 };

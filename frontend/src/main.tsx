@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import i18n from './i18n';
 import './styles/index.css';
+import './styles/auth.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {

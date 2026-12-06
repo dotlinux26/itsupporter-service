@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowLeft, Shield, Clock, HelpCircle, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Clock, HelpCircle, Loader2, ArrowRight, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { useSEO } from '../../hooks/useSEO';
 import { AuthenticatorGuideModal } from '../../components/modals/AuthenticatorGuideModal';
 import { getSafeReturnPath } from '../../utils/authRedirect';
+import { AuthLayout } from '../../components/auth/AuthLayout';
 
 export function LoginPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isEn = i18n.language?.startsWith('en');
   useSEO({
     title: t('auth.loginTitle'),
     description: t('auth.loginDesc'),
@@ -22,7 +24,6 @@ export function LoginPage() {
   const returnTo =
     getSafeReturnPath(searchParams.get('redirect'), searchParams) ||
     getSafeReturnPath((location.state as { from?: unknown } | null)?.from);
-  const registerPath = '/register';
 
   const [step, setStep] = useState<'CREDENTIALS' | '2FA'>('CREDENTIALS');
   const [email, setEmail] = useState('');
@@ -71,7 +72,7 @@ export function LoginPage() {
     e.preventDefault();
     setError('');
     if (!twoFactorCode.trim()) {
-      setError('Vui lòng nhập mã xác thực 6 số hoặc mã dự phòng.');
+      setError(isEn ? 'Enter your 6-digit verification code or a backup code.' : 'Vui lòng nhập mã xác thực 6 số hoặc mã dự phòng.');
       return;
     }
 
@@ -81,38 +82,29 @@ export function LoginPage() {
       const targetUrl = returnTo || getRoleDefaultPath(loggedUser?.role);
       navigate(targetUrl, { replace: true });
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || err.response?.data?.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.');
+      setError(err.response?.data?.error?.message || err.response?.data?.message || (isEn ? 'The verification code is invalid or expired.' : 'Mã xác thực không hợp lệ hoặc đã hết hạn.'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-start justify-center bg-gray-50 px-4 pb-8 pt-8 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center">
-          <Link to="/" className="inline-block mb-6" aria-label={t('auth.backToHome')}>
-            <img src="/logo_bo3goc.png" alt="IT Supporter" className="w-20 h-20 mx-auto" />
-          </Link>
-          <h2 className="text-3xl font-bold text-text">
-            {step === 'CREDENTIALS' ? t('auth.login') : 'Xác thực 2 bước (2FA)'}
-          </h2>
-          <p className="mt-1 text-xs text-text-secondary">
-            {step === 'CREDENTIALS' ? (
-              <Link to="/" className="inline-flex items-center gap-1 text-sm text-text-secondary hover:text-primary transition-colors">
-                <ArrowLeft className="w-3.5 h-3.5" />
-                {t('auth.backToHome')}
-              </Link>
-            ) : (
-              'Bảo mật đăng nhập 2 lớp (Google Authenticator)'
-            )}
-          </p>
-        </div>
-
+    <>
+      <AuthLayout
+        mode="login"
+        returnTo={returnTo}
+        title={step === 'CREDENTIALS' ? t('auth.login') : (isEn ? 'Two-step verification' : 'Xác thực hai bước')}
+      >
+        {(location.state as { accountDeleted?: boolean } | null)?.accountDeleted && (
+          <div role="status" className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm leading-6 text-emerald-800">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{isEn ? 'Your account has been deleted and access has been revoked.' : 'Tài khoản đã được xóa và quyền truy cập đã được thu hồi.'}</span>
+          </div>
+        )}
         {step === 'CREDENTIALS' ? (
-          <form className="mt-6 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={handleCredentialsSubmit}>
+          <form className="space-y-5" onSubmit={handleCredentialsSubmit}>
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
                 {error}
               </div>
             )}
@@ -140,7 +132,7 @@ export function LoginPage() {
                     to="/forgot-password"
                     className="text-xs text-primary hover:underline font-medium"
                   >
-                    Quên mật khẩu?
+                    {isEn ? 'Forgot password?' : 'Quên mật khẩu?'}
                   </Link>
                 </div>
                 <div className="relative">
@@ -198,31 +190,27 @@ export function LoginPage() {
           </form>
         ) : (
           /* STEP 2: 2FA VERIFICATION */
-          <form className="mt-6 space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={handle2FASubmit}>
+          <form className="space-y-5" onSubmit={handle2FASubmit}>
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
                 {error}
               </div>
             )}
 
-            <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 text-xs text-orange-800 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-orange-900">
-                <Shield className="w-4 h-4 text-orange-600" /> Nhập mã bảo mật từ Google Authenticator
-              </div>
-              <p className="leading-relaxed">
-                Tài khoản của bạn đã bật xác thực 2 bước. Mở ứng dụng chọn dòng <b className="text-orange-950 font-mono">2FA_DangNhap</b> để lấy mã 6 chữ số:
-              </p>
-            </div>
+            <p className="text-xs leading-6 text-slate-500">
+              {isEn ? 'In your authenticator, select ' : 'Trong ứng dụng xác thực, chọn dòng '}
+              <b className="font-mono text-slate-700">2FA_DangNhap</b>.
+            </p>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label htmlFor="twoFactorCode" className="label mb-0">Mã 6 chữ số hoặc Mã dự phòng:</label>
+                <label htmlFor="twoFactorCode" className="label mb-0">{isEn ? 'Authenticator or backup code' : 'Mã xác thực hoặc mã dự phòng'}</label>
                 <button
                   type="button"
                   onClick={() => setShowGuideModal(true)}
                   className="text-xs text-primary hover:underline font-medium flex items-center gap-1"
                 >
-                  <HelpCircle className="w-3 h-3" /> Hướng dẫn
+                  <HelpCircle className="w-3 h-3" /> {isEn ? 'Help' : 'Hướng dẫn'}
                 </button>
               </div>
               <input
@@ -230,20 +218,23 @@ export function LoginPage() {
                 name="twoFactorCode"
                 type="text"
                 autoFocus
+                autoComplete="one-time-code"
                 required
                 value={twoFactorCode}
                 onChange={e => setTwoFactorCode(e.target.value)}
-                placeholder="000000 hoặc XXXX-XXXX"
+                placeholder={isEn ? "000000 or XXXX-XXXX" : "000000 hoặc XXXX-XXXX"}
                 className="input text-center text-xl font-mono tracking-widest font-bold"
               />
             </div>
 
-            <div className="text-[11px] text-text-secondary flex items-start gap-1.5 bg-gray-100 p-3 rounded-lg">
-              <Clock className="w-3.5 h-3.5 text-gray-500 shrink-0 mt-0.5" />
-              <span>Nếu mã luôn báo không hợp lệ, hãy kiểm tra "Đặt giờ tự động" trên điện thoại.</span>
-            </div>
+            {error && (
+              <p className="flex items-start gap-1.5 text-xs leading-5 text-slate-500">
+                <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {isEn ? 'Check that automatic time is enabled on your phone.' : 'Kiểm tra điện thoại đã bật ngày giờ tự động.'}
+              </p>
+            )}
 
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
                 onClick={() => {
@@ -252,7 +243,7 @@ export function LoginPage() {
                 }}
                 className="btn btn-secondary flex-1 py-3"
               >
-                Quay lại
+                {isEn ? 'Back' : 'Quay lại'}
               </button>
               <button
                 type="submit"
@@ -260,7 +251,7 @@ export function LoginPage() {
                 className="btn btn-primary flex-1 py-3 flex items-center justify-center gap-1.5"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
-                Xác thực & Vào
+                {isEn ? 'Verify and sign in' : 'Xác thực và đăng nhập'}
               </button>
             </div>
 
@@ -269,14 +260,13 @@ export function LoginPage() {
                 to="/account-recovery"
                 className="text-xs text-text-secondary hover:text-primary transition-colors underline"
               >
-                Mất thiết bị & không còn mã dự phòng? Cứu tài khoản
+                {isEn ? 'Lost your device and backup codes? Recover your account' : 'Mất thiết bị và mã dự phòng? Cứu trợ tài khoản'}
               </Link>
             </div>
           </form>
         )}
 
-        <p className="text-center text-xs text-text-secondary leading-relaxed">
-          {t('auth.loginLegalNotice')}{' '}
+        <p className="mt-5 text-center text-xs text-text-secondary leading-relaxed">
           <Link to="/terms" className="font-medium text-primary hover:underline">
             {t('auth.termsOfService')}
           </Link>
@@ -286,20 +276,12 @@ export function LoginPage() {
           </Link>
         </p>
 
-        <div className="text-center">
-          <p className="text-sm text-text-secondary">
-            {t('auth.noAccount')}
-            <Link to={registerPath} state={returnTo ? { from: returnTo } : undefined} className="font-medium text-primary hover:underline ml-1">
-              {t('auth.register')}
-            </Link>
-          </p>
-        </div>
-      </div>
+      </AuthLayout>
 
       <AuthenticatorGuideModal
         isOpen={showGuideModal}
         onClose={() => setShowGuideModal(false)}
       />
-    </div>
+    </>
   );
 }

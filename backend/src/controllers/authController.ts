@@ -17,6 +17,7 @@ import { hashPassword, verifyPassword } from '../utils/password.js';
 import { BadRequestError, NotFoundError, ConflictError } from '../utils/AppError.js';
 import { publicFilePath } from '../utils/upload.js';
 import { verifyTurnstile } from '../services/turnstileService.js';
+import { deleteAccountSchema, deleteOwnAccount } from '../services/accountDeletionService.js';
 
 const isProd = config.isProd;
 
@@ -48,6 +49,14 @@ export function clearAuthCookies(res: Response): void {
   res.clearCookie(ACCESS_TOKEN_NAME, { path: '/' });
   res.clearCookie(REFRESH_TOKEN_NAME, { path: '/' });
 }
+
+export const deleteAccountController = asyncHandler(async (req, res) => {
+  const user = (req as AuthRequest).user!;
+  const input = validate(deleteAccountSchema, req.body);
+  await deleteOwnAccount(user.id, input);
+  clearAuthCookies(res);
+  ok(res, { deleted: true }, input.locale === 'en' ? 'Your account has been deleted.' : 'Tài khoản đã được xóa.');
+});
 
 export const registerController = asyncHandler(async (req, res) => {
   const body = validate(registerSchema, req.body);

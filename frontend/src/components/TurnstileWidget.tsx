@@ -31,6 +31,7 @@ interface TurnstileWidgetProps {
   resetKey?: number | string;
   theme?: 'auto' | 'light' | 'dark';
   className?: string;
+  responsive?: boolean;
 }
 
 export function TurnstileWidget({
@@ -42,10 +43,35 @@ export function TurnstileWidget({
   resetKey,
   theme = 'auto',
   className = '',
+  responsive = false,
 }: TurnstileWidgetProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
+  const [widgetSize, setWidgetSize] = useState<'normal' | 'compact'>(responsive ? 'compact' : 'normal');
+  const sizeRef = useRef(widgetSize);
+  const callbacksRef = useRef({ onVerify, onError, onExpire });
+  callbacksRef.current = { onVerify, onError, onExpire };
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!responsive || !wrapper) return;
+    // Cloudflare's normal and flexible widgets both require at least 300px.
+    // Use the supported compact size for narrower form containers.
+    const measure = () => {
+      const next = wrapper.clientWidth < 300 ? 'compact' : 'normal';
+      if (next !== sizeRef.current) {
+        sizeRef.current = next;
+        callbacksRef.current.onExpire?.();
+        setWidgetSize(next);
+      }
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(wrapper);
+    measure();
+    return () => observer.disconnect();
+  }, [responsive]);
 
   useEffect(() => {
     // Nếu script đã có sẵn trên trang
@@ -88,16 +114,17 @@ export function TurnstileWidget({
         sitekey: siteKey || '0x4AAAAAAFD6cbdGSfQ4qeog',
         action,
         theme,
+        size: widgetSize,
         callback: (token: string) => {
-          onVerify(token);
+          callbacksRef.current.onVerify(token);
         },
         'error-callback': (code?: string) => {
           console.warn('Turnstile error:', code);
-          onError?.(code);
+          callbacksRef.current.onError?.(code);
         },
         'expired-callback': () => {
           console.warn('Turnstile token expired');
-          onExpire?.();
+          callbacksRef.current.onExpire?.();
         },
       });
       widgetIdRef.current = id;
@@ -115,10 +142,10 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [scriptLoaded, siteKey, action, theme, resetKey]);
+  }, [scriptLoaded, siteKey, action, theme, resetKey, widgetSize]);
 
   return (
-    <div className={`turnstile-container flex items-center justify-center my-3 ${className}`}>
+    <div ref={wrapperRef} className={`turnstile-container my-3 flex min-w-0 max-w-full items-center justify-center ${className}`}>
       <div ref={containerRef} />
     </div>
   );

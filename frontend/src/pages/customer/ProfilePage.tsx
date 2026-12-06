@@ -36,6 +36,7 @@ import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { TwoFactorModal } from '../../components/modals/TwoFactorModal';
 import { RecoveryPromptModal } from '../../components/modals/RecoveryPromptModal';
 import { AuthenticatorGuideModal } from '../../components/modals/AuthenticatorGuideModal';
+import { DeleteAccountSection } from '../../components/modals/DeleteAccountSection';
 import { useHorizontalDragScroll } from '../../hooks/useHorizontalDragScroll';
 
 type Tab = 'profile' | 'technician_profile' | 'password' | 'security';
@@ -1111,6 +1112,7 @@ export function ProfilePage() {
               Xem hướng dẫn chi tiết
             </button>
           </div>
+          <DeleteAccountSection />
         </div>
       )}
 

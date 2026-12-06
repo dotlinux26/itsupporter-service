@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   changePasswordController,
+  deleteAccountController,
   confirm2FAController,
   confirmRecoveryController,
   disable2FAController,
@@ -33,6 +34,7 @@ router.patch('/profile', authenticate, updateProfileController);
 router.post('/upload-avatar', authenticate, imageUpload.single('avatar'), uploadAvatarController);
 router.post('/upload-bank-qr', authenticate, imageUpload.single('qr'), uploadBankQrController);
 router.post('/change-password', authenticate, authRateLimiter, changePasswordController);
+router.delete('/account', authenticate, totpRateLimiter, deleteAccountController);
 
 // Dual TOTP: Luồng 1 - Khôi phục mật khẩu (Recovery)
 router.get(['/recovery/setup', '/recovery-totp/generate'], authenticate, authRateLimiter, setupRecoveryController);

@@ -5,9 +5,10 @@ interface MarkdownRendererProps {
   content?: string | null;
   className?: string;
   variant?: 'default' | 'document';
+  openLinksInNewTab?: boolean;
 }
 
-export function MarkdownRenderer({ content, className = '', variant = 'default' }: MarkdownRendererProps) {
+export function MarkdownRenderer({ content, className = '', variant = 'default', openLinksInNewTab = false }: MarkdownRendererProps) {
   if (!content || !content.trim()) {
     return null;
   }
@@ -72,11 +73,12 @@ export function MarkdownRenderer({ content, className = '', variant = 'default' 
           a: ({ node, href, children, ...props }) => {
             const safeHref = href && !/^\s*(javascript|data|vbscript):/i.test(href) ? href : '#';
             const isExternal = safeHref.startsWith('http') || safeHref.startsWith('//');
+            const newTab = isExternal || (openLinksInNewTab && !safeHref.startsWith('#'));
             return (
               <a
                 href={safeHref}
-                target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noopener noreferrer' : undefined}
+                target={newTab ? '_blank' : undefined}
+                rel={newTab ? 'noopener noreferrer' : undefined}
                 className="text-orange-600 hover:text-orange-700 underline font-medium"
                 {...props}
               >
