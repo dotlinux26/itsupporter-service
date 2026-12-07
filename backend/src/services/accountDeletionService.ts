@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
+import { passwordSchema } from '../validators/auth.js';
 import config from '../config/index.js';
 import { getDb } from '../config/database.js';
 import type { User } from '../models/index.js';
@@ -13,7 +14,7 @@ import logger from '../utils/logger.js';
 export const deleteAccountSchema = z.object({
   locale: z.enum(['vi', 'en']),
   confirmation: z.string().max(32),
-  currentPassword: z.string().min(1).max(128),
+  currentPassword: passwordSchema(),
   twoFactorCode: z.string().max(64).optional(),
 }).superRefine((input, ctx) => {
   const expected = input.locale === 'en' ? 'I agree' : 'tôi đồng ý';

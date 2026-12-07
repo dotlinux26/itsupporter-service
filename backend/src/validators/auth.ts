@@ -1,8 +1,18 @@
 import { z } from 'zod';
 
+// Password fields use the same UTF-16 length as existing passwords and HTML maxlength.
+// Zod 4.6 string min/max count Unicode code points, which would change these limits.
+export function passwordSchema(minimum = 1, minimumMessage?: string) {
+  return z.string()
+    .refine((value) => value.length >= minimum, {
+      message: minimumMessage || `String must contain at least ${minimum} character(s)`,
+    })
+    .refine((value) => value.length <= 128, { message: 'String must contain at most 128 character(s)' });
+}
+
 export const registerSchema = z.object({
   email: z.string().trim().email('Email không hợp lệ.').max(255),
-  password: z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký tự.').max(128),
+  password: passwordSchema(8, 'Mật khẩu phải có ít nhất 8 ký tự.'),
   name: z.string().trim().min(1, 'Vui lòng nhập họ tên.').max(100),
   phone: z.string().trim().max(20).optional(),
   termsAccepted: z.boolean().refine((accepted) => accepted, 'Vui lòng đồng ý với Điều khoản dịch vụ.'),
@@ -10,12 +20,12 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   email: z.string().trim().email('Email không hợp lệ.').max(255),
-  password: z.string().min(1, 'Vui lòng nhập mật khẩu.').max(128),
+  password: passwordSchema(1, 'Vui lòng nhập mật khẩu.'),
 });
 
 export const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1).max(128),
-  newPassword: z.string().min(8, 'Mật khẩu mới phải có ít nhất 8 ký tự.').max(128),
+  currentPassword: passwordSchema(),
+  newPassword: passwordSchema(8, 'Mật khẩu mới phải có ít nhất 8 ký tự.'),
 });
 
 export const profileUpdateSchema = z.object({

@@ -120,9 +120,13 @@ Khách gửi yêu cầu trong chi tiết đơn; lịch cũ vẫn giữ nguyên �
 - Yêu cầu vẫn theo đơn khi đổi người phụ trách; chỉ KTV hiện tại hoặc quản lý có quyền duyệt. Bắt đầu dịch vụ hoặc chuyển trạng thái kết thúc theo luồng cũ sẽ đóng yêu cầu chờ trong cùng transaction.
 - Khách chỉ nhận QR động và QR dự phòng qua API chi tiết đơn khi dịch vụ đã xong, còn tiền cần thu và chưa thanh toán. Cần xác nhận nghiệm thu trước khi mở QR; dữ liệu thanh toán được tải lại ở bước này. QR chỉ là hướng dẫn chuyển khoản; nhân viên vẫn xác nhận đã thu tiền theo luồng hiện có.
 
-Sau khi pull: chạy `npm run migrate` để thêm bảng/index của migration `025_order_change_requests.sql`, rồi `npm run build` và restart backend. Migration không sửa đơn hàng hoặc nội dung điều khoản đã lưu. Nội dung điều khoản trong admin cần thay bằng bản VI/EN trong `docs/legal/` để hiển thị đúng chính sách hủy 0%.
+Sau khi pull: chạy `npm ci --include=dev` tại thư mục gốc dự án để cài đúng các thư viện đã vá trong lockfile workspace và công cụ build. Chạy migration với cùng môi trường/database của backend đang chạy (ví dụ `NODE_ENV=production npm run migrate` trên server Linux) để thêm bảng/index của `025_order_change_requests.sql`, rồi `npm run build` và restart backend. Migration không sửa đơn hàng hoặc nội dung điều khoản đã lưu. Nội dung điều khoản trong admin cần thay bằng bản VI/EN trong `docs/legal/` để hiển thị đúng chính sách hủy 0%.
 
-Kiểm thử nghiệp vụ, bảo mật và hồi quy trên SQLite bộ nhớ (Node.js 22.13+; không mở server hoặc dùng database vận hành):
+Chỉ duy trì `package-lock.json` ở thư mục gốc cho cả workspace, không dùng lockfile con riêng. SheetJS được khóa theo bản `0.20.3` từ CDN chính thức của nhà cung cấp thay cho bản npm cũ; cần truy cập được `cdn.sheetjs.com` khi cài dependency. Các định dạng xuất Excel/CSV và việc chống chèn công thức trong dữ liệu xuất đã được kiểm thử lại.
+
+Rà soát thư viện ngày 07/12/2026: `npm audit --omit=dev` ghi nhận 0 cảnh báo; audit đầy đủ còn 11 cảnh báo mức Moderate trong chuỗi công cụ ESLint/dev, không có High hoặc Critical. Đây là kết quả theo dữ liệu advisory tại thời điểm kiểm tra.
+
+Kiểm thử nghiệp vụ, bảo mật và hồi quy trên SQLite bộ nhớ (đã chạy với Node.js 24.22.1; không mở server hoặc dùng database vận hành):
 
 ```bash
 node --experimental-test-module-mocks --import=tsx --test backend/tests/orderChangeService.test.ts backend/tests/orderChangePostGuard.test.ts backend/tests/orderChangeIntegration.test.ts backend/tests/customerPayment.test.ts

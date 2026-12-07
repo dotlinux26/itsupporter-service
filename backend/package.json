@@ -16,6 +16,7 @@
     "backup": "tsx src/scripts/backup.ts"
   },
   "dependencies": {
+    "@dotlinux26/minqr": "0.1.0",
     "argon2": "^0.41.1",
     "better-sqlite3": "^11.10.0",
     "cookie-parser": "^1.4.7",
@@ -29,11 +30,10 @@
     "otplib": "^13.5.0",
     "pino": "^9.6.0",
     "pino-http": "^10.4.0",
-    "@dotlinux26/minqr": "0.1.0",
     "qrcode": "^1.5.4",
     "sharp": "^0.35.5",
-    "xlsx": "^0.18.5",
-    "zod": "^3.24.1"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.12",

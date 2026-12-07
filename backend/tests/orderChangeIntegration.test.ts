@@ -183,3 +183,22 @@ test('normal completion, unpaid confirmation and final settlement still require 
   assert.equal(row(id).status, 'COMPLETED');
   assert.equal(Number(db.prepare("SELECT COUNT(*) AS n FROM financial_transactions WHERE order_id = ? AND type = 'ORDER_REVENUE'").get(id)!.n), 1);
 });
+
+test('account deletion erases new request notes while retaining the non-personal order audit trail', async () => {
+  const { hashPassword } = await import('../src/utils/password.js');
+  const { deleteOwnAccount } = await import('../src/services/accountDeletionService.js');
+  const owner = user('GUEST');
+  const password = 'Test-privacy-only-password!';
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(await hashPassword(password), owner.id);
+  const id = order();
+  db.prepare('UPDATE orders SET customer_id = ? WHERE id = ?').run(owner.id, id);
+  const request = changes.createOrderChangeRequest(id, owner, { type: 'CANCEL', note: 'Private contact details to erase' });
+  changes.reviewOrderChangeRequest(id, request.id, technician, { decision: 'ACCEPTED', note: 'Private staff response to erase' });
+  await deleteOwnAccount(owner.id, { locale: 'vi', confirmation: 'tôi đồng ý', currentPassword: password });
+  const historical = db.prepare('SELECT * FROM order_change_requests WHERE id = ?').get(request.id)!;
+  assert.equal(historical.customer_note, null);
+  assert.equal(historical.review_note, null);
+  assert.equal(historical.status, 'ACCEPTED');
+  assert.equal(row(id).status, 'CANCELLED');
+  assert.equal(ledgerCount(id), 0);
+});
