@@ -8,6 +8,7 @@ import { ExternalLink, Ticket, Package, User, LogOut } from 'lucide-react';
 import { ScrollToTopButton } from './ScrollToTopButton';
 import { NotificationBell } from './NotificationBell';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { DiOfTeSoBadge } from './DiOfTeSoBadge';
 import { BasicInfoModal } from './modals/BasicInfoModal';
 import { TechnicianBankModal } from './modals/TechnicianBankModal';
 import { RecoveryPromptModal } from './modals/RecoveryPromptModal';
@@ -521,27 +522,28 @@ export function Footer() {
 
       {/* THANH BẢN QUYỀN - KHÔNG DÙNG VIỀN NGĂN CÁCH (HR) */}
       <div className="bg-slate-950">
-        <div className="container mx-auto px-4 pt-2 pb-8 md:pb-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-slate-500">
-          <div>
+        <div className="container mx-auto px-4 pt-2 pb-8 md:pb-10 flex flex-col lg:flex-row items-center justify-between gap-4 text-[12px] text-slate-500">
+          <div className="min-w-0 space-y-2 text-center lg:text-left">
             <p>© 2026 {isEn ? info.team_name_en || info.team_name : info.team_name} · {isEn ? info.university_en || info.university : info.university}. {t('home.footer.allRightsReserved')}</p>
+            <div className="flex items-center gap-x-3 gap-y-2 flex-wrap justify-center lg:justify-start">
+              <LanguageSwitcher theme="dark" />
+              <span>·</span>
+              <span>
+                {t('home.footer.developedBy')}{' '}
+                <a href={info.facebook_page} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-slate-200 transition-colors">
+                  {isEn ? info.team_name_en || info.team_name : info.team_name}
+                </a>
+              </span>
+              <span>·</span>
+              <span>
+                {t('home.footer.distributor')}{' '}
+                <a href={info.distributor_url} target="_blank" rel="noopener noreferrer" className="text-orange-400 hover:text-orange-300 font-medium transition-colors">
+                  {info.distributor_name}
+                </a>
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-end">
-            <LanguageSwitcher theme="dark" />
-            <span>·</span>
-            <span>
-              {t('home.footer.developedBy')}{' '}
-              <a href={info.facebook_page} target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-slate-200 transition-colors">
-                {isEn ? info.team_name_en || info.team_name : info.team_name}
-              </a>
-            </span>
-            <span>·</span>
-            <span>
-              {t('home.footer.distributor')}{' '}
-              <a href={info.distributor_url} target="_blank" rel="noopener noreferrer" className="text-orange-400 hover:text-orange-300 font-medium transition-colors">
-                {info.distributor_name}
-              </a>
-            </span>
-          </div>
+          <DiOfTeSoBadge className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-300" />
         </div>
       </div>
     </footer>
