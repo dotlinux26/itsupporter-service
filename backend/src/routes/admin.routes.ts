@@ -419,9 +419,12 @@ router.get('/qr', authenticate, requireRole('ADMIN', 'MANAGER'), (req, res, next
   } catch (err) { next(err); }
 });
 
-// All authenticated: GET /qr/active
+// Customers receive a fallback QR through their own eligible order, after service completion.
 router.get('/qr/active', authenticate, (req, res, next) => {
   try {
+    if (!['TECHNICIAN', 'MANAGER', 'ADMIN'].includes(getAuthUser(req)!.role)) {
+      throw new AppError('FORBIDDEN', 'Mã QR thanh toán chỉ được mở trong đơn hàng đủ điều kiện.', 403);
+    }
     const db = getDb();
     const active = db.prepare('SELECT * FROM qr_configs WHERE is_active = 1 ORDER BY id DESC LIMIT 1').get() as { path: string } | undefined;
     res.json({ data: active ? { path: active.path } : null });

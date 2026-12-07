@@ -16,8 +16,10 @@ Khách hàng đặt lịch trực tuyến rồi mang thiết bị đến phòng 
 ### 1.1. Đặt lịch, đổi lịch và hủy đơn
 
 - **Đặt lịch:** Đặt trước tối thiểu **04 giờ** và tối đa **30 ngày** để bộ phận kỹ thuật chuẩn bị trang thiết bị, nhân sự và vật tư. Thời gian hẹn được xác định theo giờ Việt Nam.
-- **Đổi lịch:** Khách hàng được hỗ trợ đổi thời gian hẹn nếu thông báo trước tối thiểu **02 giờ**, tùy khung giờ trống thực tế và xác nhận của kỹ thuật viên hoặc bộ phận điều phối. Gửi yêu cầu không có nghĩa lịch mới đã được chấp thuận.
-- **Hủy đơn:** Miễn phí khi thông báo trước giờ hẹn tối thiểu **02 giờ**. Hủy khi còn dưới **02 giờ** đến giờ hẹn áp dụng **phí điều phối bằng 15% giá trị đơn hàng**. Khoản phí phải được thông báo khi xác nhận đặt lịch và được ghi nhận rõ trên đơn khi áp dụng.
+- **Đổi lịch:** Gửi yêu cầu trước giờ hẹn hiện tại tối thiểu **02 giờ**. Lịch mới phải còn trống, còn ít nhất **02 giờ** chuẩn bị khi được duyệt và không quá **30 ngày** theo lịch hệ thống. Kỹ thuật viên phụ trách hoặc quản lý cần duyệt yêu cầu; nếu chưa có kỹ thuật viên phụ trách, quản lý xử lý. Lịch cũ vẫn được giữ trong lúc chờ duyệt.
+- **Hủy đơn:** **Phí hủy 0%**, kể cả khi còn dưới **02 giờ** đến giờ hẹn. Khách hàng gửi yêu cầu để kỹ thuật viên phụ trách hoặc quản lý duyệt; nếu chưa có kỹ thuật viên phụ trách, quản lý xử lý. Gửi yêu cầu chưa có nghĩa đơn đã hủy. Việc hủy chỉ có hiệu lực khi được chấp thuận và không phát sinh phí hủy.
+
+Chức năng gửi yêu cầu đổi hoặc hủy áp dụng cho đơn đang chờ tiếp nhận hoặc đã xác nhận, **chưa bắt đầu thực hiện và chưa thanh toán**. Nếu dịch vụ đã bắt đầu hoặc đã có thanh toán, hãy liên hệ quản lý để được xử lý phù hợp; gửi yêu cầu không tự tạo giao dịch thu tiền hay hoàn tiền.
 
 Vui lòng chọn đúng gói dịch vụ, cung cấp thông tin liên hệ chính xác và mô tả tình trạng máy. Theo dõi trạng thái đơn để biết lịch đã được tiếp nhận hay còn chờ xác nhận. Lịch mời hoặc lịch do đội tiếp nhận riêng chỉ áp dụng ngoại lệ khi đã được xác nhận rõ với khách hàng.
 

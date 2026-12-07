@@ -110,6 +110,24 @@ pm2 startup
   sudo systemctl reload nginx
   ```
 
+### Đổi lịch, hủy đơn và QR thanh toán của khách
+
+Khách gửi yêu cầu trong chi tiết đơn; lịch cũ vẫn giữ nguyên đến khi KTV đang phụ trách hoặc quản lý chấp thuận. Đơn chưa phân công do quản lý duyệt. Mỗi đơn có tối đa một yêu cầu đang chờ.
+
+- Đổi lịch: gửi trước giờ hẹn cũ ít nhất 2 giờ; lịch mới cách thời điểm duyệt ít nhất 2 giờ và trong 30 ngày tới. Hệ thống kiểm tra lại toàn bộ thời lượng, lịch trực, nghỉ và đơn trùng khi duyệt.
+- Hủy đơn: phí **0%**, kể cả khi còn dưới 2 giờ. Khi được duyệt, đơn chuyển sang `CANCELLED`, số tiền cần thu về 0; không tự đánh dấu `PAID` hoặc ghi doanh thu.
+- Chỉ áp dụng cho đơn `PENDING`/`CONFIRMED` chưa bắt đầu, chưa thanh toán và chưa có ghi nhận tài chính. Các trường hợp còn lại cần liên hệ quản lý.
+- Yêu cầu vẫn theo đơn khi đổi người phụ trách; chỉ KTV hiện tại hoặc quản lý có quyền duyệt. Bắt đầu dịch vụ hoặc chuyển trạng thái kết thúc theo luồng cũ sẽ đóng yêu cầu chờ trong cùng transaction.
+- Khách chỉ nhận QR động và QR dự phòng qua API chi tiết đơn khi dịch vụ đã xong, còn tiền cần thu và chưa thanh toán. Cần xác nhận nghiệm thu trước khi mở QR; dữ liệu thanh toán được tải lại ở bước này. QR chỉ là hướng dẫn chuyển khoản; nhân viên vẫn xác nhận đã thu tiền theo luồng hiện có.
+
+Sau khi pull: chạy `npm run migrate` để thêm bảng/index của migration `025_order_change_requests.sql`, rồi `npm run build` và restart backend. Migration không sửa đơn hàng hoặc nội dung điều khoản đã lưu. Nội dung điều khoản trong admin cần thay bằng bản VI/EN trong `docs/legal/` để hiển thị đúng chính sách hủy 0%.
+
+Kiểm thử nghiệp vụ, bảo mật và hồi quy trên SQLite bộ nhớ (Node.js 22.13+; không mở server hoặc dùng database vận hành):
+
+```bash
+node --experimental-test-module-mocks --import=tsx --test backend/tests/orderChangeService.test.ts backend/tests/orderChangePostGuard.test.ts backend/tests/orderChangeIntegration.test.ts backend/tests/customerPayment.test.ts
+```
+
 ### Cập nhật SEO trên server đang chạy
 
 Riêng thay đổi SEO không cần migration. Sau khi pull, chạy `npm run build` ở thư mục gốc và restart tiến trình backend hiện có. Backend đọc `frontend/dist/index.html`, nên cần build cả frontend trước khi restart.

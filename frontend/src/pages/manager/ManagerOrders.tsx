@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { managerApi, publicApi, orderApi } from '../../api/client';
 import { Avatar } from '../../components/Avatar';
 import { OrderTimeline } from '../../components/OrderTimeline';
+import { OrderChangeRequests } from '../../components/OrderChangeRequests';
 import { DoubleCheckModal } from '../../components/modals/DoubleCheckModal';
 import {
   FileSpreadsheet,
@@ -61,6 +62,8 @@ export function ManagerOrders() {
   // Order Detail & Invoice Modal state
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [selectedOrderDetail, setSelectedOrderDetail] = useState<any | null>(null);
+  const selectedDetailId = useRef<number | null>(null);
+  selectedDetailId.current = selectedOrderDetail?.id ?? null;
   const [orderTimeline, setOrderTimeline] = useState<any[]>([]);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
@@ -84,6 +87,18 @@ export function ManagerOrders() {
     } finally {
       setLoadingDetail(false);
     }
+  };
+
+  const refreshChangedOrder = async (orderId: number) => {
+    const [response, timelineResponse] = await Promise.all([
+      orderApi.get(orderId),
+      orderApi.timeline(orderId).catch(() => ({ data: { data: [] } })),
+    ]);
+    if (selectedDetailId.current === orderId) {
+      setSelectedOrderDetail((current: any) => current?.id === orderId ? response.data?.data || current : current);
+      setOrderTimeline(timelineResponse.data?.data || []);
+    }
+    await loadOrders();
   };
 
   useEffect(() => {
@@ -1024,6 +1039,7 @@ export function ManagerOrders() {
                   </div>
 
                   {/* Order Timeline */}
+                  <OrderChangeRequests order={selectedOrderDetail} onChanged={() => refreshChangedOrder(selectedOrderDetail.id)} />
                   {orderTimeline.length > 0 && (
                     <div className="p-4 border border-gray-200 rounded-xl space-y-3">
                       <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">

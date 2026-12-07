@@ -20,6 +20,8 @@ import {
 } from '../services/bookingInvitationService.js';
 import { notifyOrderClaimed, notifyOrderCompleted } from '../services/telegramService.js';
 import logger from '../utils/logger.js';
+import { canCustomerViewPaymentQr } from '../utils/customerPayment.js';
+import { supersedePendingOrderChangeRequests } from '../services/orderChangeService.js';
 
 export async function createBookingHandler(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -181,7 +183,9 @@ export function listMyOrdersHandler(_req: Request, res: Response, next: NextFunc
       return;
     }
     const { data: rows, total } = listOrders({ customerId: user.id, limit: 100, includeUnreadFor: user.id });
-    res.json({ data: rows, total });
+    res.json({ data: rows.map((order) => ({ ...order,
+      payment_qr_path: canCustomerViewPaymentQr(order) ? order.payment_qr_path : null,
+    })), total });
   } catch (err) {
     next(err);
   }
@@ -196,6 +200,7 @@ function ensureAssignedTechnician(order: OrderRow, user: { id: number; role: str
 
 export async function getOrderDetailHandler(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
+    res.setHeader('Cache-Control', 'no-store, private');
     const user = getAuthUser(req);
     if (!user) {
       next(new AppError('UNAUTHORIZED', 'Vui lòng đăng nhập.', 401));
@@ -206,7 +211,7 @@ export async function getOrderDetailHandler(req: Request, res: Response, next: N
       next(new AppError('VALIDATION_ERROR', 'Mã đơn không hợp lệ.', 400));
       return;
     }
-    const order = findOrderById(id);
+    let order = findOrderById(id);
     if (!order) {
       next(new AppError('NOT_FOUND', 'Không tìm thấy đơn hàng.', 404));
       return;
@@ -219,14 +224,40 @@ export async function getOrderDetailHandler(req: Request, res: Response, next: N
       next(new AppError('FORBIDDEN', 'Bạn không được phân công đơn này.', 403));
       return;
     }
-    const paymentQr = order.payment_status !== 'PAID' && Number(order.final_amount) > 0
-      ? await getOrderPaymentQr(order.code, Number(order.final_amount), order.package_name ?? '')
-      : null;
+    const customerPaymentReady = canCustomerViewPaymentQr(order);
+    const canViewQr = user.role === 'GUEST' ? customerPaymentReady
+      : order.status !== 'CANCELLED' && order.payment_status !== 'PAID' && Number(order.final_amount) > 0;
+    let paymentQr: Awaited<ReturnType<typeof getOrderPaymentQr>> | null = null;
+    if (canViewQr) {
+      try {
+        paymentQr = await getOrderPaymentQr(order.code, Number(order.final_amount), order.package_name ?? '');
+      } catch (err) {
+        logger.warn({ err, orderId: order.id }, 'Unable to generate payment QR; keep order details and fallback available');
+      }
+    }
+    // QR generation yields to other requests: never return its old amount after a payment/status change.
+    const latest = findOrderById(id);
+    if (!latest) throw new AppError('NOT_FOUND', 'Không tìm thấy đơn hàng.', 404);
+    if (latest.customer_id !== user.id && !['TECHNICIAN', 'MANAGER', 'ADMIN'].includes(user.role) ||
+      user.role === 'TECHNICIAN' && latest.technician_id && latest.technician_id !== user.id) {
+      throw new AppError('FORBIDDEN', 'Bạn không có quyền xem đơn này.', 403);
+    }
+    if (latest.final_amount !== order.final_amount || latest.payment_status !== order.payment_status ||
+      latest.status !== order.status || latest.code !== order.code || latest.package_name !== order.package_name ||
+      latest.completed_at !== order.completed_at || latest.completion_result !== order.completion_result) paymentQr = null;
+    order = latest;
+    const canSendQr = user.role === 'GUEST' ? canCustomerViewPaymentQr(order)
+      : order.status !== 'CANCELLED' && order.payment_status !== 'PAID' && Number(order.final_amount) > 0;
+    const fallbackQr = canSendQr ? getDb().prepare('SELECT path FROM qr_configs WHERE is_active = 1 ORDER BY id DESC LIMIT 1')
+      .get() as { path: string } | undefined : undefined;
     res.json({
       data: {
         ...order,
-        payment_qr_data_url: paymentQr?.dataUrl ?? null,
-        payment_transfer_content: paymentQr?.transferContent ?? null,
+        payment_qr_path: canSendQr ? order.payment_qr_path : null,
+        payment_fallback_qr_path: fallbackQr?.path ?? null,
+        customer_payment_qr_available: canCustomerViewPaymentQr(order),
+        payment_qr_data_url: canSendQr ? paymentQr?.dataUrl ?? null : null,
+        payment_transfer_content: canSendQr ? paymentQr?.transferContent ?? null : null,
       },
     });
   } catch (err) {
@@ -325,18 +356,21 @@ export function technicianStartHandler(req: Request, res: Response, next: NextFu
 
     const finalAmount = Math.max(0, order.price + (order.extend_fee || 0) - (order.discount || 0) - penaltyAmount);
 
-    getDb().prepare(`
-      UPDATE orders SET
-        status = 'IN_PROGRESS',
-        started_at = ?,
-        penalty = ?,
-        penalty_percent = ?,
-        final_amount = ?,
-        updated_at = datetime('now')
-      WHERE id = ?
-    `).run(nowIso, penaltyAmount, penaltyPercent, finalAmount, id);
-
-    logStatusChange(id, 'CONFIRMED', 'IN_PROGRESS', user.id, `Kỹ thuật viên bắt đầu thực hiện (Phạt: ${penaltyPercent}%)`);
+    withTransaction(() => {
+      const result = getDb().prepare(`
+        UPDATE orders SET
+          status = 'IN_PROGRESS',
+          started_at = ?,
+          penalty = ?,
+          penalty_percent = ?,
+          final_amount = ?,
+          updated_at = datetime('now')
+        WHERE id = ? AND status = 'CONFIRMED' AND technician_id IS ?
+      `).run(nowIso, penaltyAmount, penaltyPercent, finalAmount, id, order.technician_id);
+      if (result.changes !== 1) throw new AppError('CONFLICT', 'Đơn hàng vừa thay đổi. Vui lòng tải lại trước khi bắt đầu.', 409);
+      logStatusChange(id, 'CONFIRMED', 'IN_PROGRESS', user.id, `Kỹ thuật viên bắt đầu thực hiện (Phạt: ${penaltyPercent}%)`);
+      supersedePendingOrderChangeRequests(id, user.id, 'Kỹ thuật viên đã bắt đầu dịch vụ. Vui lòng liên hệ trực tiếp để được hỗ trợ.');
+    });
     try {
       sendOrderNotification(
         order.customer_id,

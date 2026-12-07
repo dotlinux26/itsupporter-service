@@ -16,6 +16,7 @@ import { sendOrderNotification } from '../services/notificationService.js';
 import { logStatusChange } from '../repositories/orderRepository.js';
 import { writeAuditLog, queryAuditLogs } from '../services/auditService.js';
 import logger from '../utils/logger.js';
+import { supersedePendingOrderChangeRequests } from '../services/orderChangeService.js';
 import { telegramRateLimiter } from '../middleware/rateLimit.js';
 import config from '../config/index.js';
 import { imageUpload, publicFilePath } from '../utils/upload.js';
@@ -791,15 +792,17 @@ router.patch('/orders/:id/status', authenticate, requireRole('MANAGER', 'ADMIN')
     const oldStatus = order.status;
 
     if (status === 'CANCELLED') {
-      db.prepare(`
-        UPDATE orders SET 
-          status = 'CANCELLED', 
-          completion_result = 'CANCELLED',
-          updated_at = datetime('now') 
-        WHERE id = ?
-      `).run(orderId);
-
-      logStatusChange(orderId, oldStatus, 'CANCELLED', currentUser?.id ?? 0, 'Quản lý cập nhật hủy đơn');
+      db.transaction(() => {
+        db.prepare(`
+          UPDATE orders SET
+            status = 'CANCELLED',
+            completion_result = 'CANCELLED',
+            updated_at = datetime('now')
+          WHERE id = ?
+        `).run(orderId);
+        logStatusChange(orderId, oldStatus, 'CANCELLED', currentUser?.id ?? 0, 'Quản lý cập nhật hủy đơn');
+        supersedePendingOrderChangeRequests(orderId, currentUser!.id, 'Quản lý đã hủy đơn trực tiếp.');
+      })();
 
       // 1. Thông báo in-app cho khách hàng
       try {
@@ -838,8 +841,13 @@ router.patch('/orders/:id/status', authenticate, requireRole('MANAGER', 'ADMIN')
         logger.warn({ err: e?.message, orderId }, 'Failed to invoke notifyOrderCancelled');
       }
     } else {
-      db.prepare('UPDATE orders SET status = ?, updated_at = datetime(\'now\') WHERE id = ?').run(status, orderId);
-      logStatusChange(orderId, oldStatus, status as any, currentUser?.id ?? 0, 'Quản lý cập nhật trạng thái đơn');
+      db.transaction(() => {
+        db.prepare('UPDATE orders SET status = ?, updated_at = datetime(\'now\') WHERE id = ?').run(status, orderId);
+        logStatusChange(orderId, oldStatus, status as any, currentUser?.id ?? 0, 'Quản lý cập nhật trạng thái đơn');
+        if (!['PENDING', 'CONFIRMED'].includes(status)) {
+          supersedePendingOrderChangeRequests(orderId, currentUser!.id, 'Quản lý đã cập nhật trạng thái xử lý đơn. Vui lòng liên hệ trực tiếp để được hỗ trợ.');
+        }
+      })();
     }
 
     if (status === 'COMPLETED' && oldStatus !== 'COMPLETED') {

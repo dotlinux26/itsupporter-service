@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, Link } from 'react-router-dom';
-import { orderApi, publicApi, reviewApi } from '../../api/client';
+import { orderApi, reviewApi } from '../../api/client';
 import { format } from 'date-fns';
 import { vi, enUS } from 'date-fns/locale';
 import { formatVietnamTime } from '../../utils/date';
 import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { ZoomableImage } from '../../components/ImageModal';
 import { OrderTimeline } from '../../components/OrderTimeline';
+import { OrderChangeRequests } from '../../components/OrderChangeRequests';
 import type { OrderTimelineItem } from '../../types';
 import {
   MessageSquare,
@@ -33,7 +34,10 @@ export function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [order, setOrder] = useState<any>(null);
   const [timeline, setTimeline] = useState<OrderTimelineItem[]>([]);
-  const [activePaymentQr, setActivePaymentQr] = useState<string | null>(null);
+  const [paymentQrUnlocked, setPaymentQrUnlocked] = useState(false);
+  const [paymentUnlocking, setPaymentUnlocking] = useState(false);
+  const [paymentNotice, setPaymentNotice] = useState('');
+  const orderRequestId = useRef(0);
   const [qrMode, setQrMode] = useState<'dynamic' | 'static'>('dynamic');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -49,15 +53,17 @@ export function OrderDetailPage() {
 
   const loadOrderData = async () => {
     if (!id) return;
+    const requestId = ++orderRequestId.current;
     try {
       const response = await orderApi.get(Number(id));
+      if (requestId !== orderRequestId.current) return;
       const orderData = response.data.data;
       setOrder(orderData);
 
       // Load timeline
       try {
         const tlRes = await orderApi.timeline(Number(id));
-        setTimeline(tlRes.data.data || []);
+        if (requestId === orderRequestId.current) setTimeline(tlRes.data.data || []);
       } catch {
         // timeline fallback handles this
       }
@@ -66,39 +72,61 @@ export function OrderDetailPage() {
       if (orderData.status === 'COMPLETED') {
         try {
           const revRes = await reviewApi.getByOrder(Number(id));
-          if (revRes.data.data) {
+          if (requestId === orderRequestId.current && revRes.data.data) {
             setReview(revRes.data.data);
           }
         } catch {
           // 404 indicates not yet reviewed
         }
       }
+      return requestId === orderRequestId.current ? orderData : undefined;
     } catch (err: any) {
+      if (requestId !== orderRequestId.current) return;
       if (err.response?.status === 404) {
         setError(t('error.notFound'));
       } else {
         setError(t('error.serverError'));
       }
     } finally {
-      setLoading(false);
-    }
-  };
-
-  const loadActivePaymentQr = async () => {
-    setActivePaymentQr(null);
-    try {
-      const response = await publicApi.activeQr();
-      setActivePaymentQr(response.data.data?.path ?? null);
-    } catch (err) {
-      console.error('Failed to load active payment QR:', err);
+      if (requestId === orderRequestId.current) setLoading(false);
     }
   };
 
   useEffect(() => {
+    setOrder(null);
+    setTimeline([]);
+    setReview(null);
+    setError('');
+    setLoading(true);
+    setPaymentNotice('');
     setQrMode('dynamic');
     loadOrderData();
-    loadActivePaymentQr();
+    return () => { orderRequestId.current += 1; };
   }, [id]);
+
+  useEffect(() => {
+    setPaymentQrUnlocked(false);
+    setQrMode('dynamic');
+  }, [id, order?.id, order?.status, order?.payment_status, order?.final_amount,
+    order?.payment_qr_data_url, order?.payment_fallback_qr_path, order?.payment_qr_path]);
+
+  const unlockPaymentQr = async () => {
+    setPaymentUnlocking(true);
+    setPaymentNotice('');
+    setPaymentQrUnlocked(false);
+    try {
+      const latest = await loadOrderData();
+      if (!latest?.customer_payment_qr_available) return;
+      const unchanged = latest.id === order?.id && Number(latest.final_amount) === Number(order?.final_amount) &&
+        latest.payment_qr_data_url === order?.payment_qr_data_url && latest.payment_qr_path === order?.payment_qr_path &&
+        latest.payment_fallback_qr_path === order?.payment_fallback_qr_path && latest.status === order?.status;
+      if (unchanged) setPaymentQrUnlocked(true);
+      else setPaymentNotice(isEn ? 'Payment details changed. Please check the updated amount before opening the QR again.'
+        : 'Thông tin thanh toán vừa thay đổi. Vui lòng kiểm tra số tiền mới trước khi mở lại QR.');
+    } finally {
+      setPaymentUnlocking(false);
+    }
+  };
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,7 +148,7 @@ export function OrderDetailPage() {
     }
   };
 
-  if (loading) {
+  if (loading || (order && Number(order.id) !== Number(id))) {
     return (
       <div className="container py-5 sm:py-8 md:py-12 max-w-5xl mx-auto">
         <div className="animate-pulse space-y-6">
@@ -146,8 +174,9 @@ export function OrderDetailPage() {
     );
   }
 
-  const dynamicQr = order.payment_qr_data_url;
-  const staticQr = activePaymentQr || order.payment_qr_path;
+  const paymentReady = order.customer_payment_qr_available === true;
+  const dynamicQr = paymentReady ? order.payment_qr_data_url : null;
+  const staticQr = paymentReady ? order.payment_fallback_qr_path || order.payment_qr_path : null;
   const showStaticQr = Boolean(staticQr && (!dynamicQr || qrMode === 'static'));
   const displayedQr = showStaticQr ? staticQr : dynamicQr || staticQr;
   const transferContent = order.payment_transfer_content || order.code;
@@ -174,6 +203,7 @@ export function OrderDetailPage() {
       </div>
 
       {/* Main Order Header Card */}
+      <div className="mb-4 sm:mb-6"><OrderChangeRequests order={order} onChanged={loadOrderData} /></div>
       <div className="card p-4 sm:p-6 md:p-8 mb-4 sm:mb-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 pb-6 border-b border-border">
           <div>
@@ -393,9 +423,43 @@ export function OrderDetailPage() {
         </div>
       </div>
 
-      {/* Payment QR Section if available and not PAID */}
-      {(dynamicQr || staticQr) && order.payment_status !== 'PAID' && (
+      {['PENDING', 'CONFIRMED', 'IN_PROGRESS'].includes(order.status) && order.payment_status !== 'PAID' && (
+        <div className="card mb-4 flex items-start gap-3 border border-slate-200 p-4 sm:mb-6 sm:p-5">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-orange-600" />
+          <div className="text-sm text-slate-600">
+            <p className="font-semibold text-slate-900">{isEn ? 'No payment in advance' : 'Chưa thanh toán trước dịch vụ'}</p>
+            <p className="mt-1">{isEn
+              ? 'Payment QR codes are locked until the technician has finished the service. Please inspect your device before paying.'
+              : 'Mã QR được khóa cho đến khi kỹ thuật viên xác nhận đã xong dịch vụ. Anh/chị vui lòng nghiệm thu thiết bị trước khi thanh toán.'}</p>
+          </div>
+        </div>
+      )}
+
+      {paymentReady && !paymentQrUnlocked && (
+        <div className="card mb-4 space-y-3 border border-orange-200 p-4 sm:mb-6 sm:p-6">
+          <h3 className="font-semibold text-slate-900">{isEn ? 'Inspect your device before payment' : 'Nghiệm thu thiết bị trước khi thanh toán'}</h3>
+          <p className="text-sm text-slate-600">{isEn
+            ? 'Confirm the completed work with your technician. If you have already paid, do not transfer again; ask the technician to confirm receipt.'
+            : 'Kiểm tra kết quả dịch vụ cùng kỹ thuật viên. Nếu đã trả tiền, không chuyển thêm; hãy nhờ kỹ thuật viên xác nhận đã thu tiền.'}</p>
+          {paymentNotice && <p className="text-sm text-orange-700" role="status">{paymentNotice}</p>}
+          <button type="button" className="btn btn-primary w-full sm:w-auto" disabled={paymentUnlocking} onClick={unlockPaymentQr}>
+            {paymentUnlocking ? (isEn ? 'Checking payment details…' : 'Đang kiểm tra thông tin thanh toán…')
+              : (isEn ? 'I have inspected my device — view payment QR' : 'Tôi đã nghiệm thu — xem QR thanh toán')}
+          </button>
+        </div>
+      )}
+
+      {paymentReady && paymentQrUnlocked && !dynamicQr && !staticQr && (
+        <div className="card mb-4 p-4 text-sm text-slate-600 sm:mb-6 sm:p-6">{isEn
+          ? 'A payment QR is not available. Please ask your technician for payment instructions.'
+          : 'Chưa có mã QR thanh toán. Vui lòng liên hệ kỹ thuật viên để được hướng dẫn.'}</div>
+      )}
+
+      {paymentReady && paymentQrUnlocked && (dynamicQr || staticQr) && (
         <div className="card p-4 sm:p-6 mb-4 sm:mb-6">
+          <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="note">{isEn
+            ? 'Check the recipient, amount and order reference in your banking app before confirming. Transfer only once. Showing this QR does not confirm payment.'
+            : 'Kiểm tra người nhận, số tiền và nội dung theo mã đơn trong ứng dụng ngân hàng trước khi xác nhận. Chỉ chuyển một lần. Việc mở QR không xác nhận đã thanh toán.'}</p>
           <div className="flex items-center gap-2 mb-4">
             <QrCode className="w-5 h-5 text-orange-600" />
             <h3 className="font-semibold text-text">{t('orders.bankPaymentQR')}</h3>

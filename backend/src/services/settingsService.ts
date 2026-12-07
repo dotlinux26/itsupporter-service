@@ -156,8 +156,9 @@ Các điều khoản minh bạch, quyền lợi và cam kết phục vụ chuẩ
 
 ### Dành cho khách hàng
 - **Quy định đặt lịch**: Khách hàng cần đặt lịch trước tối thiểu 4 tiếng và tối đa 30 ngày để đảm bảo kỹ thuật viên chuẩn bị đầy đủ trang thiết bị và vật tư chuyên dụng.
-- **Quy định đổi lịch**: Có thể đổi lịch tối thiểu 2 tiếng trước giờ hẹn, tùy theo tình trạng trống lịch của kỹ thuật viên.
-- **Quy định hủy đơn**: Hủy miễn phí nếu hủy trước 2 tiếng. Hủy sau 2 tiếng sẽ bị tính phí dịch chuyển 15% giá trị đơn.
+- **Quy định đổi lịch**: Gửi yêu cầu trước giờ hẹn hiện tại ít nhất 2 tiếng. Lịch mới cần còn trống, còn ít nhất 2 tiếng chuẩn bị khi được duyệt và không quá 30 ngày. Kỹ thuật viên phụ trách hoặc quản lý cần duyệt; chưa có kỹ thuật viên phụ trách thì quản lý xử lý. Lịch cũ vẫn giữ trong lúc chờ duyệt.
+- **Quy định hủy đơn**: Phí hủy 0% ở mọi thời điểm, kể cả khi còn dưới 2 tiếng đến giờ hẹn. Khách gửi yêu cầu để kỹ thuật viên phụ trách hoặc quản lý duyệt; chưa có kỹ thuật viên phụ trách thì quản lý xử lý. Gửi yêu cầu chưa có nghĩa đơn đã hủy; hủy chỉ có hiệu lực khi được chấp thuận.
+- **Điều kiện gửi yêu cầu đổi/hủy**: Đơn đang chờ tiếp nhận hoặc đã xác nhận, chưa bắt đầu và chưa thanh toán. Đơn đã bắt đầu hoặc đã có thanh toán cần liên hệ quản lý; yêu cầu không tự tạo giao dịch thu hoặc hoàn tiền.
 - **Cam kết đúng giờ & Phạt vi phạm**:
   - Đến muộn 10 – 29 phút: Giảm ngay 15% tổng giá trị đơn hàng.
   - Đến muộn ≥ 30 phút: MIỄN PHÍ 100% (0 VNĐ) cho khách hàng. Kỹ thuật viên/Hệ thống kích hoạt chế độ vi phạm để kết toán 0 đồng.

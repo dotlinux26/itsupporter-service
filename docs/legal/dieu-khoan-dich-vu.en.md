@@ -16,8 +16,10 @@ Customers book online and bring their devices to the workshop or the location co
 ### 1.1. Booking, rescheduling and cancellation
 
 - **Booking:** Book at least **4 hours** and no more than **30 days** in advance so the technical team can prepare equipment, staff and supplies. Appointment times follow Vietnam time.
-- **Rescheduling:** Customers can request a different appointment time by giving at least **2 hours' notice**, subject to actual availability and confirmation by the technician or scheduling team. Sending a request does not mean the new appointment has been accepted.
-- **Cancellation:** Cancellation is free with at least **2 hours' notice** before the appointment. Cancellation with less than **2 hours' notice** incurs a **coordination fee of 15% of the order value**. This fee must be disclosed when the booking is confirmed and clearly recorded in the order when applied.
+- **Rescheduling:** Submit your request at least **2 hours before the current appointment**. The proposed appointment must be available, allow at least **2 hours** for preparation when approved and be no more than **30 days** ahead under the system calendar. The assigned technician or a manager must approve the request. If no technician is assigned, a manager handles it. The existing appointment remains in place while approval is pending.
+- **Cancellation:** The **cancellation fee is 0%**, including when fewer than **2 hours** remain before the appointment. Customers submit a request for approval by the assigned technician or a manager. If no technician is assigned, a manager handles it. Submitting a request does not mean the order has been cancelled. Cancellation takes effect only when approved, with no cancellation fee.
+
+Rescheduling and cancellation requests are available for orders awaiting acceptance or already confirmed, **provided the service has not started and no payment has been made**. If work has started or a payment has been made, contact a manager for appropriate handling. Submitting a request does not automatically create a charge or a refund.
 
 Choose the correct service package, provide accurate contact details and describe the device's condition. Check the order status to see whether the appointment has been accepted or is awaiting confirmation. Invitations or appointments arranged separately by the team are exceptions only when explicitly confirmed with the customer.
 

@@ -100,6 +100,7 @@ export async function deleteOwnAccount(userId: number, input: DeleteAccountInput
       updated_at = datetime('now') WHERE customer_id = ?`).run(userId);
     db.prepare('UPDATE order_status_history SET note = NULL WHERE order_id IN (SELECT id FROM orders WHERE customer_id = ?)').run(userId);
     db.prepare('UPDATE reschedule_requests SET note = NULL WHERE order_id IN (SELECT id FROM orders WHERE customer_id = ?)').run(userId);
+    db.prepare('UPDATE order_change_requests SET customer_note = NULL, review_note = NULL WHERE customer_id = ? OR order_id IN (SELECT id FROM orders WHERE customer_id = ?)').run(userId, userId);
     db.prepare('UPDATE payments SET reason = NULL WHERE order_id IN (SELECT id FROM orders WHERE customer_id = ?)').run(userId);
     db.prepare(`UPDATE technician_booking_invitations SET location = 'Thông tin đã xóa', note = NULL
       WHERE order_id IN (SELECT id FROM orders WHERE customer_id = ?)`).run(userId);

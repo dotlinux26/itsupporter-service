@@ -820,6 +820,9 @@ export function BookingPage() {
                 </button>
               </div>
             </div>
+            <p className="mt-4 border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-300">
+              {t('booking.changeRequestNotice')}
+            </p>
           </div>
         </form>
       </div>

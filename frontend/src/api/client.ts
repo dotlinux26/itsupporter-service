@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import type { VietQrParseResult } from '@dotlinux26/minqr';
 import type { ApiError } from '../types';
+import type { CreateOrderChangeRequest, OrderChangeRequest, OrderChangeRequestsData, OrderChangeSlot, ReviewOrderChangeRequest } from '../types/orderChangeRequests';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -163,6 +164,10 @@ export const orderApi = {
   listMy: (params?: { limit?: number; offset?: number }) =>
     api.get('/orders', { params }),
   get: (id: number) => api.get(`/orders/${id}`),
+  changeRequests: (id: number) => api.get<{ data: OrderChangeRequestsData }>(`/orders/${id}/change-requests`),
+  changeSlots: (id: number, date: string) => api.get<{ data: { date: string; slots: OrderChangeSlot[] } }>(`/orders/${id}/change-slots`, { params: { date } }),
+  createChangeRequest: (id: number, data: CreateOrderChangeRequest) => api.post<{ data: OrderChangeRequest }>(`/orders/${id}/change-requests`, data),
+  reviewChangeRequest: (id: number, requestId: number, data: ReviewOrderChangeRequest) => api.post<{ data: OrderChangeRequest }>(`/orders/${id}/change-requests/${requestId}/review`, data),
   confirm: (id: number) => api.post(`/orders/${id}/confirm`),
   start: (id: number) => api.post(`/orders/${id}/start`),
   complete: (id: number, data: {

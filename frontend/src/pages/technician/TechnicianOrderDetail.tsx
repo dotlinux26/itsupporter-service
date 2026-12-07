@@ -5,6 +5,7 @@ import { technicianApi, publicApi, voucherApi } from '../../api/client';
 import { MarkdownRenderer } from '../../components/MarkdownRenderer';
 import { ZoomableImage } from '../../components/ImageModal';
 import { OrderTimeline } from '../../components/OrderTimeline';
+import { OrderChangeRequests } from '../../components/OrderChangeRequests';
 import type { OrderTimelineItem } from '../../types';
 import { parseServerDate, formatVietnamTime } from '../../utils/date';
 import {
@@ -487,6 +488,7 @@ export function TechnicianOrderDetail() {
       )}
 
       {/* Main Order Header Card */}
+      <div className="mb-4 sm:mb-6"><OrderChangeRequests order={order} onChanged={loadOrder} /></div>
       <div className="card p-4 sm:p-6 md:p-8 mb-4 sm:mb-6 border border-border">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 pb-6 border-b border-border">
           <div>

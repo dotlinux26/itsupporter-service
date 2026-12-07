@@ -11,7 +11,7 @@ Bốn bản nội dung VI/EN đi kèm được soạn cho website IT Supporter H
 | Quyền riêng tư | VI | `quyen-rieng-tu-va-bao-mat.vi.md` | `privacy_markdown` |
 | Quyền riêng tư | EN | `quyen-rieng-tu-va-bao-mat.en.md` | `privacy_markdown_en` |
 
-Sao chép toàn bộ nội dung file vào đúng tab và ngôn ngữ, sau đó lưu trong admin. Mỗi file là một bản liền mạch; không dán hướng dẫn này vào trang công khai. Cập nhật cả VI và EN để tránh hai ngôn ngữ hiển thị chính sách khác nhau. Các file trong repo không tự thay nội dung đã lưu trong database.
+Sao chép toàn bộ nội dung file vào đúng tab và ngôn ngữ, sau đó lưu trong admin. Mỗi file là một bản liền mạch; không dán hướng dẫn này vào trang công khai. Cập nhật cả VI và EN để tránh hai ngôn ngữ hiển thị chính sách khác nhau. Các file trong repo và nội dung dự phòng trong code không tự thay điều khoản đã lưu trong database; cần nhập lại Markdown trong admin để trang công khai dùng chính sách hủy 0% mới.
 
 ## Điền và xác nhận trước khi công bố
 
@@ -25,9 +25,9 @@ Kiểm tra email, hotline, địa chỉ, giờ tiếp nhận và người trực
 ## Chính sách và cấu hình hệ thống
 
 1. **Giờ giấc:** cấu hình anh đã lưu trong database là phạt từ 10 phút, mức 15%, miễn phí từ 30 phút. Database được ưu tiên. Giá trị dự phòng trong backend, phần hiển thị kỹ thuật viên, seed database mới và file môi trường mẫu cũng đã đổi về 30 phút. Seed dùng `INSERT OR IGNORE`, không ghi đè cài đặt đã có; đợt sửa này không sửa database đang chạy.
-2. **Đặt, đổi và hủy lịch:** bản VI/EN đã bổ sung đặt trước 4 giờ đến 30 ngày, đổi trước 2 giờ nếu có lịch trống, hủy trước ít nhất 2 giờ miễn phí và hủy muộn chịu phí điều phối 15% theo chính sách chủ dịch vụ cung cấp. Đợt sửa văn bản không bổ sung cơ chế tự thu phí hủy hoặc tự duyệt đổi lịch trong code.
+2. **Đặt, đổi và hủy lịch:** đặt trước 4 giờ đến 30 ngày. Khách gửi yêu cầu đổi lịch trước giờ hẹn hiện tại ít nhất 2 giờ; giờ mới cần còn trống, còn ít nhất 2 giờ chuẩn bị khi được duyệt và không quá 30 ngày. Đổi/hủy cần kỹ thuật viên phụ trách hoặc quản lý duyệt; đơn chưa có kỹ thuật viên do quản lý xử lý. Lịch cũ vẫn giữ trong lúc chờ. **Phí hủy 0% ở mọi thời điểm, kể cả dưới 2 giờ**. Gửi yêu cầu không tự hủy đơn, tự thu phí hay tự hoàn tiền.
 3. **Cách tính bồi hoàn:** văn bản nêu giảm 15% tổng giá trị đơn và miễn phí dịch vụ khi trễ từ 30 phút. Code hiện tính khoản phạt theo `order.price`; `extend_fee` vẫn được cộng trong công thức số tiền cuối cùng. Với đơn có phụ phí, bộ phận đối soát cần kiểm tra số tiền theo cam kết; thay mốc dự phòng không tự đổi công thức này.
-4. **Địa điểm:** giữ thông tin tiếp nhận tại phòng làm việc hoặc địa điểm được xác nhận. Dùng tên “phí điều phối” cho khoản hủy muộn, không tự mô tả mọi đơn là có kỹ thuật viên di chuyển đến nhà khách.
+4. **Điều kiện yêu cầu và địa điểm:** khách chỉ gửi yêu cầu khi đơn đang chờ tiếp nhận hoặc đã xác nhận, chưa bắt đầu và chưa thanh toán. Đơn đã bắt đầu hoặc đã có thanh toán cần liên hệ quản lý. Giữ thông tin tiếp nhận tại phòng làm việc hoặc địa điểm được xác nhận, không tự mô tả mọi đơn là có kỹ thuật viên di chuyển đến nhà khách.
 5. **Ưu đãi và kỹ thuật viên:** đã bổ sung Sale Event, Gift Voucher dùng một lần, cộng dồn ưu đãi tri ân theo chương trình, thanh toán VietQR/tiền mặt, đánh giá 1–5 sao có Markdown; cùng ca trực, khấu trừ do trễ, quy trình vệ sinh 9 bước, ESD, keo tản nhiệt, trách nhiệm bảo toàn và xử lý sự cố.
 6. **Bảo mật và xóa tài khoản:** giữ nội dung mới về xác nhận điều khoản, hai luồng TOTP, cứu trợ và xóa tài khoản. Thao tác xóa không tự xóa hết hồ sơ đối soát, bản sao lưu hoặc thông báo Telegram đã gửi. Trách nhiệm bảo vệ dữ liệu được mô tả bằng nghĩa vụ cụ thể, không hứa rằng không thể xảy ra sự cố.
 
